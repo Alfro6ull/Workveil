@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>工作内容</title>
+    <link rel="stylesheet" href="work-note.css" />
+    <script src="work-note-frame.js" defer></script>
+  </head>
+  <body>
+    <main id="work-note" class="work-note" hidden>
+      <section id="work-note-editor" class="note-card" aria-labelledby="work-note-label" hidden>
+        <div class="card-heading">
+          <label id="work-note-label" for="work-note-text">工作内容</label>
+          <p class="note-hint">文字在当前页暂存，刷新后清空。快照和 Markdown 保存网页原文。</p>
+        </div>
+        <textarea id="work-note-text" rows="5" spellcheck="false" placeholder="粘贴或输入要放在原文前面的文字"></textarea>
+        <div class="actions">
+          <button id="work-note-apply" class="primary" type="button" disabled>插入正文</button>
+          <button id="work-note-cancel" class="quiet" type="button">取消</button>
+        </div>
+      </section>
+
+      <section id="work-note-reading" class="note-card" aria-labelledby="work-note-title" hidden>
+        <div class="card-heading">
+          <h1 id="work-note-title">工作记录</h1>
+        </div>
+        <div id="work-note-content" class="note-content" tabindex="0"></div>
+        <div class="actions">
+          <button id="work-note-edit" class="primary" type="button">编辑</button>
+          <button id="work-note-remove" class="quiet" type="button">移除</button>
+          <button id="work-note-hide" class="quiet" type="button">收起</button>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

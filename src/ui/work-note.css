@@ -1,0 +1,44 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #213b30;
+  background: #fbfaf5;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body { width: 100%; min-width: 0; margin: 0; }
+body { background: #fbfaf5; }
+.note-card { padding: clamp(14px, 3vw, 24px); border: 1px solid #d9dfd5; border-inline-start: 3px solid #598368; border-radius: 7px; background: #f5f6ef; }
+.card-heading { margin-bottom: 12px; }
+.card-heading label, .card-heading h1 { display: block; margin: 0; color: #294b3b; font-family: Georgia, "Songti SC", serif; font-size: 20px; font-weight: 650; line-height: 1.35; }
+.note-hint { margin: 5px 0 0; color: #526259; font-size: 13px; line-height: 1.5; }
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 112px;
+  max-height: 220px;
+  resize: vertical;
+  overflow: auto;
+  padding: 9px 10px;
+  border: 1px solid #c9d3c9;
+  border-radius: 7px;
+  background: #fffef9;
+  color: #213b30;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.55;
+}
+textarea:focus-visible, button:focus-visible, .note-content:focus-visible { outline: 2px solid #a8621f; outline-offset: 2px; }
+.note-content { min-height: 1.55em; color: #213b30; font-size: 17px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 10px; padding-top: 9px; border-top: 1px solid #e4e1d5; }
+button { min-height: 32px; padding: 5px 10px; border: 1px solid #d9dfd5; border-radius: 7px; background: #eaf0e8; color: #294b3b; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+button:hover { background: #dfe9dd; }
+button.primary { border-color: #315c49; background: #315c49; color: #fffdf5; }
+button.primary:hover { background: #244a39; }
+button:disabled { cursor: default; opacity: .55; }
+button.quiet { background: transparent; }
+button.quiet:hover { background: #f0eee5; }

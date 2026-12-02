@@ -1,12 +1,16 @@
 {
   "manifest_version": 3,
   "name": "Workveil",
-  "version": "0.2.1",
-  "version_name": "0.2.1 beta",
+  "version": "0.3.0",
+  "version_name": "0.3.0 beta",
   "description": "在当前网页切换工作阅读模式，保留原文和阅读位置。",
   "minimum_chrome_version": "106",
   "permissions": ["activeTab", "scripting", "storage"],
   "optional_host_permissions": ["http://*/*", "https://*/*"],
+  "web_accessible_resources": [{
+    "resources": ["work-note.html"],
+    "matches": ["http://*/*", "https://*/*"]
+  }],
   "icons": { "16": "icon16.png", "32": "icon32.png", "48": "icon48.png", "128": "icon128.png" },
   "action": {
     "default_title": "Workveil · 网页工作模式",

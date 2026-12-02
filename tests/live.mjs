@@ -7,6 +7,7 @@ import { action, activeTabId, captureArtifact, expectMode, grantActiveTab, launc
 
 const samples = [
   ['轻净化', 'https://wiki.factorio.com/Transport_belt/zh', 'image'],
+  ['深度净化', 'https://wiki.factorio.com/Transport_belt/zh', 'table'],
   ['Wiki', 'https://wiki.factorio.com/Transport_belt', 'table'],
   ['攻略', 'https://wiki.factorio.com/Tutorial:Quick_start_guide', 'heading'],
   ['论坛', 'https://forums.factorio.com/viewtopic.php?t=60534', 'reply'],
@@ -71,13 +72,37 @@ async function verifyLightWiki(page, popup, tabId) {
   console.log('轻净化', await page.title(), '正文内渲染的图片', original.length, '→', folded.length,
     '；大图', large.length, '→ 0；动图点开、Esc 收起、原链接及原 DOM 均通过');
 }
+async function verifyWorkNote(page, reader) {
+  await page.setViewportSize({ width: 1200, height: 780 });
+  const title = reader.locator('[data-reader-document] > h1');
+  await title.waitFor();
+  assert.equal(await reader.locator('iframe').count(), 0);
+  const url = page.url();
+  await captureArtifact(page, 'factorio-deep-original.png');
+  await reader.getByRole('button', { name: '插入工作内容' }).click();
+  const frame = reader.frameLocator('iframe[title="工作内容"]');
+  const text = '本周交付安排\n周三核对验收清单，周五前汇总本轮反馈。';
+  await frame.getByRole('textbox', { name: '工作内容' }).fill(text);
+  await frame.getByRole('button', { name: '插入正文' }).click();
+  await frame.getByRole('heading', { name: '工作记录' }).waitFor();
+  assert.equal(await frame.locator('#work-note-content').textContent(), text);
+  await waitFor(() => reader.locator('iframe').evaluate(el => el.style.height !== ''),
+    '工作记录应按内容调整高度');
+  assert((await title.boundingBox()).y > (await reader.locator('iframe').boundingBox()).y);
+  await captureArtifact(page, 'factorio-deep-work-note.png');
+  await frame.getByRole('button', { name: '收起' }).click();
+  await reader.getByRole('button', { name: '显示工作内容' }).waitFor();
+  assert.equal(page.url(), url);
+  assert(await title.isVisible());
+}
+
 const only = process.env.WORKVEIL_LIVE_SAMPLE;
 const steamFixture = process.env.WORKVEIL_LIVE_STEAM_FIXTURE === '1';
 if (only && !samples.some(([label]) => label === only)) throw new Error('未知公开样本：' + only);
 const profile = await mkdtemp(join(tmpdir(), 'workveil-public-'));
 let context;
 try {
-  const launch = await launchWorkveil(profile);
+  const launch = await launchWorkveil(profile, { extension: process.env.WORKVEIL_EXTENSION_DIR });
   context = launch.context;
   const popup = await context.newPage();
   await popup.goto(launch.popupUrl);
@@ -93,6 +118,7 @@ try {
       const contentSelector = label === '商店' ? '.sysreq_contents .game_area_sys_req'
         : label === '论坛' ? '.postbody .content' : '#mw-content-text';
       await page.locator(contentSelector).first().waitFor({ state: 'attached', timeout: 20000 });
+      if (label === '深度净化') await page.waitForLoadState('load', { timeout: 40000 });
       const originalOffers = label === '商店'
         ? await page.locator('#game_area_purchase :is(.game_purchase_price, .discount_final_price)').evaluateAll(nodes =>
           [...new Set(nodes.filter(node => node.getClientRects().length > 0)
@@ -116,6 +142,7 @@ try {
       });
       console.log(label === '商店' && steamFixture ? '商店（DOM 样本）' : label, await page.title(), JSON.stringify(counts));
       if (!counts[requiredKind]) throw new Error('缺少预期区块 ' + requiredKind);
+      if (label === '深度净化') await verifyWorkNote(page, reader);
       if (label === 'Wiki') {
         const links = await reader.locator('table :is(th, td) a[href]').evaluateAll(links => links.map(link => link.href));
         assert(links.some(href => new URL(href).hostname === 'wiki.factorio.com'), '应保留 Wiki 表格中的源链接');

@@ -1,5 +1,6 @@
 import type { Block, Snapshot } from '../model/snapshot';
 import { mountReader } from '../ui/reader';
+import type { createWorkNote } from './work-note';
 
 const own = '[data-workveil-reader],[data-workveil-cover],[data-workveil-picker]';
 
@@ -16,7 +17,8 @@ export function sourceElement(block: Block) {
   return fragment;
 }
 
-export function showReader(snapshot: Snapshot, close: (block?: Block, locate?: boolean) => void, refresh: () => void) {
+export function showReader(snapshot: Snapshot, close: (block?: Block, locate?: boolean) => void,
+  refresh: () => void, workNote: ReturnType<typeof createWorkNote>) {
   const dialog = document.createElement('dialog');
   dialog.setAttribute('data-workveil-reader', '');
   dialog.setAttribute('aria-label', snapshot.title);
@@ -29,6 +31,7 @@ export function showReader(snapshot: Snapshot, close: (block?: Block, locate?: b
     close: () => close(reader.activeBlock()),
     locate: block => close(block, true),
     refresh,
+    mountWorkNote: workNote.mount,
     save: async (data) => {
       const response = await chrome.runtime.sendMessage({ type: 'workveil:save', snapshot: data });
       if (!response?.ok) throw new Error(response?.error || '保存失败，请重试。');
@@ -53,6 +56,7 @@ export function showReader(snapshot: Snapshot, close: (block?: Block, locate?: b
     ...reader,
     dismiss() {
       observer.disconnect();
+      reader.detachWorkNote?.();
       dialog.close();
       dialog.remove();
     },

@@ -1,6 +1,7 @@
 import { isAction, type Action, type ActionResponse } from '../model/protocol';
 import { saveSnapshot } from '../model/storage';
 import { siteMode, siteRequest } from './sites';
+import { authorizeWorkNote, workNoteFrame } from '../model/work-note';
 
 const unavailable: ActionResponse = {
   ok: false,
@@ -66,6 +67,13 @@ function dispatch(tabId: number, action: Action): Promise<ActionResponse> {
 }
 
 chrome.runtime.onMessage.addListener((request, sender, reply) => {
+  if (request?.type === authorizeWorkNote && sender.id === chrome.runtime.id &&
+      sender.url === chrome.runtime.getURL(workNoteFrame) && sender.tab?.id !== undefined &&
+      (sender.frameId ?? 0) > 0 && typeof request.token === 'string' && request.token.length === 32) {
+    void chrome.tabs.sendMessage(sender.tab.id, { type: authorizeWorkNote, token: request.token }, { frameId: 0 })
+      .then(reply, () => reply({ ok: false }));
+    return true;
+  }
   if (sender.id === chrome.runtime.id && sender.url?.split('?')[0].split('#')[0] === chrome.runtime.getURL('studio.html') &&
       request?.type === 'workveil:studio-capture' && Number.isInteger(request.tabId)) {
     void chrome.tabs.get(request.tabId).then(async tab => {

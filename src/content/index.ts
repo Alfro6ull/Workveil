@@ -7,6 +7,8 @@ import { showReader, sourceElement } from './deep';
 import { pickRegion } from './picker';
 import { createRules } from './rules';
 import { seekSubtitle } from '../model/subtitles';
+import { authorizeWorkNote } from '../model/work-note';
+import { createWorkNote } from './work-note';
 
 const attribute = 'data-workveil-mode';
 
@@ -30,6 +32,7 @@ function createController() {
   let returnMode: 'original' | 'light' = 'original';
   let reader: ReturnType<typeof showReader> | undefined;
   let readingSnapshot: Snapshot | undefined;
+  let workNote = createWorkNote();
   let cancelPicker: (() => void) | undefined;
   let interaction = 0;
   let latestNotice: string | undefined;
@@ -68,6 +71,7 @@ function createController() {
 
   function deep(region?: Element | Range): string | undefined {
     const oldPosition = reader?.activeBlock();
+    const readingNote = workNote.atFront;
     const visibleSection = readingAnchor()?.closest('[id]')?.id;
     rules.apply();
     const snapshot = extractSnapshot(region);
@@ -88,11 +92,11 @@ function createController() {
     }, () => {
       if (region instanceof Element && !region.isConnected) deep();
       else deep(region);
-    });
+    }, workNote);
     const position = oldPosition
       ? snapshot.blocks.find(block => block.anchor.quote === oldPosition.anchor.quote)
       : snapshot.blocks.find(block => visibleSection && block.anchor.fragment === visibleSection);
-    if (position) reader.jumpToBlock(position.id);
+    if (position && !readingNote) reader.jumpToBlock(position.id);
   }
 
   async function handle(action: Action): Promise<ActionResponse> {
@@ -179,11 +183,16 @@ function createController() {
     pageAddress = address;
     cancelPicker?.();
     if (reader) sourceMode('light');
+    workNote = createWorkNote();
   }
   (window as Window & { navigation?: EventTarget }).navigation?.addEventListener('currententrychange', onNavigation);
   window.addEventListener('popstate', onNavigation);
   window.addEventListener('hashchange', onNavigation);
   chrome.runtime.onMessage.addListener((message, sender, reply) => {
+    if (sender.id === chrome.runtime.id && message?.type === authorizeWorkNote) {
+      reply({ ok: mode === 'deep' && workNote.authorizes(message.token) });
+      return;
+    }
     if (sender.id === chrome.runtime.id && message?.type === 'workveil:page' && isAction(message.action)) {
       void handle(message.action).then(reply, () => reply({ ok: false, error: '当前操作未完成，可重新选择正文或切换回原版。' }));
       return true;

@@ -116,6 +116,8 @@ a { color: #275741; text-underline-offset: .16em; }
 .document h1 { font-size: clamp(30px, 4vw, 52px); }
 .document h2 { font-size: clamp(22px, 3.5vw, 34px); }
 .document h3 { font-size: clamp(20px, 2.5vw, 27px); }
+.work-note { margin-block-end: 30px; }
+.work-note-frame { width: 100%; height: 220px; max-height: max(240px, 70dvh); border: 0; display: block; }
 .source { color: var(--muted); font-size: 13px; margin: 12px 0 24px; }
 .block { margin: 20px 0 0; }
 .block[data-block-kind="heading"] { margin-top: 34px; }

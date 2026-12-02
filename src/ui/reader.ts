@@ -7,6 +7,7 @@ interface ReaderActions {
   save?: (snapshot: Snapshot) => Promise<void>;
   locate?: (block: Block) => void;
   refresh?: () => void;
+  mountWorkNote?: (toggle: HTMLButtonElement, section: HTMLElement, scroll: HTMLElement) => () => void;
 }
 
 interface Attachment {
@@ -506,8 +507,22 @@ export function mountReader(host: HTMLElement, snapshot: Snapshot, actions: Read
   root.append(toolbar, workspace);
   shadow.replaceChildren(root);
 
+  let detachWorkNote: (() => void) | undefined;
+  if (actions.mountWorkNote) {
+    const section = element('section', 'work-note');
+    section.id = 'reader-work-note';
+    section.hidden = true;
+    const toggle = element('button');
+    toggle.type = 'button';
+    toggle.setAttribute('aria-controls', section.id);
+    toolbar.insertBefore(toggle, status);
+    content.prepend(section);
+    detachWorkNote = actions.mountWorkNote(toggle, section, scroll);
+  }
+
   return {
     activeBlock,
+    detachWorkNote,
     jumpToBlock: (id: string) => jumpToBlock(id),
     collapseAttachments,
     showUpdate: () => { if (update) update.hidden = false; },
