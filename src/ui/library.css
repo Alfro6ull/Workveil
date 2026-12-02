@@ -1,0 +1,44 @@
+:root {
+  color-scheme: light;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #20392f;
+  background: #f5f2e9;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+body { min-width: 760px; min-height: 100vh; margin: 0; }
+.topbar { height: 58px; display: flex; align-items: center; justify-content: space-between; padding: 0 25px; border-bottom: 1px solid #e4e1d5; background: #fbfaf5; }
+.brand { display: flex; align-items: center; gap: 9px; color: #294b3c; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-decoration: none; }
+.brand-mark { display: grid; width: 26px; height: 26px; place-items: center; border-radius: 8px 8px 8px 2px; background: #315c49; color: #fbf8ef; font-family: Georgia, serif; font-size: 15px; letter-spacing: 0; }
+.edition, .eyebrow { color: #7d887d; font-size: 11px; }
+.topbar-actions { display: flex; align-items: center; gap: 20px; }
+.studio-link { color: #315c49; font-size: 12px; font-weight: 650; text-decoration: none; }
+.studio-link:hover { text-decoration: underline; }
+.layout { display: grid; grid-template-columns: minmax(260px, 320px) minmax(420px, 1fr); min-height: calc(100vh - 58px); }
+.library-panel { padding: 24px 18px; border-right: 1px solid #e4e1d5; background: #f8f6ee; }
+.panel-heading { display: flex; align-items: center; justify-content: space-between; }
+.eyebrow { margin: 0 0 5px; }
+h1 { margin: 0; font-family: Georgia, "Songti SC", serif; font-size: 25px; font-weight: 600; }
+.icon-button { width: 34px; height: 34px; border: 1px solid #dedfd3; border-radius: 9px; background: #fbfaf5; color: #315c49; font-size: 20px; cursor: pointer; }
+button:focus-visible, a:focus-visible { outline: 3px solid #cf8a42; outline-offset: 3px; }
+.status { min-height: 18px; margin: 16px 0 12px; color: #788477; font-size: 12px; line-height: 1.5; }
+.status[data-kind="error"] { color: #a03e32; }
+.snapshot-list { display: grid; gap: 8px; }
+.snapshot-card { display: grid; gap: 8px; padding: 10px; border: 1px solid #e4e1d5; border-radius: 10px; background: #fbfaf5; color: inherit; }
+.snapshot-card:hover { border-color: #aebfac; background: #fffef9; }
+.snapshot-card[aria-current="true"] { border-color: #54785f; box-shadow: 0 0 0 2px #54785f20; }
+.snapshot-main { width: 100%; padding: 2px; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; }
+.snapshot-main:focus-visible, .snapshot-studio:focus-visible, .studio-link:focus-visible { outline: 3px solid #cf8a42; outline-offset: 3px; }
+.snapshot-studio { justify-self: start; padding: 4px 7px; border: 1px solid #d9dfd5; border-radius: 6px; background: #eaf0e8; color: #315c49; font: inherit; font-size: 10px; font-weight: 600; cursor: pointer; }
+.snapshot-studio:hover { background: #dfe9dd; }
+.snapshot-title { display: block; overflow: hidden; color: #294b3b; font-size: 13px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.snapshot-meta { display: block; margin-top: 6px; color: #7b877b; font-size: 10px; }
+.reader-host { position: relative; min-width: 0; min-height: calc(100vh - 58px); background: #f5f2e9; }
+.reader-mount { height: calc(100vh - 58px); min-height: 500px; }
+.empty-reader { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; color: #788477; text-align: center; }
+.empty-mark { display: grid; width: 52px; height: 52px; place-items: center; border: 1px solid #dce2d8; border-radius: 16px; background: #eaf0e8; color: #456a52; font-size: 25px; }
+.empty-reader h2 { margin: 15px 0 5px; color: #294b3b; font-family: Georgia, "Songti SC", serif; font-size: 20px; font-weight: 600; }
+.empty-reader p { margin: 0; font-size: 12px; }
+@media (max-width: 760px) { .layout { grid-template-columns: 250px minmax(380px, 1fr); } .library-panel { padding: 18px 12px; } }

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Workveil · 资料库</title>
+    <link rel="stylesheet" href="library.css" />
+    <script src="library.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="library.html" aria-label="Workveil 资料库"><span class="brand-mark" aria-hidden="true">W</span><span>WORKVEIL</span></a>
+      <div class="topbar-actions">
+        <span class="edition">本地资料库</span>
+        <a id="open-studio" class="studio-link" href="studio.html">资料集工作台</a>
+      </div>
+    </header>
+    <main class="layout">
+      <aside class="library-panel" aria-labelledby="library-title">
+        <div class="panel-heading">
+          <div><p class="eyebrow">离线保存</p><h1 id="library-title">资料库</h1></div>
+          <button id="refresh" class="icon-button" type="button" aria-label="刷新快照列表" title="刷新">↻</button>
+        </div>
+        <p id="library-status" class="status" role="status" aria-live="polite">正在读取已保存的快照…</p>
+        <div id="snapshot-list" class="snapshot-list" aria-label="已保存快照"></div>
+      </aside>
+      <section id="reader-host" class="reader-host" aria-label="快照阅读区">
+        <div id="empty-reader" class="empty-reader">
+          <span class="empty-mark" aria-hidden="true">✳</span>
+          <h2>选择一份快照</h2>
+          <p>保存的页面会出现在左侧列表。</p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

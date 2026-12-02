@@ -1,0 +1,282 @@
+:root:is([data-workveil-mode="light"], [data-workveil-mode="deep"]) [data-workveil-rule="hide"],
+:root[data-workveil-mode="light"] [data-workveil-light-hidden],
+:root[data-workveil-mode="light"] :is([data-workveil-attachment="closed"], [data-workveil-attachment="quiet"], [data-workveil-image-label-hidden]),
+:root[data-workveil-mode="light"] [data-workveil-decorative-emoji]:not([data-workveil-rule="keep"] *),
+:root[data-workveil-mode="light"] [data-workveil-attachment-color][hidden] {
+  display: none !important;
+}
+
+:root[data-workveil-mode="light"]:not([data-workveil-rule="keep"]),
+:root[data-workveil-mode="light"]:not([data-workveil-rule="keep"]) > body:not([data-workveil-rule="keep"]),
+:root[data-workveil-mode="light"] [data-workveil-light-background],
+:root[data-workveil-mode="light"] [data-workveil-light-background]::before,
+:root[data-workveil-mode="light"] [data-workveil-light-background]::after {
+  background-image: none !important;
+}
+
+:root[data-workveil-mode="light"] [data-workveil-attachment="open"][data-workveil-attachment-grayscale] {
+  filter: grayscale(1) !important;
+}
+
+:root[data-workveil-mode="light"] [data-workveil-image-tools] {
+  display: inline-flex !important;
+  flex-wrap: wrap;
+  gap: .25em;
+  max-inline-size: 100%;
+}
+
+:root[data-workveil-mode="light"] [data-workveil-image-label] {
+  display: inline-block;
+  max-inline-size: 100%;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+:root[data-workveil-mode="light"] [data-workveil-image-label-compact] {
+  max-inline-size: 11ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+
+:root[data-workveil-mode="light"] [data-workveil-attachment="open"] + [data-workveil-image-label-persistent] {
+  margin-inline-start: .35em;
+}
+
+:root[data-workveil-mode="light"] .mw-parser-output :is(.factorio-icon, .navbox-icon, .factorio-icon-space-age)
+  :is(a[href], .factorio-icon-space-age):has(img[data-workveil-image-box="redundant"]):not(:has(img:not([data-workveil-image-box="redundant"]))),
+:root[data-workveil-mode="light"] .mw-parser-output :is(.factorio-icon, .navbox-icon):has(img[data-workveil-image-box])
+  :is(.factorio-icon-text, .navbox-icon-text):empty,
+:root[data-workveil-mode="light"] .mw-parser-output :is(.factorio-icon, .navbox-icon):has(img[data-workveil-image-box="redundant"]):not(:has(img:not([data-workveil-image-box="redundant"]))) {
+  display: none !important;
+}
+
+:root[data-workveil-mode="light"] td:has(> .factorio-icon:only-child img[data-workveil-image-box="redundant"]):not(:has(> .factorio-icon img:not([data-workveil-image-box="redundant"]))) {
+  width: 0 !important;
+  padding: 0 !important;
+}
+
+:root[data-workveil-mode="light"] .mw-parser-output :is(.factorio-icon, .navbox-icon):has(img[data-workveil-image-box="text"]):not(:has(img:not([data-workveil-image-box]))) {
+  display: inline-flex !important;
+  gap: .22em;
+  align-items: baseline;
+  width: auto !important;
+  height: auto !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 0 .18em !important;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  vertical-align: baseline !important;
+}
+
+:root[data-workveil-mode="light"] .mw-parser-output :is(.factorio-icon, .navbox-icon):has(img[data-workveil-image-box="text"]):not(:has(img:not([data-workveil-image-box])))
+  :is(.factorio-icon-text, .navbox-icon-text, .factorio-icon-space-age) {
+  position: static !important;
+  display: inline !important;
+  float: none !important;
+  margin: 0 !important;
+  transform: none !important;
+  color: #213b30 !important;
+  text-shadow: none !important;
+  font-weight: 650;
+}
+
+:root[data-workveil-mode="light"] .mw-parser-output .languages-flags .flag {
+  display: inline-block;
+  margin-inline-end: .55em;
+}
+
+:root[data-workveil-mode="light"] .mw-parser-output :is(figure[typeof~="mw:File/Frame"], figure[typeof~="mw:File/Thumb"], .thumb, .thumbinner)
+  :is(figcaption, .thumbcaption):not([data-workveil-rule="keep"], [data-workveil-rule="keep"] *) {
+  overflow-wrap: normal;
+}
+
+:root[data-workveil-mode="light"] .mw-parser-output :is(figure[typeof~="mw:File/Frame"], figure[typeof~="mw:File/Thumb"], .thumb, .thumbinner):has([data-workveil-attachment="closed"]):not(:has([data-workveil-attachment="open"], img:not([data-workveil-attachment="closed"], [data-workveil-attachment="closed"] img))):not([data-workveil-rule="keep"], [data-workveil-rule="keep"] *) {
+  display: block !important;
+  float: none !important;
+  width: auto !important;
+  max-width: 100% !important;
+}
+
+:root[data-workveil-mode="light"] .mw-parser-output :is(figure[typeof~="mw:File/Frame"], figure[typeof~="mw:File/Thumb"], .thumbinner):has([data-workveil-attachment="closed"]):not(:has([data-workveil-attachment="open"])) > :is(figcaption, .thumbcaption) {
+  display: block !important;
+  width: auto !important;
+  max-width: none !important;
+}
+
+:root[data-workveil-mode="light"] #p-logo:not(:is([data-workveil-rule="keep"], [data-workveil-rule="keep"] *)):has(> a.mw-wiki-logo:not([data-workveil-rule="keep"])) {
+  width: auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin-block: 0 .5rem !important;
+}
+
+:root[data-workveil-mode="light"] #p-logo a.mw-wiki-logo:not(:is([data-workveil-rule="keep"], [data-workveil-rule="keep"] *)) {
+  background-image: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: .3rem .5rem !important;
+}
+
+:root[data-workveil-mode="light"] #p-logo a.mw-wiki-logo:not(:is([data-workveil-rule="keep"], [data-workveil-rule="keep"] *))::before {
+  content: "首页";
+  color: #f7e6be;
+  text-decoration: underline;
+}
+
+:root[data-workveil-mode="light"] .mw-parser-output :is(.languages-container, .infobox, .infobox-image, .infobox-header, .infobox .tab-head, .gallerybox .thumb, .gallerytext, .thumbcaption, figure[typeof~="mw:File/Frame"], figure[typeof~="mw:File/Thumb"], figure[typeof] > figcaption):not([data-workveil-rule="keep"], [data-workveil-rule="keep"] *) {
+  background: #f1f3ea !important;
+  color: #213b30 !important;
+  text-shadow: none !important;
+}
+
+:root[data-workveil-mode="light"] .mw-parser-output :is(.languages-container, .gallerytext, .thumbcaption, figure[typeof] > figcaption):not([data-workveil-rule="keep"], [data-workveil-rule="keep"] *) {
+  padding: .3rem .5rem !important;
+}
+
+:root[data-workveil-mode="light"] .mw-parser-output .infobox .tab-head.tab-head-active:not([data-workveil-rule="keep"], [data-workveil-rule="keep"] *) {
+  background: #dce8dd !important;
+  font-weight: 650 !important;
+}
+
+:root[data-workveil-mode="light"] .mw-parser-output :is(span.flagicon, span.flag-icon):not([data-workveil-rule="keep"], [data-workveil-rule="keep"] *) {
+  background-image: none !important;
+}
+
+:root[data-workveil-mode="light"] :is([data-workveil-attachment-trigger], [data-workveil-attachment-color]) {
+  appearance: none;
+  display: inline-block !important;
+  background: Canvas;
+  color: CanvasText;
+  border: 1px solid CanvasText;
+  border-color: color-mix(in srgb, CanvasText 35%, Canvas);
+  border-radius: 0.375rem;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.875em;
+  line-height: 1.35;
+  margin: 0.25em 0.25em 0.25em 0;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  padding: 0.25em 0.6em;
+  text-align: start;
+}
+
+:root[data-workveil-mode="light"] :is([data-workveil-attachment-trigger], [data-workveil-attachment-color]):focus-visible {
+  outline: 2px solid Highlight;
+  outline-offset: 2px;
+}
+
+:root[data-workveil-mode="light"] [data-workveil-attachment-color][aria-pressed="true"] {
+  background: Highlight;
+  color: HighlightText;
+}
+
+:root[data-workveil-mode="light"] :where(main, article, [role="main"], .mw-parser-output) {
+  background-color: #fbfaf5 !important;
+  color: #213b30 !important;
+  font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif !important;
+}
+
+:root[data-workveil-mode="light"] :where(main, article, [role="main"], .mw-parser-output)
+  :where(p, li, blockquote, table):not(:is(nav, form, [role="navigation"], [role="search"]) *) {
+  color: #213b30 !important;
+  line-height: 1.55 !important;
+}
+
+:root[data-workveil-mode="light"] :where(main, article, [role="main"], .mw-parser-output)
+  :where(h1, h2, h3, h4, h5, h6):not(:is(nav, form, [role="navigation"], [role="search"]) *) {
+  color: #213b30 !important;
+  font-family: Georgia, "Songti SC", serif !important;
+  line-height: 1.3 !important;
+}
+
+:root[data-workveil-mode="light"] :where(main, article, [role="main"], .mw-parser-output)
+  :where(a[href]):not([role="button"], :is(nav, form, [role="navigation"], [role="search"]) *) {
+  color: #275741 !important;
+  text-underline-offset: .16em;
+}
+
+:root[data-workveil-mode="light"] :where(main, article, [role="main"], .mw-parser-output)
+  :where(a[href]:visited):not([role="button"], :is(nav, form, [role="navigation"], [role="search"]) *) {
+  color: #655073 !important;
+}
+
+:root[data-workveil-mode="light"] :where(main, article, [role="main"], .mw-parser-output) :where(pre, code, kbd, samp) {
+  font-family: ui-monospace, monospace !important;
+}
+
+:root[data-workveil-mode="light"] :where(main, article, [role="main"], .mw-parser-output) pre {
+  background-color: #eaf0e8 !important;
+  color: #213b30 !important;
+  line-height: 1.4 !important;
+  overflow: auto !important;
+}
+
+:root[data-workveil-mode="light"] :where(main, article, [role="main"], .mw-parser-output) :where(th, td) {
+  background-color: #fbfaf5 !important;
+  color: #213b30 !important;
+  border-color: #c9d5c9 !important;
+  vertical-align: top !important;
+}
+
+:root[data-workveil-mode="light"] :where(main, article, [role="main"], .mw-parser-output) th {
+  background-color: #eaf0e8 !important;
+}
+:root dialog[data-workveil-cover][open] {
+  all: initial !important;
+  position: fixed !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  overflow: auto !important;
+  background: #f6f5ef !important;
+}
+
+:root dialog[data-workveil-cover]::backdrop {
+  background: #f6f5ef !important;
+}
+:root [data-workveil-picker] {
+  position: fixed !important;
+  pointer-events: none !important;
+  z-index: 2147483647 !important;
+  box-sizing: border-box !important;
+}
+:root [data-workveil-picker="outline"] {
+  border: 2px solid #2d7153 !important;
+  background: #56856718 !important;
+}
+:root [data-workveil-picker="hint"] {
+  left: 50% !important;
+  bottom: 1rem !important;
+  transform: translateX(-50%) !important;
+  background: #203b2f !important;
+  color: white !important;
+  border-radius: 6px !important;
+  padding: .5rem 1rem !important;
+  font: 14px/1.5 system-ui,sans-serif !important;
+}
+:root dialog[data-workveil-reader][open] {
+  all: initial !important;
+  position: fixed !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  background: #f6f5ef !important;
+}

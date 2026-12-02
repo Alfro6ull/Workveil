@@ -1,0 +1,22 @@
+{
+  "name": "workveil",
+  "version": "0.2.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && node scripts/build.mjs",
+    "package": "tsc --noEmit && node scripts/build.mjs --zip",
+    "test": "npm run build && node --test --test-concurrency=1 tests/phase0.mjs tests/site-auto.mjs tests/exports.mjs",
+    "test:live": "npm run build && node tests/live.mjs"
+  },
+  "devDependencies": {
+    "@types/chrome": "0.3.9",
+    "esbuild": "0.28.2",
+    "playwright": "1.62.1",
+    "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "@mozilla/readability": "0.6.0",
+    "fflate": "0.8.2"
+  }
+}

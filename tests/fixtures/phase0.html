@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>Workveil 本地回归样本</title>
+<style>
+  body { font: 18px system-ui; margin: 2rem; }
+  section { min-height: 120vh; }
+</style>
+<nav aria-label="章节">
+  <a href="#chapter-one">第一章</a>
+  <a href="#chapter-two">第二章</a>
+</nav>
+<main>
+  <section id="chapter-one">
+    <h1>第一章</h1>
+    <img id="sample-image" width="32" height="32" style="display: inline-block; border: 2px solid teal"
+      alt="路线图" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=">
+    <label for="note">阅读笔记</label>
+    <input id="note" autocomplete="off">
+  </section>
+  <section id="chapter-two">
+    <h2>第二章</h2>
+    <p>切换回来后，从这里继续读。</p>
+  </section>
+</main>
+<script>
+  window.fixture = {
+    instance: crypto.randomUUID(),
+    image: document.getElementById("sample-image"),
+    note: document.getElementById("note"),
+    chapter: document.getElementById("chapter-two"),
+    modeChanges: 0,
+  };
+  new MutationObserver((changes) => {
+    window.fixture.modeChanges += changes.length;
+  }).observe(document.documentElement, { attributeFilter: ["data-workveil-mode"] });
+</script>
+</html>

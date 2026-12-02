@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>地下水道讨论串</title>
+<main>
+  <h1 id="topic">地下水道讨论串</h1>
+  <article id="post-2" data-forum-post data-floor="第 2 楼">
+    <header><a href="#post-2" rel="author">巡路人</a>
+      <time datetime="2026-12-02T10:15:00+08:00">12 月 2 日 10:15</time>
+    </header>
+    <div data-post-body><p>西线入口要先开启照明，之后再检查阀门。</p></div>
+  </article>
+  <aside class="ad-banner">广告样本，不属于讨论正文</aside>
+  <article id="post-7" data-forum-post data-floor="第 7 楼">
+    <header><a href="#post-7" rel="author">白鹭</a>
+      <time datetime="2026-12-02T11:20:00+08:00">12 月 2 日 11:20</time>
+    </header>
+    <div data-post-body>
+      <blockquote data-reply-to="第 2 楼"><a href="#post-2">第 2 楼</a>：西线入口要先开启照明。</blockquote>
+      <p>确认可走，<strong>阀门冷却 12 秒</strong>。<a href="/guide.html#chapter-two">攻略地图</a></p>
+    </div>
+  </article>
+  <button id="load-reply" type="button">加载下一条回复</button>
+</main>
+<script>
+  document.getElementById('load-reply').addEventListener('click', () => {
+    if (document.getElementById('post-8')) return;
+    const reply = document.createElement('article');
+    reply.id = 'post-8';
+    reply.dataset.forumPost = '';
+    reply.dataset.floor = '第 8 楼';
+    reply.dataset.author = '风铃';
+    reply.dataset.time = '2026-12-02T12:00:00+08:00';
+    reply.dataset.replyTo = '第 7 楼';
+    reply.textContent = '已用北线撤离，冷却数值一致。';
+    document.querySelector('main').append(reply);
+  });
+</script>

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>字幕读取本地样本</title>
+  </head>
+  <body>
+    <main>
+      <h1>原生字幕轨道样本</h1>
+      <p>第一个视频包含真实 WebVTT cues；第二个视频没有任何字幕轨道。</p>
+      <video id="captions-video" src="subtitles-media.webm" controls preload="auto" width="360" height="203">
+        <track id="captions-track" kind="captions" srclang="zh" label="简体中文" default />
+      </video>
+      <video id="no-captions-video" controls preload="none" width="360" height="203"></video>
+      <script>
+        const cues = [
+          'WEBVTT',
+          '',
+          '00:00:01.250 --> 00:00:03.500',
+          '队伍在北门集合。',
+          '',
+          '00:00:03.750 --> 00:00:06.125',
+          '确认灯号后，进入地下通道。',
+          '',
+        ].join('\n');
+        const trackElement = document.getElementById('captions-track');
+        trackElement.src = `data:text/vtt;charset=utf-8,${encodeURIComponent(cues)}`;
+        // Hidden still keeps a native caption track active without painting
+        // captions over the fixture. It lets Chromium load its actual VTT cues.
+        trackElement.track.mode = 'hidden';
+      </script>
+    </main>
+  </body>
+</html>

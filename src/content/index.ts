@@ -1,0 +1,198 @@
+import { isAction, type Action, type ActionResponse, type Mode } from '../model/protocol';
+import { createCover } from './cover';
+import { createLightMode } from './light';
+import { extractSnapshot } from '../model/extract';
+import type { Block, Snapshot } from '../model/snapshot';
+import { showReader, sourceElement } from './deep';
+import { pickRegion } from './picker';
+import { createRules } from './rules';
+import { seekSubtitle } from '../model/subtitles';
+
+const attribute = 'data-workveil-mode';
+
+// Keep the text at the top of the viewport in place when an image above it collapses.
+function readingAnchor(): Element | undefined {
+  const x = Math.floor(innerWidth / 2);
+  for (const y of [1, 40, Math.floor(innerHeight / 3)]) {
+    for (const hit of document.elementsFromPoint(x, y)) {
+      if (hit === document.documentElement || hit === document.body || hit instanceof HTMLImageElement) continue;
+      const position = getComputedStyle(hit).position;
+      if (position !== 'fixed' && position !== 'sticky') return hit;
+    }
+  }
+}
+
+function createController() {
+  const root = document.documentElement;
+  const initialAttribute = root.getAttribute(attribute);
+  let mode: Mode = 'original';
+  let lastWorkMode: 'light' | 'deep' = 'light';
+  let returnMode: 'original' | 'light' = 'original';
+  let reader: ReturnType<typeof showReader> | undefined;
+  let readingSnapshot: Snapshot | undefined;
+  let cancelPicker: (() => void) | undefined;
+  let interaction = 0;
+  let latestNotice: string | undefined;
+  const light = createLightMode();
+  const rules = createRules();
+  function collapse() {
+    light.collapseAttachments();
+    reader?.collapseAttachments();
+  }
+  const cover = createCover(collapse);
+
+  function sourceMode(next: 'original' | 'light', block?: Block) {
+    reader?.dismiss();
+    reader = undefined;
+    readingSnapshot = undefined;
+    const anchor = readingAnchor();
+    const before = anchor?.getBoundingClientRect().top;
+    if (next === 'light') {
+      root.setAttribute(attribute, 'light');
+      rules.apply();
+      light.enter();
+    } else {
+      light.exit();
+      rules.clear();
+      if (initialAttribute === null) root.removeAttribute(attribute);
+      else root.setAttribute(attribute, initialAttribute);
+    }
+    mode = next;
+    const source = block && sourceElement(block);
+    if (source) source.scrollIntoView({ block: 'start', behavior: 'instant' });
+    else if (anchor && before !== undefined) {
+      const shift = anchor.getBoundingClientRect().top - before;
+      if (shift) window.scrollBy({ top: shift, behavior: 'instant' });
+    }
+  }
+
+  function deep(region?: Element | Range): string | undefined {
+    const oldPosition = reader?.activeBlock();
+    const visibleSection = readingAnchor()?.closest('[id]')?.id;
+    rules.apply();
+    const snapshot = extractSnapshot(region);
+    if (!snapshot) {
+      sourceMode('light');
+      lastWorkMode = 'light';
+      return '当前页没有可整理的正文，已进入轻度模式。可点击「选择正文」手动指定区域。';
+    }
+    if (mode !== 'deep') returnMode = mode;
+    light.exit();
+    reader?.dismiss();
+    root.setAttribute(attribute, 'deep');
+    mode = lastWorkMode = 'deep';
+    readingSnapshot = snapshot;
+    reader = showReader(snapshot, (block, locate) => {
+      sourceMode(returnMode, block);
+      if (locate && block?.kind === 'subtitle') seekSubtitle(block);
+    }, () => {
+      if (region instanceof Element && !region.isConnected) deep();
+      else deep(region);
+    });
+    const position = oldPosition
+      ? snapshot.blocks.find(block => block.anchor.quote === oldPosition.anchor.quote)
+      : snapshot.blocks.find(block => visibleSection && block.anchor.fragment === visibleSection);
+    if (position) reader.jumpToBlock(position.id);
+  }
+
+  async function handle(action: Action): Promise<ActionResponse> {
+    let notice: string | undefined;
+    if (!['status', 'collapse', 'unmute', 'capture'].includes(action)) {
+      interaction++;
+      cancelPicker?.();
+      cancelPicker = undefined;
+    }
+    if (action === 'capture') {
+      if (cover.active) return { ok: false, error: '请先结束临时遮挡，再选取资料。' };
+      const selection = window.getSelection();
+      const range = selection?.rangeCount && !selection.isCollapsed ? selection.getRangeAt(0).cloneRange() : undefined;
+      const snapshot = !range && readingSnapshot ? readingSnapshot : extractSnapshot(range);
+      return snapshot ? { ok: true, mode, covered: false, snapshot }
+        : { ok: false, error: '未找到可采集的内容，可选择一段原文后再试。' };
+    }
+    if (['toggle', 'light', 'deep', 'select', 'auto-light', 'auto-deep'].includes(action)) await rules.ready();
+    if (action === 'cover') {
+      if (cover.active) cover.close();
+      else cover.open();
+    } else if (action === 'collapse') {
+      collapse();
+    } else if (action === 'light' && !cover.active) {
+      if (mode !== 'light') sourceMode('light', reader?.activeBlock());
+      lastWorkMode = 'light';
+    } else if (action === 'auto-light' || action === 'auto-deep') {
+      if (mode === 'original' && !cover.active) {
+        if (action === 'auto-light') sourceMode('light');
+        else notice = deep();
+      }
+    } else if (action === 'undo-rule' && !cover.active) {
+      const undone = await rules.undo();
+      if (undone && mode === 'deep') deep();
+      notice = undone ? '已撤销最近一条适用规则。' : '当前页面没有可撤销的规则。';
+    } else if ((action.startsWith('hide-') || action.startsWith('keep-')) && !cover.active) {
+      const previous = mode;
+      sourceMode('original', reader?.activeBlock());
+      const restore = () => {
+        if (previous === 'deep') deep();
+        else sourceMode(previous);
+      };
+      const kind = action.startsWith('hide-') ? 'hide' : 'keep';
+      const scope = action.endsWith('-site') ? 'site' : 'page';
+      const picking = interaction;
+      cancelPicker = pickRegion(kind === 'hide' ? '点击需要隐藏的区块' : '点击需要保留的区块', element => {
+        void rules.record(element, kind, scope).then(() => {
+          if (picking !== interaction) return;
+          latestNotice = '规则已保存。';
+          if (previous === 'deep') deep();
+          else sourceMode('light');
+        }, error => {
+          if (picking !== interaction) return;
+          latestNotice = error instanceof Error ? error.message : '保存规则失败。';
+          restore();
+        });
+      }, restore);
+      notice = '请在原网页点击要应用规则的区块。';
+    } else if (action === 'deep' && !cover.active) {
+      if (mode === 'deep') {
+        sourceMode('light', reader?.activeBlock());
+        lastWorkMode = 'light';
+      } else notice = deep();
+    } else if (action === 'toggle' && !cover.active) {
+      if (mode === 'original' && lastWorkMode === 'deep') notice = deep();
+      else sourceMode(mode === 'original' ? 'light' : 'original', reader?.activeBlock());
+    } else if (action === 'select' && !cover.active) {
+      if (mode === 'deep') sourceMode('light', reader?.activeBlock());
+      const selection = window.getSelection();
+      if (selection?.rangeCount && !selection.isCollapsed) notice = deep(selection.getRangeAt(0).cloneRange());
+      else cancelPicker = pickRegion('点击要阅读的正文区域', region => { deep(region); });
+    }
+    notice ??= latestNotice;
+    latestNotice = undefined;
+    return { ok: true, mode, covered: cover.active, notice };
+  }
+
+  const route = () => location.pathname + location.search + (/^#(?:!|\/)/.test(location.hash) ? location.hash : '');
+  let pageAddress = route();
+  function onNavigation() {
+    const address = route();
+    if (address === pageAddress) return;
+    interaction++;
+    pageAddress = address;
+    cancelPicker?.();
+    if (reader) sourceMode('light');
+  }
+  (window as Window & { navigation?: EventTarget }).navigation?.addEventListener('currententrychange', onNavigation);
+  window.addEventListener('popstate', onNavigation);
+  window.addEventListener('hashchange', onNavigation);
+  chrome.runtime.onMessage.addListener((message, sender, reply) => {
+    if (sender.id === chrome.runtime.id && message?.type === 'workveil:page' && isAction(message.action)) {
+      void handle(message.action).then(reply, () => reply({ ok: false, error: '当前操作未完成，可重新选择正文或切换回原版。' }));
+      return true;
+    }
+  });
+  return { handle };
+}
+
+// Content scripts share an isolated world per extension and document. Re-injection
+// (including after a worker restart) must never subscribe a second listener.
+const world = globalThis as typeof globalThis & { __workveilPage?: ReturnType<typeof createController> };
+world.__workveilPage ??= createController();

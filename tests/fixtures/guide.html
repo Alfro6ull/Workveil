@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>Workveil 攻略回归样本</title>
+<style>
+  body { font: 18px system-ui; margin: 2rem; }
+  section { min-height: 105vh; }
+  #chapter-two { scroll-margin-top: 12px; }
+  #floating-promo { position: fixed; right: 1rem; bottom: 1rem; }
+  #guide-video { display: block; background: #222; margin: 0.5rem 0; }
+  .hero-banner::before { content: ""; display: block; height: 8px; background-image: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"); }
+  th, td { padding: 0.2rem 0.5rem; }
+</style>
+<nav class="toc" id="guide-toc" aria-label="章节目录">
+  <a href="#chapter-one">第一节 · 准备</a>
+  <a href="#chapter-two">第二节 · 地下水道</a>
+  <a href="#replies">第三节 · 讨论</a>
+</nav>
+<main>
+  <header class="hero-banner"><p>北线入口</p></header>
+  <div id="ad-banner" class="ad-banner">广告位</div>
+  <section id="chapter-one">
+    <h1>地下水道攻略</h1>
+    <p id="decorative-background" class="decorative-background"
+      style="background-image: linear-gradient(110deg, lavender, transparent)">先在营地准备照明。</p>
+    <a id="image-link" href="#chapter-two"><img id="linked-image" alt="前往地下水道" width="24" height="24"
+      src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></a>
+    <button id="image-button" type="button" aria-label="标记营地"><img id="button-image" alt="" width="64" height="48"
+      src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></button>
+    <p id="image-button-result" role="status">标记次数：0</p>
+    <p>入场状态 <span class="emoji" id="status-emoji" role="status">✅</span>
+      <span aria-hidden="true" class="emoji" id="decorative-emoji">✨</span></p>
+    <form id="guide-form" onsubmit="return false">
+      <label for="route-select">路线</label>
+      <select id="route-select"><option value="north">北线</option><option value="west">西线</option></select>
+      <label for="guide-note">阅读笔记</label>
+      <input id="guide-note" autocomplete="off">
+    </form>
+    <pre><code>route --checkpoint=✅</code></pre>
+    <figure>
+      <img id="unlabelled-image" width="96" height="60"
+        src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='60'%3E%3Crect width='96' height='60' fill='orange'/%3E%3C/svg%3E">
+    </figure>
+    <img id="hidden-image" alt="站点隐藏图片" style="display: none" width="30" height="30"
+      src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
+  </section>
+  <section id="chapter-two">
+    <h2>第二节 · 地下水道</h2>
+    <p id="chapter-two-intro">沿蓝色路线到达阀门，再走红色路线离开。</p>
+    <figure>
+      <img id="map-image" width="280" height="140" style="display: inline-block; border: 2px solid teal" alt="彩色路线图"
+        src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='140' viewBox='0 0 280 140'%3E%3Crect width='280' height='140' fill='ivory'/%3E%3Cpath d='M30 115 H110 V35 H160' stroke='royalblue' stroke-width='8' fill='none'/%3E%3Cpath d='M160 35 H245 V105' stroke='crimson' stroke-width='8' fill='none'/%3E%3Ccircle cx='160' cy='35' r='11' fill='forestgreen'/%3E%3C/svg%3E">
+      <figcaption>地下水道路线</figcaption>
+    </figure>
+    <p><img id="gif-image" alt="阀门转动示意" width="60" height="32"
+      src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH/C05FVFNDQVBFMi4wAwEAAAAh+QQAMgAAACwAAAAAAQABAAACAkQBACH5BAAyAAAALAAAAAABAAEAAAICTAEAOw=="></p>
+    <table id="route-table">
+      <caption>阀门参数</caption>
+      <tr><th scope="col">等级</th><th scope="col">冷却</th></tr>
+      <tr><td>90 级</td><td>12 秒</td></tr>
+    </table>
+    <table id="mediawiki-image-table">
+      <caption>水泵图例</caption>
+      <tbody>
+        <tr><th scope="col">图示</th><th scope="col">说明</th></tr>
+        <tr>
+          <td><a id="wiki-image-link" class="mw-file-description" href="#wiki-image-source"><img id="wiki-table-image" alt="水泵构造图" width="180" height="100"
+            src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII="></a></td>
+          <td>入口压力 12 千帕；每分钟流量 200 升。</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="gallery" id="mediawiki-gallery">
+      <div class="gallerybox" id="gallerybox-route">
+        <div class="thumb"><a class="image" id="gallery-image-link" href="#gallery-image-source"><img id="gallery-gif" alt="阀门操作动图" width="80" height="44"
+          src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH/C05FVFNDQVBFMi4wAwEAAAAh+QQAMgAAACwAAAAAAQABAAACAkQBACH5BAAyAAAALAAAAAABAAEAAAICTAEAOw=="></a></div>
+        <div class="gallerytext">阀门切换路线动画</div>
+      </div>
+    </div>
+    <button id="load-lazy-gallery" type="button">加载延迟路线图</button>
+    <div id="lazy-gallery"></div>
+    <div aria-live="polite" id="route-updates">
+      <img id="route-status-icon" alt="状态正常" width="16" height="16"
+        src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3C/svg%3E">
+      <img id="hotspot-map" alt="分区地图" width="180" height="100" usemap="#route-zones"
+        src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='100'%3E%3Crect width='180' height='100' fill='teal'/%3E%3C/svg%3E">
+      <map name="route-zones"><area shape="rect" coords="0,0,178,98" href="#chapter-two" alt="查看分区"></map>
+    </div>
+    <video id="guide-video" controls playsinline width="200" height="92"></video>
+    <button id="play-media" type="button">播放演示</button>
+  </section>
+  <section id="replies">
+    <h2>第三节 · 讨论</h2>
+    <button id="add-reply" type="button">加载新回复</button>
+    <div id="reply-list"></div>
+  </section>
+</main>
+<div id="floating-promo" class="floating-promo">活动推广</div>
+<script>
+  const mapImage = document.getElementById('map-image');
+  const video = document.getElementById('guide-video');
+  const imageButtonResult = document.getElementById('image-button-result');
+  let imageButtonClicks = 0;
+  document.getElementById('image-button').addEventListener('click', () => {
+    imageButtonResult.textContent = `标记次数：${++imageButtonClicks}`;
+  });
+  document.getElementById('load-lazy-gallery').addEventListener('click', () => {
+    if (document.getElementById('lazy-image')) return;
+    const figure = document.createElement('figure');
+    figure.id = 'lazy-figure';
+    const image = document.createElement('img');
+    image.id = 'lazy-image';
+    image.alt = '延迟加载的路线图';
+    image.width = 140;
+    image.height = 72;
+    image.src = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=';
+    const caption = document.createElement('figcaption');
+    caption.textContent = '懒加载路线图';
+    figure.append(image, caption);
+    document.getElementById('lazy-gallery').append(figure);
+    window.fixture.lazyImage = image;
+  });
+  const canvas = document.createElement('canvas');
+  canvas.width = 200;
+  canvas.height = 92;
+  const drawing = canvas.getContext('2d');
+  video.srcObject = canvas.captureStream(15);
+  let frame = 0;
+  setInterval(() => {
+    drawing.fillStyle = frame++ % 2 ? 'teal' : 'slateblue';
+    drawing.fillRect(0, 0, canvas.width, canvas.height);
+  }, 100);
+
+  document.getElementById('play-media').addEventListener('click', () => video.play());
+  const replyList = document.getElementById('reply-list');
+  document.getElementById('add-reply').addEventListener('click', () => {
+    if (document.getElementById('dynamic-reply')) return;
+    const reply = document.createElement('article');
+    reply.id = 'dynamic-reply';
+    reply.innerHTML = '<img id="dynamic-avatar" class="avatar" alt="" width="28" height="28"> <strong>巡路人</strong> <p>第 8 楼更新：西线阀门仍可使用。 <span class="emoji">✅</span></p><p><img id="dynamic-image" alt="西线阀门照片" width="48" height="36"></p>';
+    reply.querySelectorAll('img').forEach(image => { image.src = mapImage.src; });
+    replyList.append(reply);
+  });
+  window.fixture = {
+    mapImage, video, replyList,
+    linkedImage: document.getElementById('linked-image'),
+    buttonImage: document.getElementById('button-image'),
+    wikiTableImage: document.getElementById('wiki-table-image'),
+    galleryGif: document.getElementById('gallery-gif'),
+    imageButtonClicks: () => imageButtonClicks,
+  };
+</script>
+</html>

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Workveil · 资料工作台</title>
+  <link rel="stylesheet" href="studio.css">
+  <script src="studio.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a class="library" href="library.html">资料库</a>
+    <h1>资料工作台</h1>
+    <div class="top-actions">
+      <button id="studio-reading" type="button" aria-pressed="false">阅读模式</button>
+      <button id="studio-export" type="button" disabled>下载 Markdown</button>
+      <details class="office-menu">
+        <summary>Office 导出</summary>
+        <div>
+          <button id="studio-export-docx" type="button" disabled>下载 Word (.docx)</button>
+          <button id="studio-export-xlsx" type="button" disabled>下载 Excel (.xlsx)</button>
+        </div>
+      </details>
+      <button id="studio-print" type="button" disabled>打印 / PDF</button>
+    </div>
+  </header>
+  <div class="studio">
+    <aside class="sidebar" aria-label="资料集与来源">
+      <section class="collections">
+        <label for="studio-collection">资料集</label>
+        <select id="studio-collection"></select>
+        <form id="studio-create-form">
+          <label class="sr-only" for="studio-new-title">新资料集名称</label>
+          <input id="studio-new-title" placeholder="新资料集名称" required maxlength="120" autocomplete="off">
+          <button id="studio-create" type="submit">新建</button>
+        </form>
+      </section>
+      <section id="studio-sources" aria-label="来源"></section>
+    </aside>
+    <section class="workspace" aria-label="编辑资料集">
+      <header class="workspace-tools">
+        <div class="settings">
+          <label for="studio-view">视图</label>
+          <select id="studio-view">
+            <option value="document">文稿</option>
+            <option value="knowledge">知识库</option>
+            <option value="workbook">工作簿</option>
+            <option value="notebook">研究笔记本</option>
+          </select>
+          <label for="studio-layout">布局</label>
+          <select id="studio-layout">
+            <option value="chapters">分章</option>
+            <option value="compare">两栏并排</option>
+            <option value="free">自由排序</option>
+          </select>
+        </div>
+        <div class="entry-tools">
+          <button id="studio-add-heading" type="button">添加标题</button>
+          <button id="studio-add-note" type="button">添加批注</button>
+        </div>
+      </header>
+      <form id="studio-entry-form" hidden>
+        <label id="studio-entry-label" for="studio-entry-text">批注</label>
+        <textarea id="studio-entry-text" required rows="3" maxlength="20000"></textarea>
+        <div class="entry-tools">
+          <button id="studio-entry-save" class="primary" type="submit">保存</button>
+          <button id="studio-entry-cancel" type="button">取消</button>
+        </div>
+      </form>
+      <div id="studio-scroll" tabindex="0" aria-label="资料集阅读区">
+        <article class="paper">
+          <h2 id="studio-title"></h2>
+          <nav id="studio-index" aria-label="目录" hidden></nav>
+          <div id="studio-entries"></div>
+        </article>
+      </div>
+      <p id="studio-status" role="status"></p>
+    </section>
+  </div>
+</body>
+</html>
