@@ -41,6 +41,9 @@ async function verifyGuide(context, popup, extensionId, guideUrl, externalExtens
   const cssBackgroundValue = await cssBackground.evaluate(node => getComputedStyle(node).backgroundImage);
   const carouselBackground = guide.locator('.carousel-shell');
   const carouselBackgroundValue = await carouselBackground.evaluate(node => getComputedStyle(node).backgroundImage);
+  const swiperSlide = guide.locator('.swiper-slide');
+  const swiperPseudoBackground = () => swiperSlide.evaluate(node => getComputedStyle(node, '::before').backgroundImage);
+  const swiperPseudoBackgroundValue = await swiperPseudoBackground();
   const hiddenImage = guide.locator('#hidden-image');
   const hiddenStyle = await hiddenImage.getAttribute('style');
   const mapFilter = () => map.evaluate((image) => getComputedStyle(image).filter);
@@ -66,6 +69,7 @@ async function verifyGuide(context, popup, extensionId, guideUrl, externalExtens
     assert.equal(await background.evaluate((node) => getComputedStyle(node).backgroundImage), 'none');
     assert.equal(await cssBackground.evaluate(node => getComputedStyle(node).backgroundImage), 'none', 'Inline-ID CSS background artwork should be folded');
     assert.equal(await carouselBackground.evaluate(node => getComputedStyle(node).backgroundImage), 'none', 'Class-identified carousel artwork should be folded');
+    assert.equal(await swiperPseudoBackground(), 'none', 'Common slider pseudo-element artwork should be folded');
     const hero = guide.locator('.hero-banner');
     assert.equal(await hero.evaluate(node => getComputedStyle(node, '::before').backgroundImage), 'none');
     assert.equal(await hero.innerText(), '北线入口');
@@ -252,6 +256,7 @@ async function verifyGuide(context, popup, extensionId, guideUrl, externalExtens
     await expectReadingState(popup, guideId, 'toggle', 'original', false, false);
     assert.equal(await cssBackground.evaluate(node => getComputedStyle(node).backgroundImage), cssBackgroundValue, 'Original CSS background should be restored after leaving light mode');
     assert.equal(await carouselBackground.evaluate(node => getComputedStyle(node).backgroundImage), carouselBackgroundValue, 'Original carousel background should be restored after leaving light mode');
+    assert.equal(await swiperPseudoBackground(), swiperPseudoBackgroundValue, 'Original pseudo-element artwork should be restored after leaving light mode');
     for (const selector of ['#ad-banner', '#floating-promo', '#decorative-emoji', '#dynamic-avatar', '#dynamic-image', '#map-image', '#linked-image', '#button-image', '#wiki-table-image', '#gallery-gif', '#lazy-image']) {
       assert.equal(await guide.locator(selector).isVisible(), true, selector);
     }
