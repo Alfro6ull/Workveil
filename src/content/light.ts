@@ -17,7 +17,14 @@ const decorativeEmoji = ':is(.emoji, .emoticon, [data-emoji])[aria-hidden="true"
 const backgrounds = ':is([data-decorative-background], .decorative-background, header, [role="banner"], .hero, .hero-banner, .page-banner, .article-cover)';
 const suppressible = [advertising, avatars, decorativeEmoji].join(', ');
 const proseEdges = 'p, h1, h2, h3, h4, h5, h6';
-const candidates = [suppressible, backgrounds, 'img', proseEdges].join(', ');
+const backgroundCandidates = [
+  backgrounds,
+  '[style*="background" i]',
+  '[class*="banner" i]', '[class*="hero" i]', '[class*="cover" i]',
+  '[class*="carousel" i]', '[class*="slider" i]', '[class*="promo" i]', '[class*="advert" i]',
+  '[id*="banner" i]', '[id*="hero" i]', '[id*="carousel" i]',
+].join(', ');
+const candidates = [suppressible, backgroundCandidates, 'img', proseEdges].join(', ');
 // Status symbols such as checks and warnings stay in the running text.
 const ornaments = '(?:[✨💫🌟🎉🎊⭐🌈🎮🚀📌]\\uFE0F?\\s*)+';
 const leadingOrnament = new RegExp(`^\\s*${ornaments}(?=\\S)`, 'u');
@@ -41,9 +48,11 @@ function hasLargeImageBackground(element: Element): boolean {
   const bounds = element.getBoundingClientRect();
   if (bounds.width < 140 || bounds.height < 90 || bounds.bottom < 0 || bounds.right < 0 || bounds.top > innerHeight * 2) return false;
   const own = getComputedStyle(element).backgroundImage;
-  const before = getComputedStyle(element, '::before').backgroundImage;
-  const after = getComputedStyle(element, '::after').backgroundImage;
-  return visualBackground.test(own) || visualBackground.test(before) || visualBackground.test(after);
+  if (visualBackground.test(own)) return true;
+  // Pseudo-element styles are more expensive; query them only when the element
+  // itself has no image background.
+  return visualBackground.test(getComputedStyle(element, '::before').backgroundImage) ||
+    visualBackground.test(getComputedStyle(element, '::after').backgroundImage);
 }
 
 
@@ -245,7 +254,7 @@ export function createLightMode() {
     for (const candidate of element.querySelectorAll(candidates)) process(candidate);
     // Many sites render hero/carousel artwork as CSS backgrounds rather than <img>.
     // Inspect descendants incrementally and only mark large, visible image-backed regions.
-    for (const candidate of element.querySelectorAll('*')) {
+    for (const candidate of element.querySelectorAll(backgroundCandidates)) {
       if (hasLargeImageBackground(candidate)) process(candidate);
     }
   }
