@@ -3,16 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Workveil · 工作模式</title>
+    <title>Workveil · 网页工作模式</title>
     <link rel="stylesheet" href="popup.css" />
     <script src="popup.js" defer></script>
   </head>
   <body>
     <main class="panel" aria-labelledby="title">
-      <p class="eyebrow">当前标签页</p>
-      <h1 id="title">工作模式</h1>
+      <header class="panel-header">
+        <p class="eyebrow">WORKVEIL / 当前标签页</p>
+        <h1 id="title">网页工作模式</h1>
+        <p class="intro">先选择阅读方式；图片与附件始终可以恢复。</p>
+      </header>
 
-      <section class="mode-card" aria-label="页面模式">
+      <section class="mode-card" aria-label="当前页面模式">
         <div>
           <p class="mode-label">当前页面</p>
           <p id="mode-name" class="mode-name">正在读取…</p>
@@ -20,17 +23,40 @@
         <button id="toggle-mode" class="toggle-button" type="button" disabled>切换模式</button>
       </section>
 
-      <section class="actions" aria-label="页面控制">
-        <button id="toggle-cover" class="secondary-button" type="button" disabled>临时遮挡</button>
-        <button id="collapse-attachments" class="secondary-button" type="button" disabled>收起全部附件</button>
-        <button id="resume-sound" class="secondary-button sound-button" type="button" hidden>恢复标签页声音</button>
-        <button id="toggle-deep" class="secondary-button" type="button" disabled>深度阅读</button>
-        <button id="select-region" class="secondary-button" type="button" disabled>选择正文</button>
-        <button id="capture-current" class="secondary-button capture-button" type="button" disabled>采集当前页/选区</button>
+      <section class="section-block" aria-labelledby="reading-heading">
+        <div class="section-heading">
+          <h2 id="reading-heading">阅读模式</h2>
+          <p>轻度保留网页结构；深度提取正文，重新排版。</p>
+        </div>
+        <div class="actions">
+          <button id="toggle-mode-secondary" class="secondary-button" type="button" disabled hidden>轻度净化</button>
+          <button id="toggle-deep" class="secondary-button" type="button" disabled>深度阅读</button>
+          <button id="select-region" class="secondary-button" type="button" disabled>选择正文区域</button>
+        </div>
+      </section>
+
+      <section class="section-block" aria-labelledby="page-heading">
+        <div class="section-heading">
+          <h2 id="page-heading">页面控制</h2>
+          <p>隐藏内容不会从原网页删除。</p>
+        </div>
+        <div class="actions">
+          <button id="collapse-attachments" class="secondary-button" type="button" disabled>收起全部图片与附件</button>
+          <button id="toggle-cover" class="secondary-button" type="button" disabled>临时遮挡</button>
+          <button id="resume-sound" class="secondary-button sound-button" type="button" hidden>恢复标签页声音</button>
+        </div>
+      </section>
+
+      <section class="section-block" aria-labelledby="collect-heading">
+        <div class="section-heading">
+          <h2 id="collect-heading">资料整理</h2>
+          <p>把当前页面或选中的内容加入资料集。</p>
+        </div>
+        <button id="capture-current" class="secondary-button capture-button" type="button" disabled>采集当前页面 / 选区</button>
       </section>
 
       <details id="page-rules" class="settings">
-        <summary>页面规则</summary>
+        <summary>高级设置 · 页面规则与本站自动启用</summary>
         <div class="settings-body">
           <label class="field-label" for="rule-scope">规则范围</label>
           <select id="rule-scope" class="select-control">
@@ -40,14 +66,14 @@
           <div class="rule-actions">
             <button id="keep-block" class="secondary-button" type="button" disabled>保留此块</button>
             <button id="hide-block" class="secondary-button" type="button" disabled>隐藏此块</button>
-            <button id="undo-rule" class="secondary-button undo-button" type="button" disabled>撤销上条规则</button>
+            <button id="undo-rule" class="secondary-button undo-button" type="button" disabled>撤销规则</button>
           </div>
           <div class="settings-divider"></div>
           <label class="field-label" for="site-auto-mode">本站自动启用</label>
           <div class="site-mode-row">
             <select id="site-auto-mode" class="select-control" disabled>
               <option value="off">关闭</option>
-              <option value="light">轻度模式</option>
+              <option value="light">轻度净化</option>
               <option value="deep">深度阅读</option>
             </select>
             <button id="apply-site-mode" class="secondary-button apply-button" type="button" disabled>应用</button>
@@ -55,14 +81,14 @@
         </div>
       </details>
 
-      <p id="status" class="status" role="status" aria-live="polite">正在连接当前页面…</p>
+      <p id="status" class="status" role="status" aria-live="polite">正在连接当前标签页…</p>
 
       <footer class="footer">
-        <span class="shortcut">遮挡快捷键：<span id="shortcut-value">读取中…</span></span>
+        <span class="shortcut">快捷键：<span id="shortcut-value">读取中…</span></span>
         <div class="footer-actions">
           <button id="open-studio" class="link-button" type="button">资料集工作台</button>
           <button id="open-library" class="link-button" type="button">资料库</button>
-          <a id="shortcuts-link" href="chrome://extensions/shortcuts">重绑快捷键 <span aria-hidden="true">↗</span></a>
+          <a id="shortcuts-link" href="chrome://extensions/shortcuts">重绑快捷键 ↗</a>
         </div>
       </footer>
     </main>
