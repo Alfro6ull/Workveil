@@ -21,8 +21,10 @@ const backgroundCandidates = [
   backgrounds,
   '[style*="background" i]',
   '[class*="banner" i]', '[class*="hero" i]', '[class*="cover" i]',
-  '[class*="carousel" i]', '[class*="slider" i]', '[class*="promo" i]', '[class*="advert" i]',
-  '[id*="banner" i]', '[id*="hero" i]', '[id*="carousel" i]',
+  '[class*="carousel" i]', '[class*="slider" i]', '[class*="swiper" i]', '[class*="slick" i]',
+  '[class*="slide" i]', '[class*="masthead" i]', '[class*="billboard" i]',
+  '[class*="promo" i]', '[class*="advert" i]',
+  '[id*="banner" i]', '[id*="hero" i]', '[id*="carousel" i]', '[id*="swiper" i]',
 ].join(', ');
 const candidates = [suppressible, backgroundCandidates, 'img', proseEdges].join(', ');
 // Status symbols such as checks and warnings stay in the running text.
