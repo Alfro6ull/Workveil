@@ -12,6 +12,8 @@
   th, td { padding: 0.2rem 0.5rem; }
   #css-background-banner { width: 320px; height: 150px; background: center / cover no-repeat url("https://example.invalid/workveil-banner.jpg"); }
   .carousel-shell { width: 300px; height: 120px; background: center / cover no-repeat url("https://example.invalid/workveil-carousel.jpg"); }
+  .swiper-slide { width: 300px; height: 120px; }
+  .swiper-slide::before { content: ""; display: block; width: 100%; height: 100%; background-image: url("https://example.invalid/workveil-slide.jpg"); }
 </style>
 <nav class="toc" id="guide-toc" aria-label="章节目录">
   <a href="#chapter-one">第一节 · 准备</a>
@@ -25,6 +27,7 @@
     <h1>地下水道攻略</h1>
     <div id="css-background-banner" aria-label="装饰横幅"></div>
     <div class="carousel-shell" aria-label="轮播背景"></div>
+    <div class="swiper-slide" aria-label="轮播伪元素背景"></div>
     <p id="decorative-background" class="decorative-background"
       style="background-image: linear-gradient(110deg, lavender, transparent)">先在营地准备照明。</p>
     <a id="image-link" href="#chapter-two"><img id="linked-image" alt="前往地下水道" width="24" height="24"
