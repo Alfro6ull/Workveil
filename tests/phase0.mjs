@@ -60,10 +60,12 @@ async function verifyGuide(context, popup, extensionId, guideUrl, externalExtens
     assert.match(await guide.locator('#route-table').innerText(), /90 级\s+12 秒/);
     assert.match(await guide.locator('pre code').innerText(), /--checkpoint=✅/);
     assert.equal(await background.evaluate((node) => getComputedStyle(node).backgroundImage), 'none');
+    assert.equal(await cssBackground.evaluate(node => getComputedStyle(node).backgroundImage), 'none', 'Large CSS background artwork should be folded');
     const hero = guide.locator('.hero-banner');
     assert.equal(await hero.evaluate(node => getComputedStyle(node, '::before').backgroundImage), 'none');
     assert.equal(await hero.innerText(), '北线入口');
     assert.equal(await background.getAttribute('style'), backgroundStyle);
+    assert.equal(await cssBackground.evaluate(node => getComputedStyle(node).backgroundImage), cssBackgroundValue, 'Original CSS background should be restored');
     assert.equal(await note.inputValue(), '保留地下水道笔记');
     assert.equal(await route.inputValue(), 'west');
     assert.equal(await guide.locator('figure').filter({ has: guide.locator('#unlabelled-image') })
