@@ -67,7 +67,6 @@ async function verifyGuide(context, popup, extensionId, guideUrl, externalExtens
     assert.equal(await hero.evaluate(node => getComputedStyle(node, '::before').backgroundImage), 'none');
     assert.equal(await hero.innerText(), '北线入口');
     assert.equal(await background.getAttribute('style'), backgroundStyle);
-    assert.equal(await cssBackground.evaluate(node => getComputedStyle(node).backgroundImage), cssBackgroundValue, 'Original CSS background should be restored');
     assert.equal(await note.inputValue(), '保留地下水道笔记');
     assert.equal(await route.inputValue(), 'west');
     assert.equal(await guide.locator('figure').filter({ has: guide.locator('#unlabelled-image') })
@@ -248,6 +247,7 @@ async function verifyGuide(context, popup, extensionId, guideUrl, externalExtens
 
   await t.test('original restores page content and keeps an independently muted tab muted', async () => {
     await expectReadingState(popup, guideId, 'toggle', 'original', false, false);
+    assert.equal(await cssBackground.evaluate(node => getComputedStyle(node).backgroundImage), cssBackgroundValue, 'Original CSS background should be restored after leaving light mode');
     for (const selector of ['#ad-banner', '#floating-promo', '#decorative-emoji', '#dynamic-avatar', '#dynamic-image', '#map-image', '#linked-image', '#button-image', '#wiki-table-image', '#gallery-gif', '#lazy-image']) {
       assert.equal(await guide.locator(selector).isVisible(), true, selector);
     }
