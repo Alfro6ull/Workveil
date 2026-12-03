@@ -37,6 +37,8 @@ async function verifyGuide(context, popup, extensionId, guideUrl, externalExtens
   const mapStyle = await map.getAttribute('style');
   const background = guide.locator('#decorative-background');
   const backgroundStyle = await background.getAttribute('style');
+  const cssBackground = guide.locator('#css-background-banner');
+  const cssBackgroundValue = await cssBackground.evaluate(node => getComputedStyle(node).backgroundImage);
   const hiddenImage = guide.locator('#hidden-image');
   const hiddenStyle = await hiddenImage.getAttribute('style');
   const mapFilter = () => map.evaluate((image) => getComputedStyle(image).filter);
