@@ -18,6 +18,18 @@ const backgrounds = ':is([data-decorative-background], .decorative-background, h
 const suppressible = [advertising, avatars, decorativeEmoji].join(', ');
 const proseEdges = 'p, h1, h2, h3, h4, h5, h6';
 const candidates = [suppressible, backgrounds, 'img', proseEdges].join(', ');
+const visualBackground = /(?:url\\(|image-set\\(|cross-fade\\()/i;
+const backgroundProtected = `${protectedContent}, ${controls}, [${imageTools}], [${imageLabel}]`;
+
+function hasLargeImageBackground(element: Element): boolean {
+  if (element === document.documentElement || element === document.body || element.closest(backgroundProtected)) return false;
+  const bounds = element.getBoundingClientRect();
+  if (bounds.width < 140 || bounds.height < 90 || bounds.bottom < 0 || bounds.right < 0 || bounds.top > innerHeight * 2) return false;
+  const own = getComputedStyle(element).backgroundImage;
+  const before = getComputedStyle(element, '::before').backgroundImage;
+  const after = getComputedStyle(element, '::after').backgroundImage;
+  return visualBackground.test(own) || visualBackground.test(before) || visualBackground.test(after);
+}
 // Status symbols such as checks and warnings stay in the running text.
 const ornaments = '(?:[✨💫🌟🎉🎊⭐🌈🎮🚀📌]\\uFE0F?\\s*)+';
 const leadingOrnament = new RegExp(`^\\s*${ornaments}(?=\\S)`, 'u');
@@ -219,7 +231,7 @@ export function createLightMode() {
 
   function process(element: Element) {
     const retained = element.closest(keep) || element.querySelector(keep);
-    mark(element, backgroundMarker, !retained && element.matches(backgrounds) && !element.closest(`${protectedContent}, ${controls}`));
+    mark(element, backgroundMarker, !retained && (element.matches(backgrounds) || hasLargeImageBackground(element)) && !element.closest(`${protectedContent}, ${controls}`));
     mark(element, hiddenMarker, !retained && element.matches(suppressible) && canSuppress(element));
     softenEmoji(element);
     if (element instanceof HTMLImageElement) {
@@ -230,6 +242,11 @@ export function createLightMode() {
   function scan(element: Element) {
     if (element.matches(candidates) || markers.has(element)) process(element);
     for (const candidate of element.querySelectorAll(candidates)) process(candidate);
+    // Many sites render hero/carousel artwork as CSS backgrounds rather than <img>.
+    // Inspect descendants incrementally and only mark large, visible image-backed regions.
+    for (const candidate of element.querySelectorAll('*')) {
+      if (hasLargeImageBackground(candidate)) process(candidate);
+    }
   }
 
   const ownMutations = `[${imageTools}], [${imageLabel}], [${emojiMarker}]`;
