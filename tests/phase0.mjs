@@ -39,6 +39,8 @@ async function verifyGuide(context, popup, extensionId, guideUrl, externalExtens
   const backgroundStyle = await background.getAttribute('style');
   const cssBackground = guide.locator('#css-background-banner');
   const cssBackgroundValue = await cssBackground.evaluate(node => getComputedStyle(node).backgroundImage);
+  const carouselBackground = guide.locator('.carousel-shell');
+  const carouselBackgroundValue = await carouselBackground.evaluate(node => getComputedStyle(node).backgroundImage);
   const hiddenImage = guide.locator('#hidden-image');
   const hiddenStyle = await hiddenImage.getAttribute('style');
   const mapFilter = () => map.evaluate((image) => getComputedStyle(image).filter);
@@ -62,7 +64,8 @@ async function verifyGuide(context, popup, extensionId, guideUrl, externalExtens
     assert.match(await guide.locator('#route-table').innerText(), /90 级\s+12 秒/);
     assert.match(await guide.locator('pre code').innerText(), /--checkpoint=✅/);
     assert.equal(await background.evaluate((node) => getComputedStyle(node).backgroundImage), 'none');
-    assert.equal(await cssBackground.evaluate(node => getComputedStyle(node).backgroundImage), 'none', 'Large CSS background artwork should be folded');
+    assert.equal(await cssBackground.evaluate(node => getComputedStyle(node).backgroundImage), 'none', 'Inline-ID CSS background artwork should be folded');
+    assert.equal(await carouselBackground.evaluate(node => getComputedStyle(node).backgroundImage), 'none', 'Class-identified carousel artwork should be folded');
     const hero = guide.locator('.hero-banner');
     assert.equal(await hero.evaluate(node => getComputedStyle(node, '::before').backgroundImage), 'none');
     assert.equal(await hero.innerText(), '北线入口');
@@ -248,6 +251,7 @@ async function verifyGuide(context, popup, extensionId, guideUrl, externalExtens
   await t.test('original restores page content and keeps an independently muted tab muted', async () => {
     await expectReadingState(popup, guideId, 'toggle', 'original', false, false);
     assert.equal(await cssBackground.evaluate(node => getComputedStyle(node).backgroundImage), cssBackgroundValue, 'Original CSS background should be restored after leaving light mode');
+    assert.equal(await carouselBackground.evaluate(node => getComputedStyle(node).backgroundImage), carouselBackgroundValue, 'Original carousel background should be restored after leaving light mode');
     for (const selector of ['#ad-banner', '#floating-promo', '#decorative-emoji', '#dynamic-avatar', '#dynamic-image', '#map-image', '#linked-image', '#button-image', '#wiki-table-image', '#gallery-gif', '#lazy-image']) {
       assert.equal(await guide.locator(selector).isVisible(), true, selector);
     }
