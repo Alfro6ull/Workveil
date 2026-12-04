@@ -37,3 +37,14 @@ jobs:
 
       - name: Build and run automated tests
         run: npm test
+
+      - name: Package Chrome extension
+        run: npm run package
+
+      - name: Upload Chrome extension package
+        uses: actions/upload-artifact@v4
+        with:
+          name: workveil-chrome-${{ github.sha }}
+          path: release/workveil-*-chrome.zip
+          if-no-files-found: error
+          retention-days: 14
