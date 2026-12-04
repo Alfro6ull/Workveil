@@ -45,6 +45,7 @@ async function verifyGuide(context, popup, extensionId, guideUrl, externalExtens
   const swiperPseudoBackground = () => swiperSlide.evaluate(node => getComputedStyle(node, '::before').backgroundImage);
   const swiperPseudoBackgroundValue = await swiperPseudoBackground();
   const lateBackground = guide.locator('#late-background');
+  const lateImage = guide.locator('#late-image');
   const siteHeader = guide.locator('#site-header');
   const siteHeaderBackground = await siteHeader.evaluate(node => getComputedStyle(node).backgroundImage);
   const metadataBackground = guide.locator('#metadata-background');
@@ -80,7 +81,6 @@ async function verifyGuide(context, popup, extensionId, guideUrl, externalExtens
     await guide.locator('#late-background').evaluate(node => { node.style.backgroundImage = 'url("https://example.invalid/late-carousel.jpg")'; });
     await waitFor(async () => lateBackground.evaluate(node => getComputedStyle(node).backgroundImage === 'none'), 'A background added after activation should be folded');
     await guide.locator('#load-late-image').click();
-    const lateImage = guide.locator('#late-image');
     const lateImageTrigger = guide.locator('#late-image-host').getByRole('button', { name: /延迟设置来源的示意图/ });
     await waitFor(() => lateImageTrigger.isVisible(), 'An image whose lazy source is set after insertion should get an attachment control');
     assert.equal(await lateImage.isVisible(), false, 'Dynamically loaded image should be folded');
