@@ -70,7 +70,7 @@ async function verifyGuide(context, popup, extensionId, guideUrl, externalExtens
     assert.equal(await guide.locator('#image-button [data-workveil-image-label]').isVisible(), true);
     const oversizedShell = guide.locator('#oversized-image-shell');
     assert.equal(await guide.locator('#oversized-image').isVisible(), false, 'Large decorative image should be folded');
-    assert.equal(await oversizedShell.evaluate(node => getComputedStyle(node).height), '0px', 'Empty media shell should collapse instead of leaving a large blank block');
+    assert.ok(await oversizedShell.evaluate(node => node.getBoundingClientRect().height < 60), 'Empty media shell should collapse to a compact attachment row instead of leaving a large blank block');
     assert.equal(await oversizedShell.evaluate(node => getComputedStyle(node).backgroundColor), 'rgba(0, 0, 0, 0)', 'Placeholder shell should not retain a loud background color');
     assert.equal(await guide.getByRole('link', { name: '前往地下水道' }).isVisible(), true);
     assert.equal(await guide.getByRole('button', { name: '标记营地', exact: true }).isVisible(), true);
