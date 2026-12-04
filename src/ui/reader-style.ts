@@ -119,6 +119,13 @@ a { color: #275741; text-underline-offset: .16em; }
 .work-note { margin-block-end: 30px; }
 .work-note-frame { width: 100%; height: 220px; max-height: max(240px, 70dvh); border: 0; display: block; }
 .source { color: var(--muted); font-size: 13px; margin: 12px 0 24px; }
+.content-summary {
+  margin: -14px 0 20px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
 .media-notice {
   margin: 0 0 22px;
   padding: 11px 14px;
