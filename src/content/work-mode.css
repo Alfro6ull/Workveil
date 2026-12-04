@@ -18,14 +18,28 @@
   background-color: transparent !important;
 }
 
-/* Collapse reserved media space while keeping the Workveil attachment control visible. */
-:root[data-workveil-mode="light"] :is(div, section, figure, picture, a, span):has(> :is(img, picture)[data-workveil-attachment="closed"]),
+/* Replace large media boxes with a compact, reversible attachment row. */
+:root[data-workveil-mode="light"] :is(div, section, figure, a, span):has(> img[data-workveil-attachment="closed"]),
+:root[data-workveil-mode="light"] :is(div, section, figure, a, span):has(> picture > img[data-workveil-attachment="closed"]),
 :root[data-workveil-mode="light"] :is(div, section, figure, a, span):has(> a > img[data-workveil-attachment="closed"]) {
+  box-sizing: border-box !important;
   min-height: 0 !important;
   height: auto !important;
+  max-height: 2.8rem !important;
   aspect-ratio: auto !important;
+  overflow: hidden !important;
   background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
 }
+
+:root[data-workveil-mode="light"] :is(div, section, figure, a, span):has(> img[data-workveil-attachment="closed"]) > [data-workveil-image-tools],
+:root[data-workveil-mode="light"] :is(div, section, figure, a, span):has(> a > img[data-workveil-attachment="closed"]) > [data-workveil-image-tools] {
+  display: inline-flex !important;
+  max-height: 2.5rem !important;
+  align-items: center !important;
+}
+
 
 :root[data-workveil-mode="light"] [data-workveil-attachment="open"][data-workveil-attachment-grayscale] {
   filter: grayscale(1) !important;
