@@ -266,13 +266,13 @@ export function createLightMode() {
     const last = element.lastChild;
     if (first instanceof Text && first === last) {
       const trailing = trailingOrnament.exec(first.data);
-      if (trailing && /[\\p{L}\\p{N}]/u.test(first.data.replace(trailing[0], ''))) {
+      if (trailing && /[A-Za-z0-9\u3400-\u9FFF]/u.test(first.data.replace(trailing[0], ''))) {
         wrap(first, trailing.index, trailing.index + trailing[0].length);
       }
       const leadingNode = element.firstChild;
       if (leadingNode instanceof Text) {
         const leading = leadingOrnament.exec(leadingNode.data);
-        if (leading && /[\\p{L}\\p{N}]/u.test(leadingNode.data.replace(leading[0], ''))) {
+        if (leading && /[A-Za-z0-9\u3400-\u9FFF]/u.test(leadingNode.data.replace(leading[0], ''))) {
           wrap(leadingNode, 0, leading[0].length);
         }
       }
@@ -280,12 +280,12 @@ export function createLightMode() {
     }
     if (first instanceof Text) {
       const leading = leadingOrnament.exec(first.data);
-      if (leading && /[\\p{L}\\p{N}]/u.test(first.data.replace(leading[0], ''))) wrap(first, 0, leading[0].length);
+      if (leading && /[A-Za-z0-9\u3400-\u9FFF]/u.test(first.data.replace(leading[0], ''))) wrap(first, 0, leading[0].length);
     }
     const currentLast = element.lastChild;
     if (currentLast instanceof Text && currentLast !== first) {
       const trailing = trailingOrnament.exec(currentLast.data);
-      if (trailing && /[\\p{L}\\p{N}]/u.test(currentLast.data.replace(trailing[0], ''))) {
+      if (trailing && /[A-Za-z0-9\u3400-\u9FFF]/u.test(currentLast.data.replace(trailing[0], ''))) {
         wrap(currentLast, trailing.index, trailing.index + trailing[0].length);
       }
     }
