@@ -131,7 +131,6 @@
     image.height = 90;
     document.getElementById('late-image-host').append(image);
     image.setAttribute('data-lazy-src', 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=');
-    image.src = image.getAttribute('data-lazy-src');
   });
   document.getElementById('late-background').dataset.ready = 'yes';
   document.getElementById('load-lazy-gallery').addEventListener('click', () => {
