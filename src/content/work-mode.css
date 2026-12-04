@@ -261,8 +261,7 @@
 
 /* Generic visual simplification: neutralize decorative chips, badges and loud card chrome. */
 :root[data-workveil-mode="light"] :where(main, article, [role="main"], .mw-parser-output)
-  :where([class*="badge" i], [class*="chip" i], [class*="tag" i], [class*="pill" i], [class*="label" i], [class*="category" i])
-  :not([class*="status" i], [class*="warning" i], [class*="error" i], [class*="success" i], [class*="danger" i], [class*="quality" i], [class*="rarity" i]) {
+  :where([class*="badge" i], [class*="chip" i], [class*="tag" i], [class*="pill" i], [class*="label" i], [class*="category" i]):not([class*="status" i], [class*="warning" i], [class*="error" i], [class*="success" i], [class*="danger" i], [class*="quality" i], [class*="rarity" i]) {
   background: #e9eee8 !important;
   color: #344a3d !important;
   border-color: #d3ddd3 !important;
@@ -272,8 +271,7 @@
 
 /* Reduce decorative card chrome without flattening semantic status and data visualizations. */
 :root[data-workveil-mode="light"] :where(main, article, [role="main"], .mw-parser-output)
-  :where([class*="card" i], [class*="panel" i], [class*="tile" i], [class*="widget" i])
-  :not([class*="status" i], [class*="warning" i], [class*="error" i], [class*="success" i]) {
+  :where([class*="card" i], [class*="panel" i], [class*="tile" i], [class*="widget" i]):not([class*="status" i], [class*="warning" i], [class*="error" i], [class*="success" i]) {
   box-shadow: none !important;
   text-shadow: none !important;
   border-color: color-mix(in srgb, currentColor 12%, transparent) !important;
