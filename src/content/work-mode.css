@@ -19,9 +19,9 @@
 }
 
 /* Compact only semantic media wrappers; do not constrain arbitrary page containers. */
-:root[data-workveil-mode="light"] :is(figure, .thumb, .thumbinner, .gallerybox):has(> img[data-workveil-attachment="closed"]),
-:root[data-workveil-mode="light"] :is(figure, .thumb, .thumbinner, .gallerybox):has(> a > img[data-workveil-attachment="closed"]),
-:root[data-workveil-mode="light"] :is(figure, .thumb, .thumbinner, .gallerybox):has(> picture > img[data-workveil-attachment="closed"]) {
+:root[data-workveil-mode="light"] :is(div, figure, .thumb, .thumbinner, .gallerybox):has(> img[data-workveil-attachment="closed"]),
+:root[data-workveil-mode="light"] :is(div, figure, .thumb, .thumbinner, .gallerybox):has(> a > img[data-workveil-attachment="closed"]),
+:root[data-workveil-mode="light"] :is(div, figure, .thumb, .thumbinner, .gallerybox):has(> picture > img[data-workveil-attachment="closed"]) {
   box-sizing: border-box !important;
   min-height: 0 !important;
   height: auto !important;
