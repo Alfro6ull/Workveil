@@ -274,8 +274,18 @@ export function createLightMode() {
     const retained = element.closest(keep) || element.querySelector(keep);
     const protectedBackgroundRegion = element.matches(backgroundProtected) ||
       (element.matches('header, [role="banner"]') && Boolean(element.querySelector('nav, [role="navigation"]')));
+    const bounds = element.getBoundingClientRect();
+    const ownBackground = getComputedStyle(element).backgroundImage;
+    const namedArtwork = element.matches(
+      '[class*="banner" i], [class*="hero" i], [class*="cover" i], [class*="carousel" i], ' +
+      '[class*="slider" i], [class*="swiper" i], [class*="slick" i], [class*="slide" i], ' +
+      '[id*="banner" i], [id*="hero" i], [id*="carousel" i], [id*="swiper" i]'
+    );
+    const explicitBackground = visualBackground.test(ownBackground) &&
+      bounds.width >= 140 && bounds.height >= 90;
     mark(element, backgroundMarker, !retained && !protectedBackgroundRegion &&
-      (element.matches(backgrounds) || hasLargeImageBackground(element)));
+      (element.matches(backgrounds) || namedArtwork && (explicitBackground || hasLargeImageBackground(element)) ||
+        explicitBackground || hasLargeImageBackground(element)));
     mark(element, hiddenMarker, !retained && element.matches(suppressible) && canSuppress(element));
     softenEmoji(element);
     if (element instanceof HTMLImageElement) {
