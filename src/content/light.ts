@@ -79,6 +79,8 @@ interface Attachment {
   trigger?: HTMLButtonElement;
   color?: HTMLButtonElement;
   fallback?: HTMLSpanElement;
+  promotedSource?: string;
+  originalSrc?: string | null;
   open: boolean;
 }
 
@@ -132,6 +134,17 @@ export function createLightMode() {
 
   function setOpen(attachment: Attachment, open: boolean, returnFocus = false) {
     attachment.open = open;
+    if (open && !attachment.image.getAttribute('src')) {
+      const lazySource = attachment.image.getAttribute('data-lazy-src') ||
+        attachment.image.getAttribute('data-original-src') ||
+        attachment.image.getAttribute('data-src') ||
+        attachment.image.getAttribute('data-original');
+      if (lazySource) {
+        attachment.originalSrc = attachment.image.getAttribute('src');
+        attachment.promotedSource = lazySource;
+        attachment.image.setAttribute('src', lazySource);
+      }
+    }
     attachment.presentation.setAttribute(attachmentMarker, attachment.trigger ? (open ? 'open' : 'closed') : 'quiet');
     attachment.trigger?.setAttribute('aria-expanded', String(open));
     if (attachment.trigger) labelTrigger(attachment.trigger, open);
@@ -150,6 +163,10 @@ export function createLightMode() {
   }
 
   function removeAttachment(attachment: Attachment) {
+    if (attachment.promotedSource && attachment.image.getAttribute('src') === attachment.promotedSource) {
+      if (attachment.originalSrc === null || attachment.originalSrc === undefined) attachment.image.removeAttribute('src');
+      else attachment.image.setAttribute('src', attachment.originalSrc);
+    }
     attachment.presentation.removeAttribute(attachmentMarker);
     attachment.presentation.removeAttribute(grayscaleMarker);
     attachment.image.removeAttribute(imageBox);
