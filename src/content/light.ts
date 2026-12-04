@@ -49,7 +49,9 @@ const backgroundProtected = `${protectedContent}, ${controls}, [${imageTools}], 
 
 function hasLargeImageBackground(element: Element): boolean {
   if (element === document.documentElement || element === document.body ||
-    element.closest(backgroundProtected) || element.querySelector(backgroundProtected)) return false;
+    element.closest(backgroundProtected)) return false;
+  // A site header that contains navigation is structural UI, not a decorative banner.
+  if (element.matches('header, [role="banner"]') && element.querySelector('nav, [role="navigation"]')) return false;
   const bounds = element.getBoundingClientRect();
   if (bounds.width < 140 || bounds.height < 90 || bounds.bottom < 0 || bounds.right < 0 || bounds.top > innerHeight * 2) return false;
   const own = getComputedStyle(element).backgroundImage;
@@ -253,8 +255,8 @@ export function createLightMode() {
 
   function process(element: Element) {
     const retained = element.closest(keep) || element.querySelector(keep);
-    const protectedBackgroundRegion = element.closest(`${protectedContent}, ${controls}`) ||
-      element.querySelector(backgroundProtected);
+    const protectedBackgroundRegion = element.closest(backgroundProtected) ||
+      (element.matches('header, [role="banner"]') && Boolean(element.querySelector('nav, [role="navigation"]')));
     mark(element, backgroundMarker, !retained && !protectedBackgroundRegion &&
       (element.matches(backgrounds) || hasLargeImageBackground(element)));
     mark(element, hiddenMarker, !retained && element.matches(suppressible) && canSuppress(element));
