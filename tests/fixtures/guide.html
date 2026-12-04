@@ -36,6 +36,10 @@
     <div id="metadata-background" class="metadata-background" data-background-image="https://example.invalid/metadata-background.jpg"></div>
     <button id="load-late-image" type="button">加载延迟图片</button>
     <div id="late-image-host"></div>
+    <div id="oversized-image-shell" style="height:280px;min-height:260px;aspect-ratio:16/9;background-color:rgb(40,180,70);">
+      <img id="oversized-image" alt="大型装饰插图" width="640" height="360"
+        src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='360'%3E%3Crect width='640' height='360' fill='seagreen'/%3E%3C/svg%3E">
+    </div>
     <p id="decorative-background" class="decorative-background"
       style="background-image: linear-gradient(110deg, lavender, transparent)">先在营地准备照明。</p>
     <a id="image-link" href="#chapter-two"><img id="linked-image" alt="前往地下水道" width="24" height="24"
