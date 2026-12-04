@@ -384,7 +384,15 @@ async function verifyDeepReading(context, popup, extensionId, origin, t) {
     await expectMode(popup, id, 'deep', 'deep');
     const lazyAttachment = reader.getByRole('button', { name: /深度阅读延迟加载路线图/ });
     await lazyAttachment.waitFor();
-    assert.equal(await reader.locator('#reader-attachment-1 img').count(), 1);
+    const lazyBlock = reader.locator('[data-block-kind="attachment"]').filter({ hasText: '延迟加载路线图' });
+    const lazyPreview = lazyBlock.locator('.attachment-preview');
+    const lazyPreviewImage = lazyPreview.locator('img');
+    assert.equal(await lazyPreviewImage.count(), 1);
+    assert.equal(await lazyPreview.isVisible(), false, 'Deep-reader attachments should remain folded by default');
+    assert.equal(await lazyPreviewImage.getAttribute('src'), null, 'Deep-reader lazy images should not load before the user opens them');
+    await lazyBlock.getByRole('button', { name: /延迟加载路线图/ }).click();
+    await waitFor(async () => Boolean(await lazyPreviewImage.getAttribute('src')), 'Opening the deep-reader attachment should load its source');
+    assert.match(await lazyPreviewImage.getAttribute('src'), /^data:image\\/svg\\+xml,/);
     const mediaNotice = page.locator('[data-workveil-reader] .media-notice');
     await mediaNotice.waitFor();
     assert.match(await mediaNotice.innerText(), /SVG 图形 1 个/);
