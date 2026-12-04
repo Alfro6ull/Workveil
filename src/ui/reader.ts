@@ -230,6 +230,24 @@ export function mountReader(host: HTMLElement, snapshot: Snapshot, actions: Read
     source.append('采集于 ', time);
   }
   content.append(title, source);
+  const counts = {
+    headings: snapshot.blocks.filter(block => block.kind === 'heading').length,
+    tables: snapshot.blocks.filter(block => block.kind === 'table').length,
+    attachments: snapshot.blocks.filter(block => block.kind === 'attachment').length,
+    replies: snapshot.blocks.filter(block => block.kind === 'reply').length,
+    subtitles: snapshot.blocks.filter(block => block.kind === 'subtitle').length,
+  };
+  const countLabels = [
+    `内容块 ${snapshot.blocks.length}`,
+    counts.headings ? `标题 ${counts.headings}` : '',
+    counts.tables ? `表格 ${counts.tables}` : '',
+    counts.attachments ? `图片附件 ${counts.attachments}` : '',
+    counts.replies ? `讨论回复 ${counts.replies}` : '',
+    counts.subtitles ? `字幕片段 ${counts.subtitles}` : '',
+  ].filter(Boolean);
+  const summary = element('p', 'content-summary', countLabels.join(' · '));
+  summary.dataset.readerSummary = '';
+  content.append(summary);
   if (snapshot.mediaNotice) content.append(element('p', 'media-notice', snapshot.mediaNotice));
   scroll.append(content);
 
