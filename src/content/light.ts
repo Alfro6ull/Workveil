@@ -252,20 +252,32 @@ export function createLightMode() {
   }
 
   function softenEmoji(element: Element) {
-    if (!element.matches(proseEdges) || element.closest(`${protectedContent}, ${controls}, ${keep}, ${hide}`)) return;
-    for (const [edge, pattern] of [['firstChild', leadingOrnament], ['lastChild', trailingOrnament]] as const) {
-      const text = element[edge];
-      if (!(text instanceof Text) || text.parentElement !== element) continue;
-      const match = pattern.exec(text.data);
-      if (!match || !/[\p{L}\p{N}]/u.test(text.data.replace(match[0], ''))) continue;
-      const start = match.index;
-      const end = start + match[0].length;
-      if (end < text.length) text.splitText(end);
-      const ornament = start ? text.splitText(start) : text;
+    if (!element.matches(proseEdges) || element.closest([protectedContent, controls, keep, hide].join(', '))) return;
+    const first = element.firstChild;
+    const last = element.lastChild;
+    const leading = first instanceof Text ? leadingOrnament.exec(first.data) : null;
+    const trailing = last instanceof Text ? trailingOrnament.exec(last.data) : null;
+    const validLeading = leading && first instanceof Text && /[\\p{L}\\p{N}]/u.test(first.data.replace(leading[0], '')) ? leading : null;
+    const validTrailing = trailing && last instanceof Text && /[\\p{L}\\p{N}]/u.test(last.data.replace(trailing[0], '')) ? trailing : null;
+    // Process the trailing node first; both edges may share one original Text node.
+    if (validTrailing && last instanceof Text) {
+      const start = validTrailing.index;
+      const end = start + validTrailing[0].length;
+      if (end < last.length) last.splitText(end);
+      const ornament = start ? last.splitText(start) : last;
       const wrapper = document.createElement('span');
       wrapper.setAttribute(emojiMarker, '');
       ornament.before(wrapper);
       wrapper.append(ornament);
+      emoji.add(wrapper);
+    }
+    if (validLeading && first instanceof Text && first.parentElement === element) {
+      const end = validLeading[0].length;
+      if (end < first.length) first.splitText(end);
+      const wrapper = document.createElement('span');
+      wrapper.setAttribute(emojiMarker, '');
+      first.before(wrapper);
+      wrapper.append(first);
       emoji.add(wrapper);
     }
   }
