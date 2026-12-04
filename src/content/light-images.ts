@@ -68,7 +68,8 @@ export function describeImage(image: HTMLImageElement) {
   const mapped = Boolean(image.useMap);
   if (!decorative && !mapped && (small || !width || !height) &&
     (image.closest(toolZone) || image.closest(statusZone) || statusLabel.test(alternative))) return;
-  const source = image.getAttribute('data-src') || image.getAttribute('data-original') || image.currentSrc || image.getAttribute('src') || '';
+  const source = image.getAttribute('data-lazy-src') || image.getAttribute('data-original-src') ||
+    image.getAttribute('data-src') || image.getAttribute('data-original') || image.currentSrc || image.getAttribute('src') || '';
   const animated = /\.gif(?:$|[?#])|^data:image\/gif[;,]/i.test(source);
   const hasControlText = Boolean(control && hasText(control));
   const parent = (control ?? picture).parentElement;
