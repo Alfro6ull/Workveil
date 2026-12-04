@@ -84,6 +84,12 @@ async function verifyGuide(context, popup, extensionId, guideUrl, externalExtens
     const lateImageTrigger = guide.locator('#late-image-host').getByRole('button', { name: /延迟设置来源的示意图/ });
     await waitFor(() => lateImageTrigger.isVisible(), 'An image whose lazy source is set after insertion should get an attachment control');
     assert.equal(await lateImage.isVisible(), false, 'Dynamically loaded image should be folded');
+    assert.equal(await lateImage.getAttribute('src'), null, 'Deferred image source should not be requested while folded');
+    await lateImageTrigger.click();
+    await waitFor(async () => Boolean(await lateImage.getAttribute('src')), 'Opening an attachment should promote its deferred image source');
+    assert.equal(await lateImage.getAttribute('src'), await lateImage.getAttribute('data-lazy-src'));
+    await lateImageTrigger.click();
+    assert.equal(await lateImage.getAttribute('data-workveil-attachment'), 'closed');
     const hero = guide.locator('.hero-banner');
     assert.equal(await hero.evaluate(node => getComputedStyle(node, '::before').backgroundImage), 'none');
     assert.equal(await hero.innerText(), '北线入口');
@@ -274,7 +280,8 @@ async function verifyGuide(context, popup, extensionId, guideUrl, externalExtens
     assert.equal(await swiperPseudoBackground(), swiperPseudoBackgroundValue, 'Original pseudo-element artwork should be restored after leaving light mode');
     assert.match(await lateBackground.evaluate(node => getComputedStyle(node).backgroundImage), /late-carousel/);
     assert.equal(await metadataBackground.evaluate(node => getComputedStyle(node).backgroundImage), metadataBackgroundValue, 'Lazy metadata background should restore after exiting light mode');
-    assert.equal(await lateImage.isVisible(), true, 'Dynamically loaded image should restore with the original page');
+    assert.equal(await lateImage.isVisible(), true, 'Dynamically loaded image element should restore with the original page');
+    assert.equal(await lateImage.getAttribute('src'), null, 'Workveil-promoted source should be removed when restoring the original page');
     for (const selector of ['#ad-banner', '#floating-promo', '#decorative-emoji', '#dynamic-avatar', '#dynamic-image', '#map-image', '#linked-image', '#button-image', '#wiki-table-image', '#gallery-gif', '#lazy-image']) {
       assert.equal(await guide.locator(selector).isVisible(), true, selector);
     }
