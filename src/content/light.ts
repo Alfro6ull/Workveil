@@ -253,11 +253,31 @@ export function createLightMode() {
 
   function softenEmoji(element: Element) {
     if (!element.matches(proseEdges) || element.closest([protectedContent, controls, keep, hide].join(', '))) return;
+    const wrapEdge = (node: Node | null, pattern: RegExp, edge: 'start' | 'end') => {
+      if (!(node instanceof Text) || node.parentElement !== element) return;
+      const match = pattern.exec(node.data);
+      if (!match || !/[\\p{L}\\p{N}]/u.test(node.data.replace(match[0], ''))) return;
+      let ornament: Text;
+      if (edge === 'start') {
+        const end = match[0].length;
+        ornament = node.splitText(end);
+        const wrapper = document.createElement('span');
+        wrapper.setAttribute(emojiMarker, '');
+        node.before(wrapper);
+        wrapper.append(node);
+      } else {
+        const start = match.index;
+        ornament = start ? node.splitText(start) : node;
+        const wrapper = document.createElement('span');
+        wrapper.setAttribute(emojiMarker, '');
+        ornament.before(wrapper);
+        wrapper.append(ornament);
+      }
+      emoji.add(element.querySelector(':scope > [' + emojiMarker + ']') as HTMLSpanElement);
+    };
     const first = element.firstChild;
     const last = element.lastChild;
-    const sameTextNode = first instanceof Text && first === last;
-    if (sameTextNode && first instanceof Text) {
-      const leading = leadingOrnament.exec(first.data);
+    if (first instanceof Text && first === last) {
       const trailing = trailingOrnament.exec(first.data);
       if (trailing && /[\\p{L}\\p{N}]/u.test(first.data.replace(trailing[0], ''))) {
         const start = trailing.index;
@@ -268,32 +288,12 @@ export function createLightMode() {
         wrapper.append(suffix);
         emoji.add(wrapper);
       }
-      if (leading && first.isConnected && /[\\p{L}\\p{N}]/u.test(first.data.replace(leading[0], ''))) {
-        const suffix = first.splitText(leading[0].length);
-        const wrapper = document.createElement('span');
-        wrapper.setAttribute(emojiMarker, '');
-        first.before(wrapper);
-        wrapper.append(first);
-        emoji.add(wrapper);
-        void suffix;
-      }
+      const leadingNode = element.firstChild;
+      wrapEdge(leadingNode, leadingOrnament, 'start');
       return;
     }
-    for (const [text, pattern, edge] of [[first, leadingOrnament, 'leading'], [last, trailingOrnament, 'trailing']] as const) {
-      if (!(text instanceof Text) || text.parentElement !== element) continue;
-      const match = pattern.exec(text.data);
-      if (!match || !/[\\p{L}\\p{N}]/u.test(text.data.replace(match[0], ''))) continue;
-      const start = match.index;
-      const end = start + match[0].length;
-      const ornament = edge === 'leading'
-        ? (end < text.length ? text.splitText(end) && text : text)
-        : (start ? text.splitText(start) : text);
-      const wrapper = document.createElement('span');
-      wrapper.setAttribute(emojiMarker, '');
-      ornament.before(wrapper);
-      wrapper.append(ornament);
-      emoji.add(wrapper);
-    }
+    wrapEdge(first, leadingOrnament, 'start');
+    wrapEdge(element.lastChild, trailingOrnament, 'end');
   }
 
   function process(element: Element) {
