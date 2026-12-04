@@ -45,6 +45,8 @@ async function verifyGuide(context, popup, extensionId, guideUrl, externalExtens
   const swiperPseudoBackground = () => swiperSlide.evaluate(node => getComputedStyle(node, '::before').backgroundImage);
   const swiperPseudoBackgroundValue = await swiperPseudoBackground();
   const lateBackground = guide.locator('#late-background');
+  const siteHeader = guide.locator('#site-header');
+  const siteHeaderBackground = await siteHeader.evaluate(node => getComputedStyle(node).backgroundImage);
   const metadataBackground = guide.locator('#metadata-background');
   const metadataBackgroundValue = await metadataBackground.evaluate(node => getComputedStyle(node).backgroundImage);
   const hiddenImage = guide.locator('#hidden-image');
@@ -70,6 +72,7 @@ async function verifyGuide(context, popup, extensionId, guideUrl, externalExtens
     assert.match(await guide.locator('#route-table').innerText(), /90 级\s+12 秒/);
     assert.match(await guide.locator('pre code').innerText(), /--checkpoint=✅/);
     assert.equal(await background.evaluate((node) => getComputedStyle(node).backgroundImage), 'none');
+    assert.equal(await siteHeader.evaluate(node => getComputedStyle(node).backgroundImage), siteHeaderBackground, 'A header containing navigation must retain its background');
     assert.equal(await cssBackground.evaluate(node => getComputedStyle(node).backgroundImage), 'none', 'Inline-ID CSS background artwork should be folded');
     assert.equal(await carouselBackground.evaluate(node => getComputedStyle(node).backgroundImage), 'none', 'Class-identified carousel artwork should be folded');
     assert.equal(await swiperPseudoBackground(), 'none', 'Common slider pseudo-element artwork should be folded');
@@ -85,6 +88,7 @@ async function verifyGuide(context, popup, extensionId, guideUrl, externalExtens
     assert.equal(await hero.evaluate(node => getComputedStyle(node, '::before').backgroundImage), 'none');
     assert.equal(await hero.innerText(), '北线入口');
     assert.equal(await background.getAttribute('style'), backgroundStyle);
+    assert.equal(await siteHeader.evaluate(node => getComputedStyle(node).backgroundImage), siteHeaderBackground, 'Navigation header background should remain unchanged');
     assert.equal(await note.inputValue(), '保留地下水道笔记');
     assert.equal(await route.inputValue(), 'west');
     assert.equal(await guide.locator('figure').filter({ has: guide.locator('#unlabelled-image') })
