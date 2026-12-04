@@ -379,6 +379,15 @@ async function verifyDeepReading(context, popup, extensionId, origin, t) {
     await page.close();
   });
 
+  await t.test('homepage-style short-card feeds fall back instead of becoming a fake article', async () => {
+    const { page, id, reader } = await openSource('feed');
+    const response = await expectMode(popup, id, 'deep', 'light');
+    assert.match(response.notice, /(?:选|正文)/);
+    assert.equal(await reader.count(), 0);
+    assert.equal(await page.locator('article').count(), 6);
+    await page.close();
+  });
+
   await t.test('empty extraction falls back to light and manual selection opens the reader', async () => {
     const { page, id, reader } = await openSource('selection');
     const fallback = await expectMode(popup, id, 'deep', 'light');
@@ -520,7 +529,7 @@ test('Workveil browser regression', { timeout: 60_000 }, async (t) => {
     ]);
 
     const fixtureServer = await startFixtureServer(
-      ['phase0.html', 'guide.html', 'forum.html', 'wiki.html', 'selection.html'],
+      ['phase0.html', 'guide.html', 'forum.html', 'wiki.html', 'selection.html', 'feed.html'],
       { 'guide-copy.html': 'guide.html' },
     );
     ({ server } = fixtureServer);
