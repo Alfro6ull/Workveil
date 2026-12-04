@@ -14,6 +14,19 @@
   background-image: none !important;
 }
 
+:root[data-workveil-mode="light"] [data-workveil-light-background] {
+  background-color: transparent !important;
+}
+
+/* Collapse reserved media space while keeping the Workveil attachment control visible. */
+:root[data-workveil-mode="light"] :is(div, section, figure, picture, a, span):has(> :is(img, picture)[data-workveil-attachment="closed"]),
+:root[data-workveil-mode="light"] :is(div, section, figure, a, span):has(> a > img[data-workveil-attachment="closed"]) {
+  min-height: 0 !important;
+  height: auto !important;
+  aspect-ratio: auto !important;
+  background-color: transparent !important;
+}
+
 :root[data-workveil-mode="light"] [data-workveil-attachment="open"][data-workveil-attachment-grayscale] {
   filter: grayscale(1) !important;
 }
