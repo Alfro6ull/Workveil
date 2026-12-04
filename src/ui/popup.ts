@@ -11,6 +11,7 @@ const libraryButton = document.querySelector<HTMLButtonElement>("#open-library")
 const studioButton = document.querySelector<HTMLButtonElement>("#open-studio")!;
 const captureButton = document.querySelector<HTMLButtonElement>("#capture-current")!;
 const modeName = document.querySelector<HTMLElement>("#mode-name")!;
+const modeDescription = document.querySelector<HTMLElement>("#mode-description")!;
 const status = document.querySelector<HTMLElement>("#status")!;
 const shortcutValue = document.querySelector<HTMLElement>("#shortcut-value")!;
 const shortcutsLink = document.querySelector<HTMLAnchorElement>("#shortcuts-link")!;
@@ -41,8 +42,14 @@ function renderControls(): void {
   const ready = targetTabId !== undefined && !busy && !unavailable;
   if (unavailable) {
     modeName.textContent = "此页不可用";
+    modeDescription.textContent = "浏览器限制了此页面的扩展访问，请切换到普通网页后再试。";
   } else if (currentMode) {
     modeName.textContent = currentMode === "deep" ? "深度阅读" : currentMode === "light" ? "轻度净化" : "原版页面";
+    modeDescription.textContent = currentMode === "deep"
+      ? "正文已提取为独立文档；点击「返回原网页」可恢复原始页面。"
+      : currentMode === "light"
+        ? "保留原网页布局，收起图片与干扰元素；图片可以逐项展开。"
+        : "网页尚未净化。点击「轻度净化」隐藏干扰，或选择「深度阅读」提取正文。";
     toggleButton.textContent = currentMode === "original" ? "轻度净化" : "返回原网页";
   }
   coverButton.textContent = covered ? "继续阅读" : "临时遮挡";
