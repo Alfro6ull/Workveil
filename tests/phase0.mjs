@@ -45,6 +45,8 @@ async function verifyGuide(context, popup, extensionId, guideUrl, externalExtens
   const swiperPseudoBackground = () => swiperSlide.evaluate(node => getComputedStyle(node, '::before').backgroundImage);
   const swiperPseudoBackgroundValue = await swiperPseudoBackground();
   const lateBackground = guide.locator('#late-background');
+  const metadataBackground = guide.locator('#metadata-background');
+  const metadataBackgroundValue = await metadataBackground.evaluate(node => getComputedStyle(node).backgroundImage);
   const hiddenImage = guide.locator('#hidden-image');
   const hiddenStyle = await hiddenImage.getAttribute('style');
   const mapFilter = () => map.evaluate((image) => getComputedStyle(image).filter);
@@ -71,6 +73,7 @@ async function verifyGuide(context, popup, extensionId, guideUrl, externalExtens
     assert.equal(await cssBackground.evaluate(node => getComputedStyle(node).backgroundImage), 'none', 'Inline-ID CSS background artwork should be folded');
     assert.equal(await carouselBackground.evaluate(node => getComputedStyle(node).backgroundImage), 'none', 'Class-identified carousel artwork should be folded');
     assert.equal(await swiperPseudoBackground(), 'none', 'Common slider pseudo-element artwork should be folded');
+    assert.equal(await metadataBackground.evaluate(node => getComputedStyle(node).backgroundImage), 'none', 'Lazy background metadata should be recognized');
     await guide.locator('#late-background').evaluate(node => { node.style.backgroundImage = 'url("https://example.invalid/late-carousel.jpg")'; });
     await waitFor(async () => lateBackground.evaluate(node => getComputedStyle(node).backgroundImage === 'none'), 'A background added after activation should be folded');
     await guide.locator('#load-late-image').click();
@@ -266,6 +269,7 @@ async function verifyGuide(context, popup, extensionId, guideUrl, externalExtens
     assert.equal(await carouselBackground.evaluate(node => getComputedStyle(node).backgroundImage), carouselBackgroundValue, 'Original carousel background should be restored after leaving light mode');
     assert.equal(await swiperPseudoBackground(), swiperPseudoBackgroundValue, 'Original pseudo-element artwork should be restored after leaving light mode');
     assert.match(await lateBackground.evaluate(node => getComputedStyle(node).backgroundImage), /late-carousel/);
+    assert.equal(await metadataBackground.evaluate(node => getComputedStyle(node).backgroundImage), metadataBackgroundValue, 'Lazy metadata background should restore after exiting light mode');
     assert.equal(await lateImage.isVisible(), true, 'Dynamically loaded image should restore with the original page');
     for (const selector of ['#ad-banner', '#floating-promo', '#decorative-emoji', '#dynamic-avatar', '#dynamic-image', '#map-image', '#linked-image', '#button-image', '#wiki-table-image', '#gallery-gif', '#lazy-image']) {
       assert.equal(await guide.locator(selector).isVisible(), true, selector);
