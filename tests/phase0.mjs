@@ -380,7 +380,7 @@ async function verifyDeepReading(context, popup, extensionId, origin, t) {
   });
 
   await t.test('the popup can open light cleanup directly after using deep reading', async () => {
-    const {page, id} = await openSource('guide');
+    const {page, id, reader} = await openSource('guide');
     await expectMode(popup, id, 'deep', 'deep');
     const summary = reader.locator('[data-reader-summary]');
     await summary.waitFor();
