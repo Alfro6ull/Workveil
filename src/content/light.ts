@@ -25,6 +25,7 @@ const backgroundCandidates = [
   '[class*="slide" i]', '[class*="masthead" i]', '[class*="billboard" i]',
   '[class*="promo" i]', '[class*="advert" i]',
   '[id*="banner" i]', '[id*="hero" i]', '[id*="carousel" i]', '[id*="swiper" i]',
+  '[data-bg]', '[data-background]', '[data-background-image]', '[data-lazy-background]',
 ].join(', ');
 const candidates = [suppressible, backgroundCandidates, 'img', proseEdges].join(', ');
 // Status symbols such as checks and warnings stay in the running text.
@@ -252,10 +253,10 @@ export function createLightMode() {
   }
 
   function scan(element: Element) {
-    if (element.matches(candidates) || markers.has(element)) process(element);
+    if (element.matches(candidates) || markers.has(element) || hasLargeImageBackground(element)) process(element);
     for (const candidate of element.querySelectorAll(candidates)) process(candidate);
     // Many sites render hero/carousel artwork as CSS backgrounds rather than <img>.
-    // Inspect descendants incrementally and only mark large, visible image-backed regions.
+    // Inspect likely background containers, not every descendant in the document.
     for (const candidate of element.querySelectorAll(backgroundCandidates)) {
       if (hasLargeImageBackground(candidate)) process(candidate);
     }
@@ -347,7 +348,9 @@ export function createLightMode() {
       characterData: true,
       attributes: true,
       attributeFilter: ['hidden', 'aria-hidden', 'aria-label', 'aria-labelledby', 'class', 'style', 'open',
-        'alt', 'title', 'src', 'srcset', 'data-src', 'data-original', 'width', 'height', 'usemap', 'href', 'role',
+        'alt', 'title', 'src', 'srcset', 'data-src', 'data-lazy-src', 'data-original', 'data-original-src',
+        'data-srcset', 'data-bg', 'data-background', 'data-background-image', 'data-lazy-background',
+        'width', 'height', 'usemap', 'href', 'role',
         'aria-live', 'data-status', 'data-decorative-background', ruleAttribute],
     });
     document.addEventListener('keydown', escape);
