@@ -52,8 +52,15 @@ function hasLargeImageBackground(element: Element): boolean {
   if (bounds.width < 140 || bounds.height < 90 || bounds.bottom < 0 || bounds.right < 0 || bounds.top > innerHeight * 2) return false;
   const own = getComputedStyle(element).backgroundImage;
   if (visualBackground.test(own)) return true;
+  const lazyBackground = [
+    element.getAttribute('data-bg'),
+    element.getAttribute('data-background'),
+    element.getAttribute('data-background-image'),
+    element.getAttribute('data-lazy-background'),
+  ].some(value => Boolean(value && (visualBackground.test(value) || /\\.(?:avif|gif|jpe?g|png|svg|webp)(?:[?#]|$)/i.test(value))));
+  if (lazyBackground) return true;
   // Pseudo-element styles are more expensive; query them only when the element
-  // itself has no image background.
+  // itself and its lazy-background metadata do not identify artwork.
   return visualBackground.test(getComputedStyle(element, '::before').backgroundImage) ||
     visualBackground.test(getComputedStyle(element, '::after').backgroundImage);
 }
