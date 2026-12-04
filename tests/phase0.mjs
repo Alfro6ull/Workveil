@@ -382,6 +382,9 @@ async function verifyDeepReading(context, popup, extensionId, origin, t) {
   await t.test('the popup can open light cleanup directly after using deep reading', async () => {
     const {page, id} = await openSource('guide');
     await expectMode(popup, id, 'deep', 'deep');
+    const lazyAttachment = reader.getByRole('button', { name: /深度阅读延迟加载路线图/ });
+    await lazyAttachment.waitFor();
+    assert.equal(await reader.locator('#reader-attachment-1 img').count(), 1);
     const mediaNotice = page.locator('[data-workveil-reader] .media-notice');
     await mediaNotice.waitFor();
     assert.match(await mediaNotice.innerText(), /SVG 图形 1 个/);
