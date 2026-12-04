@@ -402,6 +402,12 @@ async function verifyDeepReading(context, popup, extensionId, origin, t) {
     assert.match(await mediaNotice.innerText(), /SVG 图形 1 个/);
     assert.match(await mediaNotice.innerText(), /Canvas 画布 1 个/);
     assert.match(await mediaNotice.innerText(), /嵌入框架 1 个/);
+    const brokenBlock = reader.locator('[data-block-kind="attachment"]').filter({ hasText: '损坏图片测试' });
+    await brokenBlock.getByRole('button', { name: /损坏图片测试/ }).click();
+    const brokenNotice = brokenBlock.getByRole('status');
+    await brokenNotice.waitFor();
+    assert.equal(await brokenNotice.isVisible(), true, 'A broken image should expose a visible loading failure notice');
+    assert.equal(await brokenBlock.getByRole('link', { name: '打开图片链接' }).getAttribute('href'), new URL('#broken-image-source', await page.url()).href);
     await expectMode(popup, id, 'toggle', 'original');
     await popup.reload();
     const light = popup.getByRole('button', {name: '轻度净化', exact: true});
