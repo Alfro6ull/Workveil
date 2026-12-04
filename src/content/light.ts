@@ -59,7 +59,7 @@ function hasLargeImageBackground(element: Element): boolean {
     element.getAttribute('data-background'),
     element.getAttribute('data-background-image'),
     element.getAttribute('data-lazy-background'),
-  ].some(value => Boolean(value && (visualBackground.test(value) || /\\.(?:avif|gif|jpe?g|png|svg|webp)(?:[?#]|$)/i.test(value))));
+  ].some(value => Boolean(value && (visualBackground.test(value) || /\.(?:avif|gif|jpe?g|png|svg|webp)(?:[?#]|$)/i.test(value))));
   if (lazyBackground) return true;
   // Pseudo-element styles are more expensive; query them only when the element
   // itself and its lazy-background metadata do not identify artwork.
@@ -253,7 +253,10 @@ export function createLightMode() {
 
   function process(element: Element) {
     const retained = element.closest(keep) || element.querySelector(keep);
-    mark(element, backgroundMarker, !retained && (element.matches(backgrounds) || hasLargeImageBackground(element)) && !element.closest(`${protectedContent}, ${controls}`));
+    const protectedBackgroundRegion = element.closest(`${protectedContent}, ${controls}`) ||
+      element.querySelector(backgroundProtected);
+    mark(element, backgroundMarker, !retained && !protectedBackgroundRegion &&
+      (element.matches(backgrounds) || hasLargeImageBackground(element)));
     mark(element, hiddenMarker, !retained && element.matches(suppressible) && canSuppress(element));
     softenEmoji(element);
     if (element instanceof HTMLImageElement) {
