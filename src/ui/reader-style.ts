@@ -119,6 +119,17 @@ a { color: #275741; text-underline-offset: .16em; }
 .work-note { margin-block-end: 30px; }
 .work-note-frame { width: 100%; height: 220px; max-height: max(240px, 70dvh); border: 0; display: block; }
 .source { color: var(--muted); font-size: 13px; margin: 12px 0 24px; }
+.media-notice {
+  margin: 0 0 22px;
+  padding: 11px 14px;
+  border: 1px solid #e5d7b9;
+  border-inline-start: 3px solid #b78a45;
+  border-radius: 7px;
+  background: #faf3e4;
+  color: #695638;
+  font-size: 13px;
+  line-height: 1.55;
+}
 .block { margin: 20px 0 0; }
 .block[data-block-kind="heading"] { margin-top: 34px; }
 .block[data-found] { background: #fff1d2; }
