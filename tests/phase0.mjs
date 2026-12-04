@@ -75,6 +75,10 @@ async function verifyGuide(context, popup, extensionId, guideUrl, externalExtens
     assert.equal(await guide.getByRole('link', { name: '前往地下水道' }).isVisible(), true);
     assert.equal(await guide.getByRole('button', { name: '标记营地', exact: true }).isVisible(), true);
     assert.match(await guide.locator('#route-table').innerText(), /90 级\s+12 秒/);
+    assert.equal(await guide.locator('#decorative-title [data-workveil-decorative-emoji]').count(), 2, 'Leading and trailing decorative emoji should be isolated');
+    assert.equal(await guide.locator('#decorative-title [data-workveil-decorative-emoji]').first().isVisible(), false);
+    assert.equal(await guide.locator('.badge').evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(233, 238, 232)', 'Decorative badges should use a neutral surface');
+    assert.equal(await guide.locator('.tag').evaluate(node => getComputedStyle(node).boxShadow), 'none', 'Decorative tags should lose decorative shadows');
     assert.match(await guide.locator('pre code').innerText(), /--checkpoint=✅/);
     assert.equal(await background.evaluate((node) => getComputedStyle(node).backgroundImage), 'none');
     assert.equal(await siteHeader.evaluate(node => getComputedStyle(node).backgroundImage), siteHeaderBackground, 'A header containing navigation must retain its background');
