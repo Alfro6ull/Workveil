@@ -40,6 +40,17 @@
   filter: grayscale(1) !important;
 }
 
+/* A folded image must never sit above nearby links or buttons. */
+:root[data-workveil-mode="light"] [data-workveil-attachment="closed"],
+:root[data-workveil-mode="light"] [data-workveil-attachment="quiet"] {
+  pointer-events: none !important;
+}
+
+:root[data-workveil-mode="light"] [data-workveil-image-tools],
+:root[data-workveil-mode="light"] [data-workveil-image-tools] button {
+  pointer-events: auto !important;
+}
+
 :root[data-workveil-mode="light"] [data-workveil-image-tools] {
   display: inline-flex !important;
   flex-wrap: wrap;
