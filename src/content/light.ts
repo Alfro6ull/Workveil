@@ -283,9 +283,12 @@ export function createLightMode() {
     );
     const explicitBackground = visualBackground.test(ownBackground) &&
       bounds.width >= 140 && bounds.height >= 90;
+    const pseudoArtwork = bounds.width >= 140 && bounds.height >= 90 &&
+      (visualBackground.test(getComputedStyle(element, '::before').backgroundImage) ||
+        visualBackground.test(getComputedStyle(element, '::after').backgroundImage));
     mark(element, backgroundMarker, !retained && !protectedBackgroundRegion &&
-      (element.matches(backgrounds) || namedArtwork && (explicitBackground || hasLargeImageBackground(element)) ||
-        explicitBackground || hasLargeImageBackground(element)));
+      (element.matches(backgrounds) || namedArtwork && (explicitBackground || pseudoArtwork || hasLargeImageBackground(element)) ||
+        explicitBackground || pseudoArtwork || hasLargeImageBackground(element)));
     mark(element, hiddenMarker, !retained && element.matches(suppressible) && canSuppress(element));
     softenEmoji(element);
     if (element instanceof HTMLImageElement) {
