@@ -79,7 +79,9 @@ function clean(root: ParentNode, url: string, steam = false) {
     else link.removeAttribute('href');
   });
   root.querySelectorAll('img').forEach((image) => {
-    const source = safeImage(image.getAttribute('data-original') || image.getAttribute('data-src') ||
+    const source = safeImage(
+      image.getAttribute('data-lazy-src') || image.getAttribute('data-original-src') ||
+      image.getAttribute('data-src') || image.getAttribute('data-original') ||
       image.getAttribute('src') || '', url);
     image.removeAttribute('srcset');
     if (source) image.setAttribute('src', source);
