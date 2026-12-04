@@ -44,6 +44,7 @@ async function verifyGuide(context, popup, extensionId, guideUrl, externalExtens
   const swiperSlide = guide.locator('.swiper-slide');
   const swiperPseudoBackground = () => swiperSlide.evaluate(node => getComputedStyle(node, '::before').backgroundImage);
   const swiperPseudoBackgroundValue = await swiperPseudoBackground();
+  const lateBackground = guide.locator('#late-background');
   const hiddenImage = guide.locator('#hidden-image');
   const hiddenStyle = await hiddenImage.getAttribute('style');
   const mapFilter = () => map.evaluate((image) => getComputedStyle(image).filter);
@@ -70,6 +71,13 @@ async function verifyGuide(context, popup, extensionId, guideUrl, externalExtens
     assert.equal(await cssBackground.evaluate(node => getComputedStyle(node).backgroundImage), 'none', 'Inline-ID CSS background artwork should be folded');
     assert.equal(await carouselBackground.evaluate(node => getComputedStyle(node).backgroundImage), 'none', 'Class-identified carousel artwork should be folded');
     assert.equal(await swiperPseudoBackground(), 'none', 'Common slider pseudo-element artwork should be folded');
+    await guide.locator('#late-background').evaluate(node => { node.style.backgroundImage = 'url("https://example.invalid/late-carousel.jpg")'; });
+    await waitFor(async () => lateBackground.evaluate(node => getComputedStyle(node).backgroundImage === 'none'), 'A background added after activation should be folded');
+    await guide.locator('#load-late-image').click();
+    const lateImage = guide.locator('#late-image');
+    const lateImageTrigger = guide.locator('#late-image-host').getByRole('button', { name: /延迟设置来源的示意图/ });
+    await waitFor(() => lateImageTrigger.isVisible(), 'An image whose lazy source is set after insertion should get an attachment control');
+    assert.equal(await lateImage.isVisible(), false, 'Dynamically loaded image should be folded');
     const hero = guide.locator('.hero-banner');
     assert.equal(await hero.evaluate(node => getComputedStyle(node, '::before').backgroundImage), 'none');
     assert.equal(await hero.innerText(), '北线入口');
@@ -257,6 +265,8 @@ async function verifyGuide(context, popup, extensionId, guideUrl, externalExtens
     assert.equal(await cssBackground.evaluate(node => getComputedStyle(node).backgroundImage), cssBackgroundValue, 'Original CSS background should be restored after leaving light mode');
     assert.equal(await carouselBackground.evaluate(node => getComputedStyle(node).backgroundImage), carouselBackgroundValue, 'Original carousel background should be restored after leaving light mode');
     assert.equal(await swiperPseudoBackground(), swiperPseudoBackgroundValue, 'Original pseudo-element artwork should be restored after leaving light mode');
+    assert.match(await lateBackground.evaluate(node => getComputedStyle(node).backgroundImage), /late-carousel/);
+    assert.equal(await lateImage.isVisible(), true, 'Dynamically loaded image should restore with the original page');
     for (const selector of ['#ad-banner', '#floating-promo', '#decorative-emoji', '#dynamic-avatar', '#dynamic-image', '#map-image', '#linked-image', '#button-image', '#wiki-table-image', '#gallery-gif', '#lazy-image']) {
       assert.equal(await guide.locator(selector).isVisible(), true, selector);
     }
