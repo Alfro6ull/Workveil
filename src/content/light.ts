@@ -14,11 +14,12 @@ const hide = `[${ruleAttribute}="hide"]`;
 const advertising = ':is(ins.adsbygoogle, [data-ad-slot], .ad-banner, .advertisement, .floating-ad, .floating-promo, .sticky-promo)';
 const avatars = ':is(.avatar, .user-avatar, .author-avatar, .post-avatar)';
 const decorativeEmoji = ':is(.emoji, .emoticon, [data-emoji])[aria-hidden="true"]';
-const backgrounds = ':is([data-decorative-background], .decorative-background, header, [role="banner"], .hero, .hero-banner, .page-banner, .article-cover)';
+const backgrounds = ':is([data-decorative-background], .decorative-background, .hero, .hero-banner, .page-banner, .article-cover)';
 const suppressible = [advertising, avatars, decorativeEmoji].join(', ');
 const proseEdges = 'p, h1, h2, h3, h4, h5, h6';
 const backgroundCandidates = [
   backgrounds,
+  'header', '[role="banner"]',
   '[style*="background" i]',
   '[class*="banner" i]', '[class*="hero" i]', '[class*="cover" i]',
   '[class*="carousel" i]', '[class*="slider" i]', '[class*="swiper" i]', '[class*="slick" i]',
@@ -47,7 +48,8 @@ const visualBackground = /(?:url\(|image-set\(|cross-fade\()/i;
 const backgroundProtected = `${protectedContent}, ${controls}, [${imageTools}], [${imageLabel}]`;
 
 function hasLargeImageBackground(element: Element): boolean {
-  if (element === document.documentElement || element === document.body || element.closest(backgroundProtected)) return false;
+  if (element === document.documentElement || element === document.body ||
+    element.closest(backgroundProtected) || element.querySelector(backgroundProtected)) return false;
   const bounds = element.getBoundingClientRect();
   if (bounds.width < 140 || bounds.height < 90 || bounds.bottom < 0 || bounds.right < 0 || bounds.top > innerHeight * 2) return false;
   const own = getComputedStyle(element).backgroundImage;
