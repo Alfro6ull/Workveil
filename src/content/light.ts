@@ -30,7 +30,7 @@ const backgroundCandidates = [
 ].join(', ');
 const candidates = [suppressible, backgroundCandidates, 'img', proseEdges].join(', ');
 // Status symbols such as checks and warnings stay in the running text.
-const ornaments = '(?:[✨💫🌟🎉🎊⭐🌈🎮🚀📌]\\uFE0F?\\s*)+';
+const ornaments = '(?:[✨💫🌟🎉🎊⭐🌈🎮🚀📌🔥]\\uFE0F?\\s*)+';
 const leadingOrnament = new RegExp(`^\\s*${ornaments}(?=\\S)`, 'u');
 const trailingOrnament = new RegExp(`\\s*${ornaments}$`, 'u');
 
