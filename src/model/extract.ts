@@ -320,6 +320,7 @@ export function extractSnapshot(region?: Element | Range): Snapshot | null {
   const base = document.baseURI;
   const capturedAt = new Date().toISOString();
   let title = normalize(document.title);
+  let unsupportedMediaNotice: string | undefined;
   let root: Element;
   if (region) {
     const node = region instanceof Range ? region.commonAncestorContainer : region;
@@ -332,6 +333,19 @@ export function extractSnapshot(region?: Element | Range): Snapshot | null {
     // of letting Readability drop tightly formatted cells and short replies.
     const clone = document.cloneNode(true) as Document;
     const steam = isSteamProduct(new URL(url));
+    const meaningfulSvg = Array.from(clone.querySelectorAll('svg')).filter(svg => {
+      const width = Number.parseFloat(svg.getAttribute('width') ?? '');
+      const height = Number.parseFloat(svg.getAttribute('height') ?? '');
+      return (width >= 120 && height >= 80) || Boolean(svg.querySelector('image,foreignObject'));
+    }).length;
+    const canvases = Array.from(clone.querySelectorAll('canvas')).filter(canvas => canvas.width >= 120 && canvas.height >= 80).length;
+    const frames = clone.querySelectorAll('iframe[title], iframe[src], object[data], embed[src]').length;
+    const labels = [
+      meaningfulSvg ? `SVG 图形 ${meaningfulSvg} 个` : '',
+      canvases ? `Canvas 画布 ${canvases} 个` : '',
+      frames ? `嵌入框架 ${frames} 个` : '',
+    ].filter(Boolean);
+    if (labels.length) unsupportedMediaNotice = `原页面还包含${labels.join('、')}。深度阅读暂不提取这些交互或图形内容，请通过来源页面查看。`;
     clean(clone, base, steam);
     const semantic = clone.querySelector('main, [role="main"]')
       ?? (clone.querySelectorAll('article').length === 1 ? clone.querySelector('article') : null)
@@ -372,7 +386,9 @@ export function extractSnapshot(region?: Element | Range): Snapshot | null {
     url,
     capturedAt,
     kind: blocks.some(block => block.kind === 'reply') ? 'discussion' : media?.blocks.length ? 'transcript' : 'handbook',
-    ...(media?.hasVideo && media.notice ? { mediaNotice: media.notice } : {}),
+    ...([unsupportedMediaNotice, media?.hasVideo ? media.notice : undefined].filter(Boolean).length
+      ? { mediaNotice: [unsupportedMediaNotice, media?.hasVideo ? media.notice : undefined].filter(Boolean).join(' ') }
+      : {}),
     blocks,
   };
 }
