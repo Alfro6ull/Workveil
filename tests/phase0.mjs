@@ -386,7 +386,7 @@ async function verifyDeepReading(context, popup, extensionId, origin, t) {
     await summary.waitFor();
     assert.match(await summary.innerText(), /内容块 \d+/);
     assert.match(await summary.innerText(), /图片附件 \d+/);
-    const lazyAttachment = reader.getByRole('button', { name: /深度阅读延迟加载路线图/ });
+    const lazyAttachment = reader.getByRole('button', { name: /延迟加载路线图/ });
     await lazyAttachment.waitFor();
     const lazyBlock = reader.locator('[data-block-kind="attachment"]').filter({ hasText: '延迟加载路线图' });
     const lazyPreview = lazyBlock.locator('.attachment-preview');
