@@ -31,8 +31,9 @@ const backgroundCandidates = [
 const candidates = [suppressible, backgroundCandidates, 'img', proseEdges].join(', ');
 // Status symbols such as checks and warnings stay in the running text.
 const pictograph = '(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[\\u2600-\\u27BF])';
-const leadingOrnament = new RegExp('^\\\\s*(?:' + pictograph + '(?:\\\\uFE0F|\\\\uFE0E)?(?:\\\\u200D' + pictograph + '(?:\\\\uFE0F|\\\\uFE0E)?)*)+\\\\s*');
-const trailingOrnament = new RegExp('\\\\s*(?:' + pictograph + '(?:\\\\uFE0F|\\\\uFE0E)?(?:\\\\u200D' + pictograph + '(?:\\\\uFE0F|\\\\uFE0E)?)*)+\\\\s*
+const emojiSequence = '(?:' + pictograph + '(?:\\uFE0F|\\uFE0E)?(?:\\u200D' + pictograph + '(?:\\uFE0F|\\uFE0E)?)*)+';
+const leadingOrnament = new RegExp('^\\s*' + emojiSequence + '\\s*');
+const trailingOrnament = new RegExp('\\s*' + emojiSequence + '\\s*$');
 
 const protectedContent = [
   'nav', '[role="navigation"]', '#toc', '.toc', '.table-of-contents', '[role="doc-toc"]',
