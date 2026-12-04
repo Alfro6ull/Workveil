@@ -30,41 +30,8 @@ const backgroundCandidates = [
 ].join(', ');
 const candidates = [suppressible, backgroundCandidates, 'img', proseEdges].join(', ');
 // Status symbols such as checks and warnings stay in the running text.
-const ornamentUnit = '(?:\\p{Extended_Pictographic}(?:\\uFE0F|\\uFE0E)?(?:\\u200D\\p{Extended_Pictographic}(?:\\uFE0F|\\uFE0E)?)*)';
-const leadingOrnament = new RegExp(`^\\s*${ornamentUnit}(?:\\s*${ornamentUnit})*\\s*`, 'u');
-const trailingOrnament = new RegExp(`\\s*${ornamentUnit}(?:\\s*${ornamentUnit})*\\s*import { ruleAttribute } from '../model/rules';
-import { describeImage, imageBox, imageLabel, imageTools } from './light-images';
-
-const hiddenMarker = 'data-workveil-light-hidden';
-const backgroundMarker = 'data-workveil-light-background';
-const attachmentMarker = 'data-workveil-attachment';
-const triggerMarker = 'data-workveil-attachment-trigger';
-const colorMarker = 'data-workveil-attachment-color';
-const grayscaleMarker = 'data-workveil-attachment-grayscale';
-const emojiMarker = 'data-workveil-decorative-emoji';
-const keep = `[${ruleAttribute}="keep"]`;
-const hide = `[${ruleAttribute}="hide"]`;
-
-const advertising = ':is(ins.adsbygoogle, [data-ad-slot], .ad-banner, .advertisement, .floating-ad, .floating-promo, .sticky-promo)';
-const avatars = ':is(.avatar, .user-avatar, .author-avatar, .post-avatar)';
-const decorativeEmoji = ':is(.emoji, .emoticon, [data-emoji])[aria-hidden="true"]';
-const backgrounds = ':is([data-decorative-background], .decorative-background, .hero, .hero-banner, .page-banner, .article-cover)';
-const suppressible = [advertising, avatars, decorativeEmoji].join(', ');
-const proseEdges = 'p, h1, h2, h3, h4, h5, h6';
-const backgroundCandidates = [
-  backgrounds,
-  'header', '[role="banner"]',
-  '[style*="background" i]',
-  '[class*="banner" i]', '[class*="hero" i]', '[class*="cover" i]',
-  '[class*="carousel" i]', '[class*="slider" i]', '[class*="swiper" i]', '[class*="slick" i]',
-  '[class*="slide" i]', '[class*="masthead" i]', '[class*="billboard" i]',
-  '[class*="promo" i]', '[class*="advert" i]',
-  '[id*="banner" i]', '[id*="hero" i]', '[id*="carousel" i]', '[id*="swiper" i]',
-  '[data-bg]', '[data-background]', '[data-background-image]', '[data-lazy-background]',
-].join(', ');
-const candidates = [suppressible, backgroundCandidates, 'img', proseEdges].join(', ');
-// Status symbols such as checks and warnings stay in the running text.
-, 'u');
+const leadingOrnament = /^\\s*(?:\\p{Extended_Pictographic}(?:\\uFE0F|\\uFE0E)?(?:\\u200D\\p{Extended_Pictographic}(?:\\uFE0F|\\uFE0E)?)*)+\\s*/u;
+const trailingOrnament = /\\s*(?:\\p{Extended_Pictographic}(?:\\uFE0F|\\uFE0E)?(?:\\u200D\\p{Extended_Pictographic}(?:\\uFE0F|\\uFE0E)?)*)+\\s*$/u;
 
 const protectedContent = [
   'nav', '[role="navigation"]', '#toc', '.toc', '.table-of-contents', '[role="doc-toc"]',
