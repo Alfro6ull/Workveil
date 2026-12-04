@@ -253,47 +253,42 @@ export function createLightMode() {
 
   function softenEmoji(element: Element) {
     if (!element.matches(proseEdges) || element.closest([protectedContent, controls, keep, hide].join(', '))) return;
-    const wrapEdge = (node: Node | null, pattern: RegExp, edge: 'start' | 'end') => {
-      if (!(node instanceof Text) || node.parentElement !== element) return;
-      const match = pattern.exec(node.data);
-      if (!match || !/[\\p{L}\\p{N}]/u.test(node.data.replace(match[0], ''))) return;
-      let ornament: Text;
-      if (edge === 'start') {
-        const end = match[0].length;
-        ornament = node.splitText(end);
-        const wrapper = document.createElement('span');
-        wrapper.setAttribute(emojiMarker, '');
-        node.before(wrapper);
-        wrapper.append(node);
-      } else {
-        const start = match.index;
-        ornament = start ? node.splitText(start) : node;
-        const wrapper = document.createElement('span');
-        wrapper.setAttribute(emojiMarker, '');
-        ornament.before(wrapper);
-        wrapper.append(ornament);
-      }
-      emoji.add(element.querySelector(':scope > [' + emojiMarker + ']') as HTMLSpanElement);
+    const wrap = (node: Text, start: number, end: number) => {
+      if (end < node.length) node.splitText(end);
+      const ornament = start ? node.splitText(start) : node;
+      const wrapper = document.createElement('span');
+      wrapper.setAttribute(emojiMarker, '');
+      ornament.before(wrapper);
+      wrapper.append(ornament);
+      emoji.add(wrapper);
     };
     const first = element.firstChild;
     const last = element.lastChild;
     if (first instanceof Text && first === last) {
       const trailing = trailingOrnament.exec(first.data);
       if (trailing && /[\\p{L}\\p{N}]/u.test(first.data.replace(trailing[0], ''))) {
-        const start = trailing.index;
-        const suffix = first.splitText(start);
-        const wrapper = document.createElement('span');
-        wrapper.setAttribute(emojiMarker, '');
-        suffix.before(wrapper);
-        wrapper.append(suffix);
-        emoji.add(wrapper);
+        wrap(first, trailing.index, trailing.index + trailing[0].length);
       }
       const leadingNode = element.firstChild;
-      wrapEdge(leadingNode, leadingOrnament, 'start');
+      if (leadingNode instanceof Text) {
+        const leading = leadingOrnament.exec(leadingNode.data);
+        if (leading && /[\\p{L}\\p{N}]/u.test(leadingNode.data.replace(leading[0], ''))) {
+          wrap(leadingNode, 0, leading[0].length);
+        }
+      }
       return;
     }
-    wrapEdge(first, leadingOrnament, 'start');
-    wrapEdge(element.lastChild, trailingOrnament, 'end');
+    if (first instanceof Text) {
+      const leading = leadingOrnament.exec(first.data);
+      if (leading && /[\\p{L}\\p{N}]/u.test(first.data.replace(leading[0], ''))) wrap(first, 0, leading[0].length);
+    }
+    const currentLast = element.lastChild;
+    if (currentLast instanceof Text && currentLast !== first) {
+      const trailing = trailingOrnament.exec(currentLast.data);
+      if (trailing && /[\\p{L}\\p{N}]/u.test(currentLast.data.replace(trailing[0], ''))) {
+        wrap(currentLast, trailing.index, trailing.index + trailing[0].length);
+      }
+    }
   }
 
   function process(element: Element) {
