@@ -159,6 +159,29 @@ function nearestFragment(element: Element, fallback?: string): string | undefine
   return fallback ?? outerFragment;
 }
 
+function isFeedLike(root: Element): boolean {
+  // Avoid presenting a homepage or short-card feed as a complete article.
+  // Forum threads and structured tables have their own semantic extraction paths.
+  if (root.querySelector('table,' + posts) || root.matches(posts)) return false;
+
+  const articles = Array.from(root.querySelectorAll('article'));
+  const cardGroups = [
+    '.card', '[class~="feed-item"]', '[class~="post-item"]',
+    '[class~="result-item"]', '[class~="stream-item"]', '[class~="entry-card"]',
+    '[class~="news-card"]', '[class~="content-card"]',
+  ];
+  const candidates = [articles, ...cardGroups.map(selector => Array.from(root.querySelectorAll(selector)))];
+  for (const cards of candidates) {
+    if (cards.length < 5) continue;
+    const lengths = cards.map(card => normalize(card.textContent).length).sort((a, b) => a - b);
+    const median = lengths[Math.floor(lengths.length / 2)] ?? 0;
+    const maximum = lengths.at(-1) ?? 0;
+    const linkedCards = cards.filter(card => card.querySelector('a[href]')).length;
+    if (median > 0 && median < 600 && maximum < 1800 && linkedCards / cards.length >= 0.6) return true;
+  }
+  return false;
+}
+
 function extractBlocks(root: Element, base: string): Block[] {
   const result: Block[] = [];
   let precedingFragment: string | undefined;
@@ -314,6 +337,7 @@ export function extractSnapshot(region?: Element | Range): Snapshot | null {
       ?? (clone.querySelectorAll('article').length === 1 ? clone.querySelector('article') : null)
       ?? clone.body;
     const retained = [...clone.querySelectorAll(keep)];
+    if (!retained.length && !steam && isFeedLike(semantic)) return null;
     const product = steam && !retained.length ? steamRoot(clone, capturedAt) : undefined;
     if (product) {
       root = product;
