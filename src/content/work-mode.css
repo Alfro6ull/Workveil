@@ -258,6 +258,39 @@
 :root[data-workveil-mode="light"] :where(main, article, [role="main"], .mw-parser-output) th {
   background-color: #eaf0e8 !important;
 }
+
+/* Generic visual simplification: neutralize decorative chips, badges and loud card chrome. */
+:root[data-workveil-mode="light"] :where(main, article, [role="main"], .mw-parser-output)
+  :where([class*="badge" i], [class*="chip" i], [class*="tag" i], [class*="pill" i], [class*="label" i], [class*="category" i])
+  :not([class*="status" i], [class*="warning" i], [class*="error" i], [class*="success" i], [class*="danger" i], [class*="quality" i], [class*="rarity" i]) {
+  background: #e9eee8 !important;
+  color: #344a3d !important;
+  border-color: #d3ddd3 !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+/* Reduce decorative card chrome without flattening semantic status and data visualizations. */
+:root[data-workveil-mode="light"] :where(main, article, [role="main"], .mw-parser-output)
+  :where([class*="card" i], [class*="panel" i], [class*="tile" i], [class*="widget" i])
+  :not([class*="status" i], [class*="warning" i], [class*="error" i], [class*="success" i]) {
+  box-shadow: none !important;
+  text-shadow: none !important;
+  border-color: color-mix(in srgb, currentColor 12%, transparent) !important;
+}
+
+/* Normalize inline emphasis colors while preserving semantic status colors and links. */
+:root[data-workveil-mode="light"] :where(main, article, [role="main"], .mw-parser-output)
+  :where(strong, b, em, mark):not(a *, [class*="status" i], [class*="warning" i], [class*="error" i], [class*="success" i]) {
+  text-shadow: none !important;
+}
+
+/* Compact common text rhythm while keeping tables and code independently readable. */
+:root[data-workveil-mode="light"] :where(main, article, [role="main"], .mw-parser-output)
+  :where(p, li, blockquote):not(:is(nav, form, [role="navigation"], [role="search"]) *) {
+  margin-block: .55em !important;
+  line-height: 1.52 !important;
+}
 :root dialog[data-workveil-cover][open] {
   all: initial !important;
   position: fixed !important;
