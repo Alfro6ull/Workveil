@@ -46,6 +46,12 @@
   pointer-events: none !important;
 }
 
+:root[data-workveil-mode="light"] [data-workveil-attachment="closed"] img,
+:root[data-workveil-mode="light"] [data-workveil-attachment="quiet"] img {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
 :root[data-workveil-mode="light"] [data-workveil-image-tools],
 :root[data-workveil-mode="light"] [data-workveil-image-tools] button {
   pointer-events: auto !important;
