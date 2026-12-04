@@ -396,7 +396,7 @@ async function verifyDeepReading(context, popup, extensionId, origin, t) {
     assert.equal(await lazyPreviewImage.getAttribute('src'), null, 'Deep-reader lazy images should not load before the user opens them');
     await lazyBlock.getByRole('button', { name: /延迟加载路线图/ }).click();
     await waitFor(async () => Boolean(await lazyPreviewImage.getAttribute('src')), 'Opening the deep-reader attachment should load its source');
-    assert.match(await lazyPreviewImage.getAttribute('src'), /^data:image\\/svg\\+xml,/);
+    assert.ok((await lazyPreviewImage.getAttribute('src'))?.startsWith('data:image/svg+xml,'), 'Deferred SVG source should load when opened');
     const mediaNotice = page.locator('[data-workveil-reader] .media-notice');
     await mediaNotice.waitFor();
     assert.match(await mediaNotice.innerText(), /SVG 图形 1 个/);
