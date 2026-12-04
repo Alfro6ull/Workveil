@@ -16,6 +16,7 @@ h1 { margin: 0; color: #213b30; font-family: Georgia, "Songti SC", serif; font-s
 .mode-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px; border: 1px solid #e2e2d7; border-radius: 12px; background: #fffef9; box-shadow: 0 3px 10px #3a4b370c; }
 .mode-label { margin: 0 0 4px; color: #899286; font-size: 10px; }
 .mode-name { margin: 0; color: #294b3b; font-size: 14px; font-weight: 700; }
+.mode-description { max-width: 235px; margin: 5px 0 0; color: #788477; font-size: 10px; line-height: 1.5; }
 .toggle-button { min-height: 36px; padding: 0 12px; border: 0; border-radius: 8px; background: #315c49; color: #fffdf5; font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; }
 .toggle-button:hover:not(:disabled) { background: #244a39; }
 .toggle-button:disabled, .secondary-button:disabled { opacity: .45; cursor: not-allowed; }
