@@ -420,6 +420,21 @@ async function verifyDeepReading(context, popup, extensionId, origin, t) {
     await page.close();
   });
 
+  await t.test('deep reader can locate an extracted paragraph in the original page', async () => {
+    const { page, id, reader } = await openSource('guide');
+    await expectMode(popup, id, 'deep', 'deep');
+    const sourceBlock = reader.locator('[data-block-kind="text"]').filter({ hasText: '沿蓝色路线到达阀门' }).first();
+    await sourceBlock.waitFor();
+    await sourceBlock.getByRole('button', { name: '定位原文' }).click();
+    await reader.waitFor({ state: 'detached' });
+    const originalParagraph = page.locator('#chapter-two-intro');
+    await originalParagraph.waitFor();
+    const top = await originalParagraph.evaluate(element => element.getBoundingClientRect().top);
+    assert.ok(top >= -2 && top < 220, `Located source paragraph should be near the viewport top, got ${top}`);
+    await expectMode(popup, id, 'status', 'original');
+    await page.close();
+  });
+
   await t.test('homepage-style short-card feeds fall back instead of becoming a fake article', async () => {
     const { page, id, reader } = await openSource('feed');
     const response = await expectMode(popup, id, 'deep', 'light');
