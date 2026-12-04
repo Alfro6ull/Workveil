@@ -616,6 +616,8 @@ test('Workveil browser regression', { timeout: 60_000 }, async (t) => {
       const button = popup.locator('#toggle-mode');
       await waitFor(() => button.isEnabled(), 'Popup toggle should become available');
       await expectMode(popup, firstId, 'status', 'original');
+      assert.match(await popup.locator('#mode-description').innerText(), /轻度净化/);
+      assert.match(await popup.locator('#mode-description').innerText(), /深度阅读/);
       assert.ok((await popup.locator('main').innerText()).trim().length > 0);
       if (await captureArtifact(popup.locator('main'), 'phase0-popup.png')) {
         await first.bringToFront();
