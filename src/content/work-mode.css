@@ -46,6 +46,8 @@
   pointer-events: none !important;
 }
 
+:root[data-workveil-mode="light"] img[data-workveil-attachment="closed"],
+:root[data-workveil-mode="light"] img[data-workveil-attachment="quiet"],
 :root[data-workveil-mode="light"] [data-workveil-attachment="closed"] img,
 :root[data-workveil-mode="light"] [data-workveil-attachment="quiet"] img {
   visibility: hidden !important;
