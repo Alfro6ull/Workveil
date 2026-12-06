@@ -134,6 +134,10 @@ export function createLightMode() {
 
   function setOpen(attachment: Attachment, open: boolean, returnFocus = false) {
     attachment.open = open;
+    // Use the native hidden state as the authoritative layout and hit-test
+    // removal. CSS-only visibility/pointer-events rules were insufficient on
+    // some gallery wrappers and could leave the image intercepting clicks.
+    attachment.image.toggleAttribute('hidden', !open);
     if (open && !attachment.image.getAttribute('src')) {
       const lazySource = attachment.image.getAttribute('data-lazy-src') ||
         attachment.image.getAttribute('data-original-src') ||
@@ -169,6 +173,7 @@ export function createLightMode() {
     }
     attachment.presentation.removeAttribute(attachmentMarker);
     attachment.presentation.removeAttribute(grayscaleMarker);
+    attachment.image.removeAttribute('hidden');
     attachment.image.removeAttribute(imageBox);
     attachment.toolbar?.remove();
     attachment.fallback?.remove();
