@@ -69,6 +69,7 @@
 :root[data-workveil-mode="light"] img[data-workveil-attachment="quiet"],
 :root[data-workveil-mode="light"] [data-workveil-attachment="closed"] img,
 :root[data-workveil-mode="light"] [data-workveil-attachment="quiet"] img {
+  display: none !important;
   visibility: hidden !important;
   pointer-events: none !important;
 }
