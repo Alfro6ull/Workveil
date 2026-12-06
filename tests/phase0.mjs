@@ -483,6 +483,7 @@ async function verifyRules(context, popup, extensionId, origin) {
   const afterRefusal = await siteMode('get');
   assert.deepEqual(afterRefusal, initial, 'An ungranted site enable attempt should leave the saved mode unchanged');
   await expectMode(popup, guideId, 'toggle', 'light');
+  await waitFor(() => guide.locator('#oversized-image').evaluate(image => getComputedStyle(image).visibility === 'hidden' || getComputedStyle(image).display === 'none'), 'Oversized decorative image should be fully folded before interacting with nearby content');
   await expectMode(popup, guideId, 'deep', 'deep');
   const reader = guide.locator('[data-workveil-reader]');
   await saveReaderSnapshot(reader);
