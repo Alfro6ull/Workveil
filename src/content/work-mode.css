@@ -43,6 +43,14 @@
   pointer-events: auto !important;
 }
 
+/* Keep native source links and controls clickable inside a folded gallery shell. */
+:root[data-workveil-mode="light"] :is(div, figure, .thumb, .thumbinner, .gallerybox):has([data-workveil-attachment="closed"]) a[href],
+:root[data-workveil-mode="light"] :is(div, figure, .thumb, .thumbinner, .gallerybox):has([data-workveil-attachment="closed"]) button,
+:root[data-workveil-mode="light"] :is(div, figure, .thumb, .thumbinner, .gallerybox):has([data-workveil-attachment="closed"]) [role="link"],
+:root[data-workveil-mode="light"] :is(div, figure, .thumb, .thumbinner, .gallerybox):has([data-workveil-attachment="closed"]) [role="button"] {
+  pointer-events: auto !important;
+}
+
 :root[data-workveil-mode="light"] :is(figure, .thumb, .thumbinner, .gallerybox):has([data-workveil-attachment="closed"]) > :is(figcaption, .thumbcaption) {
   display: none !important;
 }
