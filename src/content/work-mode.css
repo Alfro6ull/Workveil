@@ -32,6 +32,17 @@
   box-shadow: none !important;
 }
 
+/* The media shell itself must not become a transparent hit-test overlay. */
+:root[data-workveil-mode="light"] :is(div, figure, .thumb, .thumbinner, .gallerybox):has(> img[data-workveil-attachment="closed"]),
+:root[data-workveil-mode="light"] :is(div, figure, .thumb, .thumbinner, .gallerybox):has(> a > img[data-workveil-attachment="closed"]),
+:root[data-workveil-mode="light"] :is(div, figure, .thumb, .thumbinner, .gallerybox):has(> picture > img[data-workveil-attachment="closed"]) {
+  pointer-events: none !important;
+}
+
+:root[data-workveil-mode="light"] :is(div, figure, .thumb, .thumbinner, .gallerybox) > [data-workveil-image-tools] {
+  pointer-events: auto !important;
+}
+
 :root[data-workveil-mode="light"] :is(figure, .thumb, .thumbinner, .gallerybox):has([data-workveil-attachment="closed"]) > :is(figcaption, .thumbcaption) {
   display: none !important;
 }
