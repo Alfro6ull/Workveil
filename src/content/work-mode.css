@@ -43,6 +43,22 @@
   pointer-events: auto !important;
 }
 
+/* Nested MediaWiki gallery shells also need to leave the hit-test tree. */
+:root[data-workveil-mode="light"] .gallerybox:has([data-workveil-attachment="closed"]),
+:root[data-workveil-mode="light"] .thumb:has([data-workveil-attachment="closed"]),
+:root[data-workveil-mode="light"] .thumbinner:has([data-workveil-attachment="closed"]) {
+  pointer-events: none !important;
+}
+
+:root[data-workveil-mode="light"] .gallerybox:has([data-workveil-attachment="closed"]) a[href],
+:root[data-workveil-mode="light"] .thumb:has([data-workveil-attachment="closed"]) a[href],
+:root[data-workveil-mode="light"] .thumbinner:has([data-workveil-attachment="closed"]) a[href],
+:root[data-workveil-mode="light"] .gallerybox:has([data-workveil-attachment="closed"]) button,
+:root[data-workveil-mode="light"] .thumb:has([data-workveil-attachment="closed"]) button,
+:root[data-workveil-mode="light"] .thumbinner:has([data-workveil-attachment="closed"]) button {
+  pointer-events: auto !important;
+}
+
 /* Keep native source links and controls clickable inside a folded gallery shell. */
 :root[data-workveil-mode="light"] :is(div, figure, .thumb, .thumbinner, .gallerybox):has([data-workveil-attachment="closed"]) a[href],
 :root[data-workveil-mode="light"] :is(div, figure, .thumb, .thumbinner, .gallerybox):has([data-workveil-attachment="closed"]) button,
