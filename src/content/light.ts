@@ -83,6 +83,7 @@ interface Attachment {
   originalSrc?: string | null;
   originalDisplay: string;
   originalDisplayPriority: string;
+  originalHidden: boolean;
   open: boolean;
 }
 
@@ -139,7 +140,7 @@ export function createLightMode() {
     // Use the native hidden state as the authoritative layout and hit-test
     // removal. CSS-only visibility/pointer-events rules were insufficient on
     // some gallery wrappers and could leave the image intercepting clicks.
-    attachment.image.toggleAttribute('hidden', !open);
+    attachment.image.toggleAttribute('hidden', !open || attachment.originalHidden);
     if (open) {
       if (attachment.originalDisplay) {
         attachment.image.style.setProperty('display', attachment.originalDisplay, attachment.originalDisplayPriority);
@@ -184,7 +185,7 @@ export function createLightMode() {
     }
     attachment.presentation.removeAttribute(attachmentMarker);
     attachment.presentation.removeAttribute(grayscaleMarker);
-    attachment.image.removeAttribute('hidden');
+    attachment.image.toggleAttribute('hidden', attachment.originalHidden);
     if (attachment.originalDisplay) {
       attachment.image.style.setProperty('display', attachment.originalDisplay, attachment.originalDisplayPriority);
     } else {
@@ -231,6 +232,7 @@ export function createLightMode() {
       image, presentation, insertion, box: plan.box,
       originalDisplay: image.style.getPropertyValue('display'),
       originalDisplayPriority: image.style.getPropertyPriority('display'),
+      originalHidden: image.hasAttribute('hidden'),
       open: false,
     };
     if (plan.box) image.setAttribute(imageBox, plan.redundant ? 'redundant' : 'text');
