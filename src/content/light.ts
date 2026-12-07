@@ -81,6 +81,8 @@ interface Attachment {
   fallback?: HTMLSpanElement;
   promotedSource?: string;
   originalSrc?: string | null;
+  originalDisplay: string;
+  originalDisplayPriority: string;
   open: boolean;
 }
 
@@ -138,6 +140,15 @@ export function createLightMode() {
     // removal. CSS-only visibility/pointer-events rules were insufficient on
     // some gallery wrappers and could leave the image intercepting clicks.
     attachment.image.toggleAttribute('hidden', !open);
+    if (open) {
+      if (attachment.originalDisplay) {
+        attachment.image.style.setProperty('display', attachment.originalDisplay, attachment.originalDisplayPriority);
+      } else {
+        attachment.image.style.removeProperty('display');
+      }
+    } else {
+      attachment.image.style.setProperty('display', 'none', 'important');
+    }
     if (open && !attachment.image.getAttribute('src')) {
       const lazySource = attachment.image.getAttribute('data-lazy-src') ||
         attachment.image.getAttribute('data-original-src') ||
@@ -174,6 +185,11 @@ export function createLightMode() {
     attachment.presentation.removeAttribute(attachmentMarker);
     attachment.presentation.removeAttribute(grayscaleMarker);
     attachment.image.removeAttribute('hidden');
+    if (attachment.originalDisplay) {
+      attachment.image.style.setProperty('display', attachment.originalDisplay, attachment.originalDisplayPriority);
+    } else {
+      attachment.image.style.removeProperty('display');
+    }
     attachment.image.removeAttribute(imageBox);
     attachment.toolbar?.remove();
     attachment.fallback?.remove();
@@ -211,7 +227,12 @@ export function createLightMode() {
     if (presentation.hasAttribute(attachmentMarker) || presentation.hasAttribute(grayscaleMarker) ||
       ((!plan.quiet || plan.linkFallback) && !isVisible(image))) return;
 
-    const attachment: Attachment = { image, presentation, insertion, box: plan.box, open: false };
+    const attachment: Attachment = {
+      image, presentation, insertion, box: plan.box,
+      originalDisplay: image.style.getPropertyValue('display'),
+      originalDisplayPriority: image.style.getPropertyPriority('display'),
+      open: false,
+    };
     if (plan.box) image.setAttribute(imageBox, plan.redundant ? 'redundant' : 'text');
     if (control && plan.linkFallback) {
       const fallback = document.createElement('span');
