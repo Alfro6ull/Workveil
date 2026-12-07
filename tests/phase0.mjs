@@ -296,6 +296,8 @@ async function verifyGuide(context, popup, extensionId, guideUrl, externalExtens
     assert.equal(await attachment.count(), 0);
     assert.equal(await hiddenImage.isVisible(), false);
     assert.equal(await hiddenImage.getAttribute('style'), hiddenStyle);
+    assert.equal(await guide.locator('#oversized-image').getAttribute('hidden'), null, 'Leaving light mode must restore the image hidden state');
+    assert.equal(await guide.locator('#oversized-image').evaluate(image => image.style.getPropertyValue('display')), '', 'Leaving light mode must restore the original inline display');
     assert.equal(await map.getAttribute('style'), mapStyle);
     assert.ok(await guide.locator('#linked-image').evaluate((image) => image === window.fixture.linkedImage));
     assert.ok(await guide.locator('#button-image').evaluate((image) => image === window.fixture.buttonImage));
