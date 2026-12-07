@@ -12,7 +12,7 @@ permissions:
 
 concurrency:
   group: workveil-ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   chromium-regression:
