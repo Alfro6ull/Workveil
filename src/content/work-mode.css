@@ -59,6 +59,16 @@
   pointer-events: auto !important;
 }
 
+/* Disable hit testing on non-interactive descendants of folded gallery shells.
+   Re-enable real source links and Workveil controls explicitly. */
+:root[data-workveil-mode="light"] :is(.gallerybox, .thumb, .thumbinner):has([data-workveil-attachment="closed"]) * {
+  pointer-events: none !important;
+}
+
+:root[data-workveil-mode="light"] :is(.gallerybox, .thumb, .thumbinner):has([data-workveil-attachment="closed"]) :is(a[href], button, [role="link"], [role="button"], [data-workveil-image-tools], [data-workveil-image-tools] *) {
+  pointer-events: auto !important;
+}
+
 /* Keep native source links and controls clickable inside a folded gallery shell. */
 :root[data-workveil-mode="light"] :is(div, figure, .thumb, .thumbinner, .gallerybox):has([data-workveil-attachment="closed"]) a[href],
 :root[data-workveil-mode="light"] :is(div, figure, .thumb, .thumbinner, .gallerybox):has([data-workveil-attachment="closed"]) button,
