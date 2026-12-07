@@ -70,6 +70,8 @@ async function verifyGuide(context, popup, extensionId, guideUrl, externalExtens
     assert.equal(await guide.locator('#image-button [data-workveil-image-label]').isVisible(), true);
     const oversizedShell = guide.locator('#oversized-image-shell');
     assert.equal(await guide.locator('#oversized-image').isVisible(), false, 'Large decorative image should be folded');
+    assert.equal(await guide.locator('#oversized-image').evaluate(image => image.style.getPropertyValue('display')), 'none', 'Folded image should be removed with an explicit display override');
+    assert.equal(await guide.locator('#oversized-image').evaluate(image => image.style.getPropertyPriority('display')), 'important', 'Folded image override should beat site-level important styles');
     assert.ok(await oversizedShell.evaluate(node => node.getBoundingClientRect().height < 60), 'Empty media shell should collapse to a compact attachment row instead of leaving a large blank block');
     assert.equal(await oversizedShell.evaluate(node => getComputedStyle(node).backgroundColor), 'rgba(0, 0, 0, 0)', 'Placeholder shell should not retain a loud background color');
     assert.equal(await guide.getByRole('link', { name: '前往地下水道' }).isVisible(), true);
@@ -297,7 +299,8 @@ async function verifyGuide(context, popup, extensionId, guideUrl, externalExtens
     assert.equal(await hiddenImage.isVisible(), false);
     assert.equal(await hiddenImage.getAttribute('style'), hiddenStyle);
     assert.equal(await guide.locator('#oversized-image').getAttribute('hidden'), null, 'Leaving light mode must restore the image hidden state');
-    assert.equal(await guide.locator('#oversized-image').evaluate(image => image.style.getPropertyValue('display')), '', 'Leaving light mode must restore the original inline display');
+    assert.equal(await guide.locator('#oversized-image').evaluate(image => image.style.getPropertyValue('display')), 'inline-block', 'Leaving light mode must restore the original inline display');
+    assert.equal(await guide.locator('#oversized-image').evaluate(image => image.style.getPropertyPriority('display')), 'important', 'Leaving light mode must restore the original inline display priority');
     assert.equal(await map.getAttribute('style'), mapStyle);
     assert.ok(await guide.locator('#linked-image').evaluate((image) => image === window.fixture.linkedImage));
     assert.ok(await guide.locator('#button-image').evaluate((image) => image === window.fixture.buttonImage));
