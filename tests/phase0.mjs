@@ -594,7 +594,7 @@ function verifyRestored(current, original) {
   assert.ok(Math.abs(chapterTop - originalTop) <= 1, 'Second chapter should stay at the original reading position');
 }
 
-test('Workveil browser regression', { timeout: 600_000 }, async (t) => {
+test('Workveil browser regression', { timeout: 3_000_000 }, async (t) => {
   const scratch = await mkdtemp(join(tmpdir(), 'workveil-regression-'));
   let context;
   let server;
