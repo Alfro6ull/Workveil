@@ -21,8 +21,8 @@ test('Workveil Phase 1 image folding and restoration', { timeout: 120_000 }, asy
     const popup = await context.newPage();
     await page.goto(fixture.origin + '/guide.html');
     await grantActiveTab(context, page, browser.extensionId);
-    const tabId = await activeTabId(popup, page);
     await popup.goto(browser.popupUrl);
+    const tabId = await activeTabId(popup, page);
 
     const oversized = page.locator('#oversized-image');
     const oversizedShell = page.locator('#oversized-image-shell');
