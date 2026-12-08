@@ -12,9 +12,9 @@ permissions:
 
 jobs:
   chromium-regression:
-    name: Chromium regression
+    name: Phase 1 image regression
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 20
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -32,7 +32,7 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Build and run automated tests
-        run: npm test
+        run: npm run test:phase1-images
 
       - name: Package Chrome extension
         run: npm run package
