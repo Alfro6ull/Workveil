@@ -90,7 +90,20 @@ async function verifyGuide(context, popup, extensionId, guideUrl, externalExtens
     assert.equal(await metadataBackground.evaluate(node => getComputedStyle(node).backgroundImage), 'none', 'Lazy background metadata should be recognized');
     await guide.locator('#late-background').evaluate(node => { node.style.backgroundImage = 'url("https://example.invalid/late-carousel.jpg")'; });
     await waitFor(async () => lateBackground.evaluate(node => getComputedStyle(node).backgroundImage === 'none'), 'A background added after activation should be folded');
-    await guide.locator('#load-late-image').click();
+    const lateImageLoader = guide.locator('#load-late-image');
+    const loaderHitTest = await lateImageLoader.evaluate(button => {
+      const rect = button.getBoundingClientRect();
+      const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      return {
+        target: hit?.tagName ?? null,
+        id: hit?.id ?? null,
+        className: typeof hit?.className === 'string' ? hit.className : '',
+        pointerEvents: hit ? getComputedStyle(hit).pointerEvents : null,
+        buttonReceivesHit: Boolean(hit && (hit === button || button.contains(hit))),
+      };
+    });
+    assert.equal(loaderHitTest.buttonReceivesHit, true, `Late-image loader is blocked by ${JSON.stringify(loaderHitTest)}`);
+    await lateImageLoader.click({ timeout: 5_000 });
     const lateImageTrigger = guide.locator('#late-image-host').getByRole('button', { name: /延迟设置来源的示意图/ });
     await waitFor(() => lateImageTrigger.isVisible(), 'An image whose lazy source is set after insertion should get an attachment control');
     assert.equal(await lateImage.isVisible(), false, 'Dynamically loaded image should be folded');
