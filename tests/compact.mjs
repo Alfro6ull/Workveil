@@ -45,7 +45,10 @@ test('compact layout folds layered banners and portrait cards without losing the
     assert.equal(await style('.index-nav b', 'color'), 'rgb(33, 59, 48)');
     assert.equal(await style('.index-nav ul', 'backgroundColor'), 'rgb(251, 250, 245)');
     assert.equal(await style('.card', 'backgroundImage'), 'none');
-    assert.ok(parseFloat(await style('.card', 'paddingTop')) < 12);
+    const cardPadding = parseFloat(await style('.card', 'paddingTop'));
+    assert.ok(cardPadding >= 14 && cardPadding < 36, 'Text cards should retain room around the text');
+    const bodySize = parseFloat(await style('.card p:first-of-type', 'fontSize'));
+    assert.ok(parseFloat(await style('.card p:first-of-type', 'lineHeight')) >= bodySize * 1.6);
     assert.ok(await height(banner) < 65);
     assert.ok(await height(page.locator('.pin')) < pinHeight / 2);
     assert.equal(await page.locator('figcaption').isVisible(), true);
@@ -95,6 +98,78 @@ test('compact layout folds layered banners and portrait cards without losing the
     await expectMode(popup, id, 'compact', 'compact');
     await page.evaluate(() => window.scrollTo(0, 0));
     await captureArtifact(page, 'compact-narrow.png');
+  } finally {
+    await disposeBrowserFixture(context, server, scratch);
+  }
+});
+
+test('compact mode reflows only cramped regions and keeps gallery actions inside the card', async () => {
+  const scratch = await mkdtemp(join(tmpdir(), 'workveil-density-'));
+  let context;
+  let server;
+  try {
+    const fixture = await startFixtureServer(['compact-density.html']);
+    server = fixture.server;
+    const app = await launchWorkveil(join(scratch, 'profile'));
+    context = app.context;
+    const popup = await context.newPage();
+    await popup.goto(app.popupUrl);
+    const { page, id } = await openFixture(context, popup, app.extensionId, fixture.origin + '/compact-density.html');
+    const main = page.locator('main');
+    const nav = page.locator('#topics');
+    const table = page.getByRole('table', { name: '日程参数' });
+    const grid = page.locator('.directory-grid');
+    const image = page.locator('#map');
+    const card = page.locator('.photo-card');
+    const description = await image.getAttribute('alt');
+    const trigger = card.getByRole('button', { name: new RegExp(description) });
+    const original = await main.innerHTML();
+    const mapSize = await image.boundingBox();
+
+    await expectMode(popup, id, 'compact', 'compact');
+    assert.equal(await nav.isVisible(), true);
+    assert.equal(await grid.evaluate(n => getComputedStyle(n).gridTemplateColumns), '150px 150px 150px 150px');
+    assert.equal(await trigger.innerText(), '展开图片');
+    assert.ok((await trigger.getAttribute('title')).includes(description));
+    assert.ok((await card.locator('.thumb').boundingBox()).height < 60);
+    await trigger.click();
+    assert.equal((await image.boundingBox()).height, mapSize.height);
+    await trigger.press('Escape');
+    assert.equal(await image.isVisible(), false);
+    await card.evaluate(n => n.setAttribute('aria-hidden', 'true'));
+    await page.locator('#map[data-workveil-attachment="quiet"]').waitFor({ state: 'attached' });
+    assert.ok((await card.locator('.thumb').boundingBox()).height < 10, 'Inactive slides should not reserve the image height');
+    await card.evaluate(n => n.removeAttribute('aria-hidden'));
+    await trigger.waitFor();
+    assert.equal(await trigger.count(), 1);
+
+    await page.setViewportSize({ width: 390, height: 780 });
+    const toggle = page.locator('[data-workveil-rail-toggle]');
+    await toggle.waitFor();
+    assert.equal(await nav.isVisible(), false);
+    assert.equal((await main.boundingBox()).width, 390);
+    assert.equal(await grid.evaluate(n => getComputedStyle(n).gridTemplateColumns.split(' ').length), 2);
+    const single = page.locator('.single-column');
+    assert.equal(await single.evaluate(n => getComputedStyle(n).gridTemplateColumns.split(' ').length), 1);
+    assert.ok(await table.evaluate(n => { n.scrollLeft = 80; return n.scrollLeft > 0; }));
+    assert.equal(await table.getByRole('cell').count(), 4);
+    const cellButton = table.getByRole('button', { name: /展开图片/ }).first();
+    assert.ok((await cellButton.boundingBox()).height < 35);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await toggle.click();
+    assert.equal(await nav.isVisible(), true);
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+    await page.keyboard.press('Escape');
+    assert.equal(await nav.isVisible(), false);
+    assert.ok(await toggle.evaluate(n => document.activeElement === n));
+
+    await page.setViewportSize({ width: 1100, height: 780 });
+    await toggle.waitFor({ state: 'detached' });
+    assert.equal(await nav.isVisible(), true);
+    await expectMode(popup, id, 'light', 'light');
+    assert.ok((await trigger.innerText()).includes(description));
+    await expectMode(popup, id, 'toggle', 'original');
+    assert.equal(await main.innerHTML(), original);
   } finally {
     await disposeBrowserFixture(context, server, scratch);
   }

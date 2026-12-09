@@ -1,8 +1,9 @@
 import { ruleAttribute } from '../model/rules';
 import { createCarousels } from './carousels';
+import { createCompactNavigation, createGridFit } from './compact-layout';
 import {
-  describeImage, hasText, imageBox, imageLabel, imageTools, isLayeredMedia,
-  mediaCard, mediaShell, mediaStack, mediaWrapper, stackCandidates,
+  describeImage, hasText, imageBox, imageLabel, imageTools, isLayeredMedia, isMediaGrid,
+  mediaCard, mediaGrid, mediaShell, mediaStack, mediaWrapper, stackCandidates, titledCards,
 } from './light-images';
 
 const hiddenMarker = 'data-workveil-light-hidden';
@@ -113,12 +114,18 @@ function isVisible(element: HTMLElement) {
 function labelTrigger(trigger: HTMLButtonElement, open: boolean) {
   const action = open ? '收起图片' : '展开图片';
   const detail = '图 ' + trigger.dataset.workveilFigure + ' · ' + trigger.dataset.workveilDescription;
-  trigger.textContent = trigger.hasAttribute('data-workveil-captioned') ? action : (open ? '收起图片 · ' : '') + detail;
-  trigger.setAttribute('aria-label', trigger.hasAttribute('data-workveil-captioned') ? action + '，' + detail : trigger.textContent);
+  const titledCard = trigger.hasAttribute('data-workveil-card-title') && document.documentElement.dataset.workveilMode === 'compact';
+  const short = titledCard || trigger.hasAttribute('data-workveil-captioned');
+  trigger.textContent = short ? action : (open ? '收起图片 · ' : '') + detail;
+  trigger.setAttribute('aria-label', short ? action + '，' + detail : trigger.textContent);
+  if (titledCard) trigger.title = detail;
+  else trigger.removeAttribute('title');
 }
 
 export function createLightMode() {
   const carousels = createCarousels();
+  const navigation = createCompactNavigation();
+  const grids = createGridFit(mark);
   const attachments = new Map<HTMLImageElement, Attachment>();
   const markers = new Map<Element, Set<string>>();
   const emoji = new Set<HTMLSpanElement>();
@@ -171,7 +178,10 @@ export function createLightMode() {
 
   function updateShells(start: Element | null) {
     for (let element = start; element; element = element.parentElement) {
-      const kind = mediaWrapper(element);
+      const grid = isMediaGrid(element);
+      mark(element, mediaGrid, grid);
+      grids.update(element, grid && document.documentElement.dataset.workveilMode === 'compact');
+      const kind = grid ? undefined : mediaWrapper(element);
       const owned = markers.get(element);
       if (Boolean(owned?.has(mediaShell)) === (kind === 'shell') &&
         Boolean(owned?.has(mediaCard)) === (kind === 'card')) break;
@@ -256,9 +266,11 @@ export function createLightMode() {
     if (current) {
       if (current.box) image.setAttribute(imageBox, plan.redundant ? 'redundant' : 'text');
       if (current.trigger && (current.trigger.dataset.workveilDescription !== plan.description ||
-        current.trigger.hasAttribute('data-workveil-captioned') !== plan.hasCaption)) {
+        current.trigger.hasAttribute('data-workveil-captioned') !== plan.hasCaption ||
+        current.trigger.hasAttribute('data-workveil-card-title') !== plan.cardTitle)) {
         current.trigger.dataset.workveilDescription = plan.description;
         current.trigger.toggleAttribute('data-workveil-captioned', plan.hasCaption);
+        current.trigger.toggleAttribute('data-workveil-card-title', plan.cardTitle);
         labelTrigger(current.trigger, current.open);
       }
       if (current.fallback) {
@@ -296,6 +308,7 @@ export function createLightMode() {
       trigger.dataset.workveilDescription = plan.description;
       trigger.dataset.workveilFigure = String(++sequence);
       trigger.toggleAttribute('data-workveil-captioned', plan.hasCaption);
+      trigger.toggleAttribute('data-workveil-card-title', plan.cardTitle);
       const color = document.createElement('button');
       color.type = 'button';
       color.setAttribute(colorMarker, '');
@@ -378,8 +391,8 @@ export function createLightMode() {
     }
   }
 
-  const ownMutations = `[${imageTools}], [${imageLabel}], [${emojiMarker}]`;
-  const localImageContext = 'a[href], button, figure, .thumb, .gallerybox, td, th, li, .factorio-icon, .navbox-icon';
+  const ownMutations = `[${imageTools}], [${imageLabel}], [${emojiMarker}], [data-workveil-rail-toggle]`;
+  const localImageContext = `a[href], button, figure, .thumb, .gallerybox, td, th, .factorio-icon, .navbox-icon, ${titledCards}`;
 
   function update(mutations: MutationRecord[]) {
     const pending = new Set<Element>();
@@ -429,6 +442,7 @@ export function createLightMode() {
     }
 
     if (moved.length) {
+      grids.prune();
       carousels.prune();
       for (const attachment of attachments.values()) {
         const { image, insertion } = attachment;
@@ -457,6 +471,7 @@ export function createLightMode() {
       updateStack(element);
       carousels.changed(element);
     }
+    navigation.changed(mutations);
   }
 
   function onImageLoad(event: Event) {
@@ -481,11 +496,17 @@ export function createLightMode() {
   }
 
   function enter() {
+    navigation.setEnabled(document.documentElement.getAttribute('data-workveil-mode') === 'compact');
     if (observer) {
+      for (const attachment of attachments.values()) {
+        if (attachment.trigger?.hasAttribute('data-workveil-card-title')) labelTrigger(attachment.trigger, attachment.open);
+      }
       if (document.documentElement.getAttribute('data-workveil-mode') === 'compact') {
+        for (const grid of document.querySelectorAll(`[${mediaGrid}]`)) grids.update(grid, true);
         updateSurfaces(document.documentElement);
         carousels.update(document.documentElement);
       } else {
+        grids.clear();
         carousels.clear();
         scan(document.documentElement);
       }
@@ -503,7 +524,7 @@ export function createLightMode() {
       attributeFilter: ['hidden', 'aria-hidden', 'aria-label', 'aria-labelledby', 'class', 'style', 'open',
         'alt', 'title', 'src', 'srcset', 'data-src', 'data-lazy-src', 'data-original', 'data-original-src',
         'data-srcset', 'data-bg', 'data-background', 'data-background-image', 'data-lazy-background',
-        'width', 'height', 'usemap', 'href', 'role',
+        'width', 'height', 'usemap', 'href', 'role', 'tabindex', 'contenteditable',
         'aria-live', 'data-status', 'data-decorative-background', ruleAttribute],
     });
     document.addEventListener('keydown', escape);
@@ -514,6 +535,8 @@ export function createLightMode() {
     if (!observer) return;
     observer.disconnect();
     observer = undefined;
+    navigation.setEnabled(false);
+    grids.clear();
     carousels.clear();
     document.removeEventListener('keydown', escape);
     document.removeEventListener('load', onImageLoad, true);

@@ -3,10 +3,14 @@ export const imageTools = 'data-workveil-image-tools';
 export const imageBox = 'data-workveil-image-box';
 export const mediaShell = 'data-workveil-media-shell';
 export const mediaCard = 'data-workveil-media-card';
+export const mediaGrid = 'data-workveil-media-grid';
 export const mediaStack = 'data-workveil-media-stack';
 export const stackCandidates = 'div[style*="position" i], figure[style*="position" i], .carousel, .gallery, .masonry';
 
-const interactive = 'a[href], button, label, summary, [role="link"], [role="button"], [role="tab"], [role="menuitem"], [role="option"], [tabindex], [contenteditable]';
+const actions = 'a[href], button, label, summary, [role="link"], [role="button"], [role="tab"], [role="menuitem"], [role="option"], [contenteditable]:not([contenteditable="false"])';
+// A focusable slide or article containing its own controls is a region. Putting
+// its attachment before the region would add a new item to the site's grid.
+const imageControl = `${actions}, [tabindex]:not([tabindex^="-"], [role], article, section, main, nav, aside):not(:has(:is(${actions}, h1, h2, h3, h4, p, input, select, textarea)))`;
 const protectedImage = [
   'input', 'select', 'textarea',
   'pre', 'code', 'kbd', 'samp', 'svg', 'template', 'map', 'details:not([open])',
@@ -18,6 +22,7 @@ const statusLabel = /^(?:[✅☑❌⚠ℹ🚫✓✗✔✘]|(?:status|warning|ena
 const wikiIconBox = '.mw-parser-output :is(.factorio-icon, .navbox-icon)';
 const attachedFigure = 'figure, .gallerybox, .thumb, [typeof~="mw:File/Thumb"], [typeof~="mw:File/Frame"]';
 const captions = 'figcaption, .gallerytext, .thumbcaption';
+export const titledCards = 'li, [role="listitem"], [aria-roledescription="slide" i], .card, [class*="-card" i], [class*="card-" i]';
 const ownUi = `[${imageLabel}], [${imageTools}], [data-workveil-decorative-emoji]`;
 
 // Work up from a folded picture. Stop at mixed content, controls, or a collection
@@ -27,7 +32,8 @@ export function mediaWrapper(element: Element): 'shell' | 'card' | undefined {
     element.matches('[role]:not([role="link"], [role="listitem"]), [contenteditable], [hidden], [aria-hidden="true"]') ||
     (element instanceof HTMLElement && Number.parseFloat(element.style.height) === 0 && element.style.overflow === 'hidden') ||
     element.closest('[data-workveil-rule="keep"]')) return;
-  const media = `[data-workveil-attachment="closed"], [data-workveil-attachment="open"], [${mediaShell}], [${mediaStack}]`;
+  // An inactive slide still participates in the track's height calculation.
+  const media = `[data-workveil-attachment="closed"], [data-workveil-attachment="open"], [aria-hidden="true"] [data-workveil-attachment="quiet"], [${mediaShell}], [${mediaStack}]`;
   const children = Array.from(element.children);
   if (!children.some(child => child.matches(media))) return;
   let labelled = false;
@@ -51,6 +57,15 @@ export function mediaWrapper(element: Element): 'shell' | 'card' | undefined {
   return labelled ? 'card' : 'shell';
 }
 
+export function isMediaGrid(element: Element) {
+  const item = `[${mediaCard}], [${mediaShell}]`;
+  if (element.childElementCount < 2 || !element.firstElementChild?.matches(item)) return false;
+  const allowed = `${item}, script, style, template`;
+  if (!element.lastElementChild?.matches(allowed)) return false;
+  return Array.from(element.children).every(child => child.matches(allowed)) &&
+    ['grid', 'inline-grid'].includes(getComputedStyle(element).display);
+}
+
 // Layered banners reserve a rectangle and position every slide or hotspot
 // absolutely within it. Keep forms, maps and data visualizations in place.
 export function isLayeredMedia(element: Element) {
@@ -69,6 +84,16 @@ export function hasText(element: Element) {
     if (node.textContent?.trim() && parent && !parent.closest(
       `${ownUi}, [hidden], [aria-hidden="true"], .sr-only, .visually-hidden, .mw-visually-hidden`
     ) && (!parent.checkVisibility || parent.checkVisibility({ visibilityProperty: true, opacityProperty: true }))) return true;
+  }
+  return false;
+}
+
+function hasCardTitle(image: HTMLImageElement) {
+  for (let card = image.closest(titledCards); card; card = card.parentElement?.closest(titledCards) ?? null) {
+    const images = card.getElementsByTagName('img');
+    if (images[0] !== image || images[1]) return false;
+    const title = card.querySelector('h1, h2, h3, h4, h5, h6, [role="heading"]');
+    if (title && hasText(title)) return true;
   }
   return false;
 }
@@ -97,10 +122,10 @@ export function describeImage(image: HTMLImageElement) {
   const alternative = (image.getAttribute('aria-label') || image.alt).trim();
   const silentDecoration = image.closest('[aria-hidden="true"]');
 
-  const control = picture.closest<HTMLElement>(interactive);
+  const control = picture.closest<HTMLElement>(imageControl);
   let insertion: HTMLElement = control ?? picture;
-  for (let ancestor = insertion.parentElement?.closest<HTMLElement>(interactive); ancestor;
-    ancestor = insertion.parentElement?.closest<HTMLElement>(interactive)) insertion = ancestor;
+  for (let ancestor = insertion.parentElement?.closest<HTMLElement>(imageControl); ancestor;
+    ancestor = insertion.parentElement?.closest<HTMLElement>(imageControl)) insertion = ancestor;
   if (!insertion.parentElement) return;
 
   let caption = '';
@@ -137,5 +162,7 @@ export function describeImage(image: HTMLImageElement) {
     ? (caption && mediaWikiFile ? '原图链接' : shortName || fallback)
     : undefined;
   const compactLabel = Boolean(quiet && mediaWikiFile && nearby && !caption);
-  return { picture, insertion, control, quiet, linkFallback, compactLabel, description, hasCaption: Boolean(caption || linkFallback === description), box, redundant };
+  const hasCaption = Boolean(caption || linkFallback === description);
+  const cardTitle = !quiet && !hasCaption && hasCardTitle(image);
+  return { picture, insertion, control, quiet, linkFallback, compactLabel, description, hasCaption, cardTitle, box, redundant };
 }
