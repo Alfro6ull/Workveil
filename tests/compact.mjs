@@ -40,6 +40,8 @@ test('compact layout folds layered banners and portrait cards without losing the
     assert.match(await page.locator('.card p').first().innerText(), /🎮/);
     assert.equal(await style('[role="alert"] strong', 'color'), 'rgb(178, 34, 34)');
     assert.equal(await style('.tint', 'color'), await style('.card p:first-of-type', 'color'));
+    assert.equal(await style('.index-nav a', 'color'), 'rgb(39, 87, 65)');
+    assert.equal(await style('.index-nav a', 'backgroundColor'), 'rgb(251, 250, 245)');
     assert.equal(await style('.card', 'backgroundImage'), 'none');
     assert.ok(parseFloat(await style('.card', 'paddingTop')) < 12);
     assert.ok(await height(banner) < 65);

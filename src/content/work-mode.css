@@ -320,6 +320,7 @@
 
 :root[data-workveil-mode="compact"] :where(a[href]):not([role="button"], [data-workveil-rule="keep"], [data-workveil-rule="keep"] *) {
   color: #275741 !important;
+  background-color: var(--workveil-paper) !important;
   text-underline-offset: .16em !important;
 }
 
