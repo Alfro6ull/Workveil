@@ -52,7 +52,7 @@ const controls = [
 ].join(', ');
 const visualBackground = /(?:url\(|image-set\(|cross-fade\()/i;
 const backgroundProtected = `${protectedContent}, ${controls}, [${imageTools}], [${imageLabel}]`;
-const surfaces = 'div, span, a[href], nav, aside, header, footer, section, li, tr, td, th';
+const surfaces = 'div, span, a[href], nav, aside, header, footer, section, ul, ol, menu, li, tr, td, th';
 const keepColors = [
   keep, 'button, form, dialog, code, pre, svg, [role="button"], [role="img"], [role="alert"], [role="status"]',
   '[aria-live], [aria-selected="true"], [aria-current], [data-status], [data-rarity], [data-quality]',

@@ -42,6 +42,8 @@ test('compact layout folds layered banners and portrait cards without losing the
     assert.equal(await style('.tint', 'color'), await style('.card p:first-of-type', 'color'));
     assert.equal(await style('.index-nav a', 'color'), 'rgb(39, 87, 65)');
     assert.equal(await style('.index-nav a', 'backgroundColor'), 'rgb(251, 250, 245)');
+    assert.equal(await style('.index-nav b', 'color'), 'rgb(33, 59, 48)');
+    assert.equal(await style('.index-nav ul', 'backgroundColor'), 'rgb(251, 250, 245)');
     assert.equal(await style('.card', 'backgroundImage'), 'none');
     assert.ok(parseFloat(await style('.card', 'paddingTop')) < 12);
     assert.ok(await height(banner) < 65);
@@ -81,6 +83,8 @@ test('compact layout folds layered banners and portrait cards without losing the
     assert.equal(await slides.count(), 0);
     assert.equal(await pin.isVisible(), false);
     await expectMode(popup, id, 'toggle', 'original');
+    assert.equal(await style('.index-nav ul', 'backgroundColor'), 'rgba(31, 31, 31, 0.8)');
+    assert.equal(await style('.index-nav b', 'color'), 'rgb(255, 255, 255)');
     assert.equal(await height(banner), 250);
     assert.equal(await height(page.locator('.pin')), pinHeight);
     assert.equal(await pin.isVisible(), true);
