@@ -1,0 +1,260 @@
+import { describePage, pageSections, workspaceStructure, type Section } from './workspace-model';
+
+const hostAttribute = 'data-workveil-workspace';
+const frameAttribute = 'data-workveil-frame';
+const viewAttribute = 'data-workveil-workspace-view';
+const exempt = 'script, style, link, template, noscript, dialog, [role="dialog"], [aria-modal="true"], [popover], [role="alert"], [role="status"], [aria-live], [data-workveil-cover], [data-workveil-reader], [data-workveil-picker]';
+const owned = '[data-workveil-image-tools], [data-workveil-image-label], [data-workveil-decorative-emoji], [data-workveil-rail-toggle], [data-workveil-video-tools]';
+const markup = `
+  <header class="bar">
+    <div class="brand"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3.5 4.5h6.2c1 0 1.7.35 2.3.95.6-.6 1.3-.95 2.3-.95h6.2v14h-6.2c-1 0-1.7.35-2.3 1-.6-.65-1.3-1-2.3-1H3.5zM12 5.5v13M6 8h3.5M6 11h3.5"/></svg><strong>资料工作台</strong></div>
+    <div class="actions"><button class="menu" type="button" aria-controls="outline" aria-expanded="false">页面目录</button><button class="tools" type="button" aria-pressed="false">站点工具</button><button class="exit" type="button">返回原网页</button></div>
+  </header>
+  <nav id="outline" aria-label="本页目录"><div class="rail-title">本页目录</div>
+    <div class="search"><input type="search" aria-label="筛选目录" placeholder="筛选目录" autocomplete="off"></div>
+    <div class="links"></div><p class="empty" hidden>没有匹配的章节</p>
+  </nav>
+  <div class="intro"><div class="type"></div><div class="title" role="heading" aria-level="1"></div>
+    <div class="source"><span>来源</span><b></b><span class="author-label" hidden>作者</span><b class="author" hidden></b></div></div>`;
+
+const style = `
+:host { all:initial; display:block; color-scheme:light; direction:ltr; font:14px/1.5 system-ui,"PingFang SC","Microsoft YaHei",sans-serif; color:#17283d; text-align:start }
+*,*::before,*::after { box-sizing:border-box } [hidden] { display:none !important }
+button,input { font:inherit; color:inherit } button { cursor:pointer } button:focus-visible,input:focus-visible { outline:2px solid #418cff; outline-offset:2px }
+.bar { position:fixed; inset:0 0 auto; height:52px; z-index:2147483000; display:flex; align-items:center; padding:0 26px; gap:20px; background:#1c304a; color:white; border-bottom:1px solid #12263d }
+.brand,.actions,.source { display:flex; align-items:center }.brand { gap:10px; flex:none }.brand strong { font-size:16px; font-weight:650; letter-spacing:.025em }.brand svg {color:#a6c8fa}
+.actions { gap:8px; margin-inline-start:auto }.actions button { background:transparent; border:1px solid transparent; color:#edf3fa; padding:5px 10px; font-size:13px; border-radius:4px; white-space:nowrap }
+.actions button:hover,.actions button[aria-pressed="true"] { background:#314a66 }.actions .exit { border-color:#60738b }.actions .menu { display:none }
+nav { position:fixed; inset:52px auto 0 0; width:216px; z-index:2147482999; background:#f5f7fa; border-right:1px solid #dce2e9; padding:32px 14px; overflow:auto; overscroll-behavior:contain }
+.rail-title,.search { margin:0 10px 14px }.rail-title,.type { color:#54677e; font-size:12px; font-weight:650; letter-spacing:.06em }
+.search input { width:100%; padding:6px 9px; border:1px solid #cbd5e1; background:white; border-radius:4px; font-size:13px }
+.links button { display:block; width:100%; border:0; border-inline-start:3px solid transparent; background:none; text-align:start; padding:7px 10px; color:#394c63; font-size:13px; line-height:1.45; overflow-wrap:anywhere; border-radius:0 4px 4px 0 }
+.links button.nested { padding-inline-start:23px }.links button:hover { background:#e9edf3 }.links button[aria-current="location"] { color:#204f84; background:#e3ecf7; border-inline-start-color:#3871ab; font-weight:650 }
+.empty { color:#566678; margin:0 10px; font-size:13px }
+.intro { padding:30px 0 20px; border-bottom:1px solid #d9e1e9; margin:0 0 22px }.type { color:#44658a }.title { margin:6px 0 10px; color:#18283b; font-weight:650; font-size:clamp(24px,2.6vw,35px); line-height:1.23; overflow-wrap:anywhere; letter-spacing:-.025em }.source { gap:10px; color:#677587; font-size:13px }.source .author-label { margin-inline-start:10px }.source b { color:#3c5069; font-weight:500; overflow-wrap:anywhere }
+:host([data-full]) :is(nav,.intro,.actions .menu) { display:none }
+:host([data-full]) .bar { inset:auto 0 0; height:44px }
+@media(max-width:900px) { .bar { padding:0 14px; gap:8px }.actions { gap:2px }.actions .menu { display:block }.actions button { padding:5px 7px } nav { display:none; width:min(270px,83vw); box-shadow:5px 8px 20px #20304426 } :host([data-menu]) nav { display:block }.intro { padding:21px 0 16px; margin-bottom:16px } }
+@media(max-width:350px) { .brand svg {display:none}.bar {padding:0 8px}.actions button {padding:5px}.brand strong {font-size:14px} }`;
+
+export function mountWorkspace(exit: () => void, layoutChanged: () => void) {
+  const host = document.createElement('div');
+  host.setAttribute(hostAttribute, '');
+  const shadow = host.attachShadow({ mode: 'open' });
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(style);
+  shadow.adoptedStyleSheets = [sheet];
+  shadow.innerHTML = markup;
+  const get = <T extends HTMLElement>(selector: string) => shadow.querySelector<T>(selector)!;
+  const links = get('.links');
+  const search = get<HTMLInputElement>('input');
+  const tools = get<HTMLButtonElement>('.tools');
+  const menu = get<HTMLButtonElement>('.menu');
+  const html = document.documentElement;
+  const frames = new Map<Element, string>();
+  let sections: Section[] = [];
+  let scope: HTMLElement;
+  let columnHead: HTMLTableSectionElement | undefined;
+  let full = false;
+  let documentScroll = 0;
+  let refreshTimer = 0;
+  let scrollFrame = 0;
+
+  function menuOpen(open: boolean) {
+    host.toggleAttribute('data-menu', open);
+    menu.setAttribute('aria-expanded', String(open));
+  }
+  function filter() {
+    const query = search.value.trim().toLocaleLowerCase();
+    let count = 0;
+    for (const link of links.querySelectorAll('button')) {
+      link.hidden = !link.textContent?.toLocaleLowerCase().includes(query);
+      if (!link.hidden) count++;
+    }
+    get('.empty').hidden = count !== 0;
+  }
+  function highlight() {
+    scrollFrame = 0;
+    let active = 0;
+    if (window.scrollY > 5) {
+      for (let i = 0; i < sections.length; i++) {
+        const box = sections[i].target.getBoundingClientRect();
+        if (box.height && box.top <= 80) active = i + 1;
+      }
+    }
+    const previous = links.querySelector('[aria-current]');
+    if (previous !== links.children[active]) {
+      previous?.removeAttribute('aria-current');
+      links.children[active]?.setAttribute('aria-current', 'location');
+    }
+  }
+  function onScroll() {
+    if (!full && !scrollFrame) scrollFrame = requestAnimationFrame(highlight);
+  }
+  function renderLinks(next: Section[]) {
+    if (links.childElementCount && next.length === sections.length &&
+      next.every((s, i) => s.target === sections[i].target && s.name === sections[i].name && s.nested === sections[i].nested)) return;
+    sections = next;
+    const nodes = [{ name: '概览', nested: false }, ...next].map(section => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = section.name;
+      button.classList.toggle('nested', Boolean(section.nested));
+      return button;
+    });
+    links.replaceChildren(...nodes);
+    get('.search').hidden = next.length < 5;
+    if (next.length < 5) search.value = '';
+    filter();
+    highlight();
+  }
+  function refresh() {
+    const page = describePage();
+    scope = page.scope;
+    if (columnHead && columnHead.parentElement !== scope) { columnHead.remove(); columnHead = undefined; }
+    if (scope instanceof HTMLTableElement && !scope.tHead && !scope.querySelector('th')) {
+      // Supply names only when the cells themselves identify all four fields.
+      const row = scope.querySelector<HTMLTableRowElement>('tr.topicrow, tr[data-topic-id], tr[data-thread-id]');
+      const selectors = ['.replies', '.topic, .topictitle', '.author', '.replydate'];
+      if (row?.cells.length === 4 && selectors.every((s, i) => row.cells[i].querySelector(s))) {
+        columnHead = scope.createTHead();
+        columnHead.setAttribute('data-workveil-columns', '');
+        const labels = columnHead.insertRow();
+        for (const name of ['回复', '议题', '发起人', '最近回复']) {
+          const th = document.createElement('th');
+          th.scope = 'col';
+          th.textContent = name;
+          labels.append(th);
+        }
+      }
+    }
+    if (host.parentElement !== document.body) document.body.prepend(host);
+    const next = new Map<Element, string>();
+    if (scope !== document.body) {
+      next.set(scope, 'content');
+      for (let branch: Element = scope; branch.parentElement; branch = branch.parentElement) {
+        const parent = branch.parentElement;
+        if (parent === html) break;
+        if (parent !== document.body) next.set(parent, 'path');
+        for (const sibling of parent.children) {
+          if (sibling === branch || sibling === host || sibling.matches(exempt)) continue;
+          next.set(sibling, 'aside');
+        }
+      }
+    }
+    // A source title with buttons, anchors or other controls remains operable.
+    const nativeLink = page.nativeTitle?.querySelector<HTMLAnchorElement>('a[href]');
+    const selfLink = nativeLink && nativeLink.origin === location.origin && nativeLink.pathname === location.pathname &&
+      nativeLink.search === location.search;
+    if (page.nativeTitle && scope.contains(page.nativeTitle) &&
+      (!nativeLink || selfLink) && !page.nativeTitle.querySelector('button, input, [tabindex]')) {
+      next.set(page.nativeTitle, 'title');
+    }
+    for (const [el, tag] of frames) {
+      if (next.get(el) === tag) continue;
+      if (el.getAttribute(frameAttribute) === tag) el.removeAttribute(frameAttribute);
+      frames.delete(el);
+    }
+    for (const [el, tag] of next) {
+      if (el.hasAttribute(frameAttribute)) continue;
+      el.setAttribute(frameAttribute, tag);
+      frames.set(el, tag);
+    }
+    html.setAttribute('data-workveil-document-kind', page.kind);
+    get('.type').textContent = page.kind;
+    get('.title').textContent = page.title;
+    get('.source b').textContent = location.hostname;
+    get('.author-label').hidden = get('.author').hidden = !page.author;
+    get('.author').textContent = page.author;
+    if (!full) renderLinks(pageSections(scope, page.kind, page.title));
+  }
+  function queueRefresh() {
+    if (!refreshTimer) refreshTimer = window.setTimeout(() => { refreshTimer = 0; refresh(); }, 80);
+  }
+  function setView(showFull: boolean) {
+    full = showFull;
+    html.setAttribute(viewAttribute, full ? 'full' : 'document');
+    host.toggleAttribute('data-full', full);
+    tools.textContent = full ? '回到资料页' : '站点工具';
+    tools.setAttribute('aria-pressed', String(full));
+    menuOpen(false);
+    refresh();
+  }
+  links.addEventListener('click', event => {
+    const button = event.target instanceof Element && event.target.closest('button');
+    if (!button) return;
+    const section = sections[Array.prototype.indexOf.call(links.children, button) - 1];
+    if (section) section.target.scrollIntoView({ block: 'start', behavior: 'instant' });
+    else window.scrollTo({ top: 0, behavior: 'instant' });
+    if (host.hasAttribute('data-menu')) { menuOpen(false); menu.focus({ preventScroll: true }); }
+    onScroll();
+  });
+  search.addEventListener('input', filter);
+  menu.addEventListener('click', () => {
+    const open = !host.hasAttribute('data-menu');
+    menuOpen(open);
+    if (open) (get('.search').hidden ? links.querySelector('button') : search)?.focus();
+  });
+  tools.addEventListener('click', () => {
+    if (!full) documentScroll = window.scrollY;
+    setView(!full);
+    layoutChanged();
+    window.scrollTo({ top: full ? 0 : documentScroll, behavior: 'instant' });
+  });
+  get('.exit').addEventListener('click', exit);
+  function revealFragment() {
+    if (full || !location.hash) return;
+    let id;
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+    const target = document.getElementById(id);
+    if (!target || !target.closest('[data-workveil-frame="aside"]') || target.getClientRects().length) return;
+    documentScroll = window.scrollY;
+    setView(true);
+    layoutChanged();
+    target.scrollIntoView();
+  }
+  window.addEventListener('hashchange', revealFragment);
+  const dismissMenu = (event: Event) => {
+    if (!host.hasAttribute('data-menu')) return;
+    if (event instanceof KeyboardEvent) {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      event.preventDefault();
+      menu.focus({ preventScroll: true });
+    } else if (event.composedPath().includes(host)) return;
+    menuOpen(false);
+  };
+  setView(false);
+  const observer = new MutationObserver(records => {
+    if (!host.isConnected || !scope.isConnected || records.some(r => {
+      const el = r.target instanceof Element ? r.target : r.target.parentElement;
+      if (!el || el.closest(owned)) return false;
+      if (r.attributeName === 'data-workveil-rule' || el.closest('title,h1,h2,h3,h4,caption,[role="heading"]')) return true;
+      if (r.target === document.body || frames.get(el) === 'path') return true;
+      return [...r.addedNodes, ...r.removedNodes].some(n => n instanceof Element && !n.matches(owned) &&
+        (n.matches(workspaceStructure) || n.querySelector(workspaceStructure)));
+    })) queueRefresh();
+  });
+  observer.observe(html, { childList:true, characterData:true, subtree:true, attributes:true, attributeFilter:['data-workveil-rule'] });
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', queueRefresh);
+  document.addEventListener('keydown', dismissMenu);
+  document.addEventListener('pointerdown', dismissMenu);
+  return {
+    refresh: queueRefresh,
+    close() {
+      observer.disconnect();
+      clearTimeout(refreshTimer);
+      cancelAnimationFrame(scrollFrame);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', queueRefresh);
+      document.removeEventListener('keydown', dismissMenu);
+      document.removeEventListener('pointerdown', dismissMenu);
+      for (const [el, tag] of frames) if (el.getAttribute(frameAttribute) === tag) el.removeAttribute(frameAttribute);
+      window.removeEventListener('hashchange', revealFragment);
+      columnHead?.remove();
+      html.removeAttribute('data-workveil-document-kind');
+      html.removeAttribute(viewAttribute);
+      host.remove();
+    },
+  };
+}

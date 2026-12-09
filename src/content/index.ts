@@ -1,5 +1,6 @@
 import { isAction, type Action, type ActionResponse, type Mode, type PageMode, type WorkMode } from '../model/protocol';
 import { createCover } from './cover';
+import { mountWorkspace } from './workspace';
 import { createLightMode } from './light';
 import { extractSnapshot } from '../model/extract';
 import type { Block, Snapshot } from '../model/snapshot';
@@ -17,7 +18,7 @@ function readingAnchor(): Element | undefined {
   const x = Math.floor(innerWidth / 2);
   for (const y of [1, 40, Math.floor(innerHeight / 3)]) {
     for (const hit of document.elementsFromPoint(x, y)) {
-      if (hit === document.documentElement || hit === document.body || hit instanceof HTMLImageElement) continue;
+      if (hit.closest('[data-workveil-workspace]') || hit === document.documentElement || hit === document.body || hit instanceof HTMLImageElement) continue;
       const position = getComputedStyle(hit).position;
       if (position !== 'fixed' && position !== 'sticky') return hit;
     }
@@ -38,6 +39,7 @@ function createController() {
   let interaction = 0;
   let latestNotice: string | undefined;
   const light = createLightMode();
+  let workspace: ReturnType<typeof mountWorkspace> | undefined;
   const rules = createRules();
   function collapse() {
     light.collapseAttachments();
@@ -49,13 +51,16 @@ function createController() {
     reader?.dismiss();
     reader = undefined;
     readingSnapshot = undefined;
-    const anchor = readingAnchor();
+    const atStart = window.scrollY <= 1;
+    const anchor = atStart ? undefined : readingAnchor();
     const before = anchor?.getBoundingClientRect().top;
+    if (next !== 'compact') { workspace?.close(); workspace = undefined; }
     if (next !== 'original') {
       lastWorkMode = lastPageMode = next;
       root.setAttribute(attribute, next);
       rules.apply();
       light.enter();
+      if (next === 'compact') workspace ??= mountWorkspace(() => { if (!cover.active) sourceMode('original'); }, light.refreshVisible);
     } else {
       light.exit();
       rules.clear();
@@ -65,7 +70,8 @@ function createController() {
     mode = next;
     const source = block && sourceElement(block);
     if (source) source.scrollIntoView({ block: 'start', behavior: 'instant' });
-    else if (anchor && before !== undefined) {
+    else if (atStart) window.scrollTo({ top: 0, behavior: 'instant' });
+    else if (anchor?.getClientRects().length && before !== undefined) {
       const shift = anchor.getBoundingClientRect().top - before;
       if (shift) window.scrollBy({ top: shift, behavior: 'instant' });
     }
@@ -82,6 +88,8 @@ function createController() {
       return '当前页没有可整理的正文。已收起图片，可点「选择正文区域」手动指定范围。';
     }
     if (mode !== 'deep') returnMode = mode;
+    workspace?.close();
+    workspace = undefined;
     light.exit();
     reader?.dismiss();
     root.setAttribute(attribute, 'deep');
@@ -180,6 +188,7 @@ function createController() {
     if (address === pageAddress) return;
     interaction++;
     pageAddress = address;
+    workspace?.refresh();
     cancelPicker?.();
     if (reader) sourceMode(lastPageMode);
     workNote = createWorkNote();

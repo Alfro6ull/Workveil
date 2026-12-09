@@ -1,4 +1,5 @@
 import { ruleAttribute } from '../model/rules';
+import { createVideoAttachments } from './video-attachments';
 import { createCarousels } from './carousels';
 import { createCompactNavigation, createGridFit } from './compact-layout';
 import {
@@ -116,14 +117,17 @@ function labelTrigger(trigger: HTMLButtonElement, open: boolean) {
   const detail = '图 ' + trigger.dataset.workveilFigure + ' · ' + trigger.dataset.workveilDescription;
   const titledCard = trigger.hasAttribute('data-workveil-card-title') && document.documentElement.dataset.workveilMode === 'compact';
   const short = titledCard || trigger.hasAttribute('data-workveil-captioned');
-  trigger.textContent = short ? action : (open ? '收起图片 · ' : '') + detail;
-  trigger.setAttribute('aria-label', short ? action + '，' + detail : trigger.textContent);
-  if (titledCard) trigger.title = detail;
+  const unnamed = document.documentElement.dataset.workveilMode === 'compact' && trigger.dataset.workveilDescription === '暂无文字说明';
+  trigger.textContent = short ? action : unnamed ? (open ? '收起图 ' : '图 ') + trigger.dataset.workveilFigure :
+    (open ? '收起图片 · ' : '') + detail;
+  trigger.setAttribute('aria-label', short || unnamed ? action + '，' + detail : trigger.textContent);
+  if (short || document.documentElement.dataset.workveilMode === 'compact') trigger.title = detail;
   else trigger.removeAttribute('title');
 }
 
 export function createLightMode() {
   const carousels = createCarousels();
+  const videos = createVideoAttachments();
   const navigation = createCompactNavigation();
   const grids = createGridFit(mark);
   const attachments = new Map<HTMLImageElement, Attachment>();
@@ -232,6 +236,7 @@ export function createLightMode() {
   }
 
   function collapseAttachments() {
+    videos.collapse();
     carousels.collapse();
     for (const attachment of attachments.values()) {
       if (attachment.open) setOpen(attachment, false, document.activeElement === attachment.color);
@@ -391,7 +396,7 @@ export function createLightMode() {
     }
   }
 
-  const ownMutations = `[${imageTools}], [${imageLabel}], [${emojiMarker}], [data-workveil-rail-toggle]`;
+  const ownMutations = `[${imageTools}], [${imageLabel}], [${emojiMarker}], [data-workveil-rail-toggle], [data-workveil-workspace], [data-workveil-video-tools]`;
   const localImageContext = `a[href], button, figure, .thumb, .gallerybox, td, th, .factorio-icon, .navbox-icon, ${titledCards}`;
 
   function update(mutations: MutationRecord[]) {
@@ -444,6 +449,7 @@ export function createLightMode() {
     if (moved.length) {
       grids.prune();
       carousels.prune();
+      videos.prune();
       for (const attachment of attachments.values()) {
         const { image, insertion } = attachment;
         if (image.isConnected && !moved.some(node => node.contains(image) || node.contains(insertion))) continue;
@@ -465,6 +471,7 @@ export function createLightMode() {
       scan(element);
       updateSurfaces(element);
       carousels.update(element);
+      if (document.documentElement.dataset.workveilMode === 'compact') videos.update(element);
     }
     for (const element of changedWrappers) if (element.isConnected) {
       updateShells(element);
@@ -480,7 +487,7 @@ export function createLightMode() {
 
   function escape(event: KeyboardEvent) {
     if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
-    if (carousels.collapse(event.target)) {
+    if (videos.collapse(event.target) || carousels.collapse(event.target)) {
       event.preventDefault();
       return;
     }
@@ -499,20 +506,23 @@ export function createLightMode() {
     navigation.setEnabled(document.documentElement.getAttribute('data-workveil-mode') === 'compact');
     if (observer) {
       for (const attachment of attachments.values()) {
-        if (attachment.trigger?.hasAttribute('data-workveil-card-title')) labelTrigger(attachment.trigger, attachment.open);
+        if (attachment.trigger) labelTrigger(attachment.trigger, attachment.open);
       }
       if (document.documentElement.getAttribute('data-workveil-mode') === 'compact') {
         for (const grid of document.querySelectorAll(`[${mediaGrid}]`)) grids.update(grid, true);
         updateSurfaces(document.documentElement);
+        videos.update(document.documentElement);
         carousels.update(document.documentElement);
       } else {
         grids.clear();
+        videos.clear();
         carousels.clear();
         scan(document.documentElement);
       }
       return;
     }
     scan(document.documentElement);
+    if (document.documentElement.dataset.workveilMode === 'compact') videos.update(document.documentElement);
     updateSurfaces(document.documentElement);
     carousels.update(document.documentElement);
     observer = new MutationObserver(update);
@@ -537,6 +547,7 @@ export function createLightMode() {
     observer = undefined;
     navigation.setEnabled(false);
     grids.clear();
+    videos.clear();
     carousels.clear();
     document.removeEventListener('keydown', escape);
     document.removeEventListener('load', onImageLoad, true);
@@ -547,5 +558,11 @@ export function createLightMode() {
     sequence = 0;
   }
 
-  return { enter, exit, collapseAttachments };
+  function refreshVisible() {
+    scan(document.documentElement);
+    videos.update(document.documentElement);
+    carousels.update(document.documentElement);
+    updateSurfaces(document.documentElement);
+  }
+  return { enter, exit, collapseAttachments, refreshVisible };
 }

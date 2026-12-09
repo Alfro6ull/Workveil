@@ -36,14 +36,14 @@ test('compact layout folds layered banners and portrait cards without losing the
     await primary.evaluate(button => button.click());
     await page.locator('html[data-workveil-mode="compact"]').waitFor();
 
-    assert.equal(await page.locator('h1').innerText().then(text => text.trim()), '路线资料');
+    assert.equal(await page.locator('[data-workveil-workspace]').getByRole('heading', { level: 1 }).innerText(), '路线资料');
     assert.match(await page.locator('.card p').first().innerText(), /🎮/);
     assert.equal(await style('[role="alert"] strong', 'color'), 'rgb(178, 34, 34)');
     assert.equal(await style('.tint', 'color'), await style('.card p:first-of-type', 'color'));
-    assert.equal(await style('.index-nav a', 'color'), 'rgb(39, 87, 65)');
-    assert.equal(await style('.index-nav a', 'backgroundColor'), 'rgb(251, 250, 245)');
-    assert.equal(await style('.index-nav b', 'color'), 'rgb(33, 59, 48)');
-    assert.equal(await style('.index-nav ul', 'backgroundColor'), 'rgb(251, 250, 245)');
+    assert.equal(await style('.index-nav a', 'color'), 'rgb(37, 91, 145)');
+    assert.equal(await style('.index-nav a', 'backgroundColor'), 'rgba(0, 0, 0, 0)');
+    assert.equal(await style('.index-nav b', 'color'), 'rgb(35, 51, 71)');
+    assert.equal(await style('.index-nav ul', 'backgroundColor'), 'rgb(255, 255, 255)');
     assert.equal(await style('.card', 'backgroundImage'), 'none');
     const cardPadding = parseFloat(await style('.card', 'paddingTop'));
     assert.ok(cardPadding >= 14 && cardPadding < 36, 'Text cards should retain room around the text');
@@ -127,6 +127,8 @@ test('compact mode reflows only cramped regions and keeps gallery actions inside
     const mapSize = await image.boundingBox();
 
     await expectMode(popup, id, 'compact', 'compact');
+    assert.equal(await nav.isVisible(), false);
+    await page.getByRole('button', { name: '站点工具', exact: true }).click();
     assert.equal(await nav.isVisible(), true);
     assert.equal(await grid.evaluate(n => getComputedStyle(n).gridTemplateColumns), '150px 150px 150px 150px');
     assert.equal(await trigger.innerText(), '展开图片');
@@ -170,6 +172,82 @@ test('compact mode reflows only cramped regions and keeps gallery actions inside
     assert.ok((await trigger.innerText()).includes(description));
     await expectMode(popup, id, 'toggle', 'original');
     assert.equal(await main.innerHTML(), original);
+  } finally {
+    await disposeBrowserFixture(context, server, scratch);
+  }
+});
+
+test('the document workspace navigates live sections and returns native nodes and controls intact', async () => {
+  const scratch = await mkdtemp(join(tmpdir(), 'workveil-workspace-'));
+  let context;
+  let server;
+  try {
+    const fixture = await startFixtureServer(['compact.html']);
+    server = fixture.server;
+    const app = await launchWorkveil(join(scratch, 'profile'));
+    context = app.context;
+    const popup = await context.newPage();
+    await popup.goto(app.popupUrl);
+    const { page, id } = await openFixture(context, popup, app.extensionId, fixture.origin + '/compact.html');
+    // Keep the embedded-player test local and deterministic.
+    await page.route('https://www.youtube-nocookie.com/embed/sample', route => route.fulfill({ body: 'player fixture' }));
+    await page.evaluate(() => {
+      const nav = document.createElement('nav');
+      nav.id = 'source-tools';
+      nav.innerHTML = '<form><label>资料检索 <input></label></form>';
+      document.body.prepend(nav);
+      const box = document.createElement('div');
+      box.className = 'video-frame';
+      box.innerHTML = '<iframe title="记录录像" src="https://www.youtube-nocookie.com/embed/sample"></iframe>';
+      document.querySelector('main').append(box);
+    });
+    const iframe = page.locator('iframe');
+    const frame = await iframe.elementHandle();
+    const original = await page.locator('body').innerHTML();
+    await expectMode(popup, id, 'compact', 'compact');
+    const workspace = page.locator('[data-workveil-workspace]');
+    assert.equal(await workspace.count(), 1);
+    assert.equal(await page.evaluate(() => scrollY), 0);
+    assert.equal(await page.locator('#source-tools').isVisible(), false);
+    assert.equal(await iframe.isVisible(), false);
+    const video = page.getByRole('button', { name: '查看视频附件' });
+    await video.click();
+    assert.equal(await iframe.isVisible(), true);
+    await expectMode(popup, id, 'collapse', 'compact');
+    assert.equal(await iframe.isVisible(), false);
+    assert.equal(await frame.evaluate(el => el === document.querySelector('iframe')), true);
+
+    await page.evaluate(() => {
+      const node = document.createElement('section');
+      node.style.minHeight = '1200px';
+      node.innerHTML = '<article class="status-publish"><div style="background:#111;color:white"><h2>校核记录</h2><p>第三次校核。</p></div></article>';
+      document.querySelector('main').append(node);
+    });
+    await workspace.getByRole('button', { name: '校核记录' }).click();
+    const checkedHeading = page.getByRole('heading', { name: '校核记录' });
+    assert.equal(await checkedHeading.evaluate(h => getComputedStyle(h.parentElement).backgroundColor), 'rgb(255, 255, 255)');
+    const y = (await checkedHeading.boundingBox()).y;
+    assert.ok(y >= 52 && y < 85, 'The fixed toolbar should leave the target heading visible');
+    await page.setViewportSize({ width: 390, height: 780 });
+    const menu = workspace.getByRole('button', { name: '页面目录' });
+    await menu.click();
+    assert.equal(await menu.getAttribute('aria-expanded'), 'true');
+    await page.keyboard.press('Escape');
+    assert.equal(await menu.getAttribute('aria-expanded'), 'false');
+    await workspace.getByRole('button', { name: '站点工具' }).click();
+    await page.getByLabel('资料检索').fill('参数');
+    await workspace.getByRole('button', { name: '回到资料页' }).click();
+    assert.equal(await page.locator('#source-tools').isVisible(), false);
+    const capture = await popup.evaluate(tabId => chrome.tabs.sendMessage(tabId, { type:'workveil:page', action:'capture' }), id);
+    assert.ok(capture.snapshot?.blocks.some(b => b.text?.includes('第三次校核')));
+    assert.equal(JSON.stringify(capture.snapshot.blocks).includes('资料工作台'), false);
+    await workspace.getByRole('button', { name: '返回原网页' }).click();
+    await workspace.waitFor({ state:'detached' });
+    assert.equal(await page.getByLabel('资料检索').inputValue(), '参数');
+    assert.equal(await page.locator('[data-workveil-frame],[data-workveil-video],[data-workveil-workspace-view]').count(), 0);
+    assert.equal(await frame.evaluate(el => el === document.querySelector('iframe')), true);
+    await page.locator('main > section').last().evaluate(el => el.remove());
+    assert.equal(await page.locator('body').innerHTML(), original);
   } finally {
     await disposeBrowserFixture(context, server, scratch);
   }

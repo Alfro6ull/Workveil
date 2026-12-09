@@ -2,7 +2,7 @@ import type { Block, Snapshot } from '../model/snapshot';
 import { mountReader } from '../ui/reader';
 import type { createWorkNote } from './work-note';
 
-const own = '[data-workveil-reader],[data-workveil-cover],[data-workveil-picker]';
+const own = '[data-workveil-workspace],[data-workveil-video-tools],[data-workveil-reader],[data-workveil-cover],[data-workveil-picker]';
 
 export function sourceElement(block: Block) {
   const fragment = block.anchor.fragment ? document.getElementById(block.anchor.fragment) : null;

@@ -34,8 +34,8 @@ let siteSettingLoaded = false;
 
 const modeLabels = { original: "原版页面", light: "轻度净化", compact: "标准紧凑", deep: "深度阅读" };
 const modeDescriptions = {
-  original: "点「标准紧凑」把图片收成附件，保留链接和表格。长文可选「深度阅读」。",
-  compact: "图片已折叠，阅读间距随内容调整。点附件可查看原图。",
+  original: "点「标准紧凑」进入资料工作台，按目录查看正文。长文可选「深度阅读」。",
+  compact: "用目录定位章节，点附件可看原图。「站点工具」可打开原站菜单。",
   light: "图片已折叠，沿用网页原有的文字间距。点附件可查看原图。",
   deep: "正文已整理为文档，可从目录跳转，也可返回原网页。",
 };

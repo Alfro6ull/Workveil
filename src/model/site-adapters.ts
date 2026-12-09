@@ -1,5 +1,10 @@
 export const phpbbPost = '.post[id^="p"]:has(.postbody .content)';
 
+export const postSelector = [
+  '[data-post]', '[data-forum-post]', '[data-reply]', '.forum-post', '.discussion-reply', 'article.reply',
+  'article[itemtype*="DiscussionForumPosting"]', '.post[data-post-id]', phpbbPost,
+].join(',');
+
 export function isSteamProduct(page: URL) {
   return page.hostname === 'store.steampowered.com' && /^\/app\/\d+(?:\/|$)/.test(page.pathname);
 }

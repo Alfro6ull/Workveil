@@ -3,6 +3,7 @@ import { isRule, ruleAttribute, ruleKeyPrefix, rulePriority, ruleTarget, type Ru
 const ownUI = [
   '[data-workveil-cover]', '[data-workveil-reader]', '[data-workveil-picker]',
   '[data-workveil-attachment-trigger]', '[data-workveil-attachment-color]',
+  '[data-workveil-workspace]', '[data-workveil-columns]', '[data-workveil-video-tools]', '[data-workveil-rail-toggle]',
   '[data-workveil-image-tools]', '[data-workveil-image-label]',
   '[data-workveil-decorative-emoji]',
 ].join(', ');

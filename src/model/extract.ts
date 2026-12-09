@@ -2,13 +2,14 @@ import { Readability } from '@mozilla/readability';
 import { collectSubtitles } from './subtitles';
 import { safeImage, safeLink } from './markdown';
 import { ruleAttribute } from './rules';
-import { isSteamProduct, phpbbPost, steamRoot } from './site-adapters';
+import { isSteamProduct, postSelector as posts, phpbbPost, steamRoot } from './site-adapters';
 import type { Block, Inline, Snapshot, TableCell } from './snapshot';
 
 const excluded = [
   'script', 'style', 'noscript', 'template', 'iframe', 'object', 'embed', 'svg', 'canvas',
   'input', 'select', 'textarea', 'video', 'audio', 'dialog', '[hidden]',
   '[data-workveil-attachment-trigger]', '[data-workveil-attachment-color]', '[data-workveil-cover]',
+  '[data-workveil-workspace]', '[data-workveil-columns]', '[data-workveil-video-tools]', '[data-workveil-rail-toggle]',
   '[data-workveil-image-tools]', '[data-workveil-image-label]',
   '[data-workveil-reader]', '[data-workveil-picker]',
 ].join(',');
@@ -20,10 +21,6 @@ const clutter = [
 const keep = `[${ruleAttribute}="keep"]`;
 const hide = `[${ruleAttribute}="hide"]`;
 
-const posts = [
-  '[data-post]', '[data-forum-post]', '[data-reply]', '.forum-post', '.discussion-reply', 'article.reply',
-  'article[itemtype*="DiscussionForumPosting"]', '.post[data-post-id]', phpbbPost,
-].join(',');
 const anchorAttribute = 'data-workveil-source-fragment';
 const normalize = (value: string | null | undefined) => (value ?? '').replace(/\s+/g, ' ').trim();
 

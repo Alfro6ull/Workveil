@@ -14,6 +14,8 @@ test('site automation registers, applies to new pages and is removed when switch
     ({ server } = fixtures);
     const browser = await launchWorkveil(join(scratch, 'profile'));
     ({ context } = browser);
+    // Fixture artwork has a deliberately unresolvable host. Keep navigation local.
+    await context.route('https://example.invalid/**', route => route.abort());
     const { extensionId, popupUrl } = browser;
     const pattern = 'http://127.0.0.1/*';
     const settings = await context.newPage();
