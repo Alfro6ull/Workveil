@@ -1,4 +1,5 @@
 import { describePage, pageSections, workspaceStructure, type Section } from './workspace-model';
+import { mediaViewerFrame } from './media-viewer';
 
 const hostAttribute = 'data-workveil-workspace';
 const frameAttribute = 'data-workveil-frame';
@@ -138,7 +139,7 @@ export function mountWorkspace(exit: () => void, layoutChanged: () => void) {
         if (parent !== document.body) next.set(parent, 'path');
         for (const sibling of parent.children) {
           if (sibling === branch || sibling === host || sibling.matches(exempt)) continue;
-          next.set(sibling, 'aside');
+          next.set(sibling, mediaViewerFrame(sibling) ?? 'aside');
         }
       }
     }
@@ -202,18 +203,36 @@ export function mountWorkspace(exit: () => void, layoutChanged: () => void) {
     window.scrollTo({ top: full ? 0 : documentScroll, behavior: 'instant' });
   });
   get('.exit').addEventListener('click', exit);
+  function foldedPageStart(target: Element) {
+    return target.id === 'top' && target.closest('[data-workveil-frame="aside"]') && !target.getClientRects().length &&
+      Boolean(target.compareDocumentPosition(scope) & Node.DOCUMENT_POSITION_FOLLOWING);
+  }
+  // Repeated activation of the same fragment does not fire hashchange.
+  function followPageStart(event: MouseEvent) {
+    if (full || location.hash !== '#top' || event.defaultPrevented || event.button !== 0 ||
+      event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const link = event.target instanceof Element && event.target.closest<HTMLAnchorElement>('a[href]');
+    if (!link || link.href !== location.href || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+    const target = document.getElementById('top');
+    if (target && foldedPageStart(target)) window.scrollTo({ top: 0, behavior: 'instant' });
+  }
   function revealFragment() {
     if (full || !location.hash) return;
     let id;
     try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
     const target = document.getElementById(id);
     if (!target || !target.closest('[data-workveil-frame="aside"]') || target.getClientRects().length) return;
+    if (foldedPageStart(target)) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      return;
+    }
     documentScroll = window.scrollY;
     setView(true);
     layoutChanged();
     target.scrollIntoView();
   }
   window.addEventListener('hashchange', revealFragment);
+  document.addEventListener('click', followPageStart);
   const dismissMenu = (event: Event) => {
     if (!host.hasAttribute('data-menu')) return;
     if (event instanceof KeyboardEvent) {
@@ -251,6 +270,7 @@ export function mountWorkspace(exit: () => void, layoutChanged: () => void) {
       document.removeEventListener('pointerdown', dismissMenu);
       for (const [el, tag] of frames) if (el.getAttribute(frameAttribute) === tag) el.removeAttribute(frameAttribute);
       window.removeEventListener('hashchange', revealFragment);
+      document.removeEventListener('click', followPageStart);
       columnHead?.remove();
       html.removeAttribute('data-workveil-document-kind');
       html.removeAttribute(viewAttribute);

@@ -607,6 +607,8 @@
   margin-inline: auto !important;
 }
 :root[data-workveil-workspace-view="full"] > body { padding-bottom: 48px !important; }
+:root[data-workveil-workspace-view="document"] [data-workveil-frame="viewer-backdrop"] { z-index: 2147483001 !important; }
+:root[data-workveil-workspace-view="document"] [data-workveil-frame="viewer"] { z-index: 2147483002 !important; }
 :root[data-workveil-workspace-view="document"] [data-workveil-frame="aside"]:not(
   [data-workveil-rule="keep"], [data-workveil-rule="keep"] *, [open],
   :has(:is([data-workveil-rule="keep"], dialog[open], [aria-modal="true"], [role="dialog"]:not([hidden]), [popover]:popover-open))),
@@ -666,7 +668,7 @@
   border: 1px solid var(--workveil-line) !important;
   border-radius: 4px !important;
 }
-:root[data-workveil-workspace-view="document"] :is([data-workveil-captioned], [data-workveil-card-title], [data-workveil-media-card] [data-workveil-attachment-trigger], [data-workveil-media-stack] [data-workveil-attachment-trigger])[aria-expanded="false"] {
+:root[data-workveil-workspace-view="document"] :is([data-workveil-captioned], [data-workveil-card-title], [data-workveil-media-card] [data-workveil-attachment-trigger], [data-workveil-media-stack] [data-workveil-attachment-trigger])[aria-expanded="false"]:not([data-workveil-group-index]) {
   width: 25px !important;
   height: 24px !important;
   padding: 3px !important;
@@ -678,7 +680,7 @@
   background: transparent !important;
   text-align: center !important;
 }
-:root[data-workveil-workspace-view="document"] :is([data-workveil-captioned], [data-workveil-card-title], [data-workveil-media-card] [data-workveil-attachment-trigger], [data-workveil-media-stack] [data-workveil-attachment-trigger])[aria-expanded="false"]::before {
+:root[data-workveil-workspace-view="document"] :is([data-workveil-captioned], [data-workveil-card-title], [data-workveil-media-card] [data-workveil-attachment-trigger], [data-workveil-media-stack] [data-workveil-attachment-trigger])[aria-expanded="false"]:not([data-workveil-group-index])::before {
   content: "" !important;
   display: inline-block !important;
   width: 16px !important;
@@ -767,4 +769,91 @@
 :root[data-workveil-workspace-view="document"] .mw-parser-output .infobox-header:not([data-workveil-rule="keep"], [data-workveil-rule="keep"] *) {
   padding: .45rem .65rem !important;
   background: var(--workveil-tint) !important;
+}
+
+/* The disclosure lives inside the source gallery, so its own visibility and
+   responsive conditions also apply to the disclosure. */
+:root[data-workveil-workspace-view="document"] [data-workveil-image-group="closed"] > :not([data-workveil-group-tools]) {
+  display: none !important;
+}
+:root[data-workveil-workspace-view="document"] [data-workveil-image-group] {
+  box-sizing: border-box !important;
+  min-inline-size: 0 !important;
+  max-inline-size: 100% !important;
+  list-style: none !important;
+  padding: 0 !important;
+  grid-template-rows: none !important;
+  grid-template-columns: auto minmax(0, 1fr) !important;
+  grid-auto-rows: auto !important;
+  align-items: center !important;
+}
+:root[data-workveil-workspace-view="document"] [data-workveil-image-group="closed"] {
+  min-height: 0 !important;
+  height: auto !important;
+  aspect-ratio: auto !important;
+}
+:root[data-workveil-workspace-view="document"] [data-workveil-image-group="open"] {
+  display: grid !important;
+  grid-auto-flow: row dense !important;
+  reading-flow: grid-rows;
+  gap: .3rem .8rem !important;
+}
+:root[data-workveil-workspace-view="document"] [data-workveil-image-group] > [data-workveil-group-tools] {
+  display: block !important;
+  grid-column: 1 / -1 !important;
+  flex-basis: 100% !important;
+  margin: 0 !important;
+}
+:root[data-workveil-workspace-view="document"] [data-workveil-group-tools] > button {
+  appearance: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: .55rem !important;
+  max-inline-size: 100% !important;
+  padding: .42rem .65rem !important;
+  border: 1px solid var(--workveil-line) !important;
+  border-radius: 4px !important;
+  background: var(--workveil-tint) !important;
+  color: #2d4763 !important;
+  font: 550 .875rem/1.45 var(--workveil-font) !important;
+  cursor: pointer !important;
+}
+:root[data-workveil-workspace-view="document"] [data-workveil-group-tools] > button::before {
+  content: "" !important;
+  width: .42em !important;
+  height: .42em !important;
+  border: solid currentColor !important;
+  border-width: 0 1.5px 1.5px 0 !important;
+  transform: rotate(-45deg) !important;
+}
+:root[data-workveil-workspace-view="document"] [data-workveil-group-tools] > button[aria-expanded="true"]::before {
+  transform: rotate(45deg) !important;
+}
+:root[data-workveil-workspace-view="document"] [data-workveil-group-tools] > button:focus-visible {
+  outline: 2px solid Highlight !important;
+  outline-offset: 2px !important;
+}
+:root[data-workveil-workspace-view="document"] [data-workveil-image-group="open"] > [data-workveil-image-tools]:not([data-workveil-group-tools]) {
+  grid-column: 1 !important;
+}
+:root[data-workveil-workspace-view="document"] [data-workveil-image-group="open"] > :is(a, img, picture) {
+  grid-column: 2 !important;
+}
+:root[data-workveil-workspace-view="document"] [data-workveil-image-group="open"] > :is(li, div, span:not([data-workveil-image-tools]), figure) {
+  grid-column: 1 / -1 !important;
+}
+:root[data-workveil-workspace-view="document"] [data-workveil-image-group="open"] img {
+  max-inline-size: 100% !important;
+  height: auto !important;
+}
+:root[data-workveil-workspace-view="document"] [data-workveil-image-group="open"] [data-workveil-image-label] {
+  color: var(--workveil-link) !important;
+  font: .8125rem/1.45 var(--workveil-font) !important;
+  text-decoration: underline !important;
+}
+@media (max-width: 48rem) {
+  :root[data-workveil-workspace-view="document"][data-workveil-document-kind="讨论记录"] .post:not([data-workveil-rule="keep"], [data-workveil-rule="keep"] *),
+  :root[data-workveil-workspace-view="document"][data-workveil-document-kind="讨论记录"] .back2top a[href="#top"]:not([data-workveil-rule="keep"], [data-workveil-rule="keep"] *) {
+    margin-inline: 0 !important;
+  }
 }

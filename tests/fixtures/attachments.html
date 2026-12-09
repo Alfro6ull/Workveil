@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>设备巡检资料</title>
+<style>
+  #photos { display: flex; flex-wrap: wrap; }
+  @media (max-width: 550px) { #photos { display: none; } }
+  #lightbox_shroud, #lightbox_container { display: none; }
+  .inspect-photo :is(#lightbox_shroud, #lightbox_container) { display: grid; position: fixed; inset: 0; }
+  #lightbox_shroud { z-index: 10; background: #2229; }
+  #lightbox_container { z-index: 11; place-content: center; }
+</style>
+<main>
+  <h1>设备巡检资料</h1>
+  <h2>现场记录</h2>
+  <div id="photos" class="lightbox"></div>
+  <ul id="unlinked"></ul>
+  <div id="directory"></div>
+  <div id="captioned"></div>
+  <nav id="navigation" aria-label="原站栏目"></nav>
+  <table><tr><td id="parameters"></td></tr></table>
+  <div id="mixed"><label>备注 <input></label></div>
+  <div id="kept" data-workveil-rule="keep"></div>
+</main>
+<div id="lightbox_shroud"></div>
+<div id="lightbox_container"></div>
+<script>
+  const source = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='100'%3E%3Crect width='160' height='100' fill='steelblue'/%3E%3C/svg%3E";
+  function photo(index) {
+    const img = document.createElement('img');
+    img.width = 160;
+    img.height = 100;
+    img.alt = index === 1 ? '水泵接口' : '';
+    img.src = source;
+    const link = document.createElement('a');
+    link.href = '/photo-' + index + '.png?original=1';
+    link.append(img);
+    return link;
+  }
+  for (let i = 1; i <= 3; i++) {
+    const link = photo(i);
+    if (i === 1) {
+      const picture = document.createElement('picture');
+      picture.append(link.firstChild);
+      link.append(picture);
+    }
+    photos.append(link);
+    const li = document.createElement('li');
+    li.append(photo(i).firstChild);
+    unlinked.append(li);
+    const card = photo(i);
+    card.href = '/equipment/' + i;
+    directory.append(card);
+    const figure = document.createElement('figure');
+    const caption = document.createElement('figcaption');
+    caption.textContent = '测点 ' + i;
+    figure.append(photo(i), caption);
+    captioned.append(figure);
+    for (const id of ['navigation', 'parameters', 'mixed', 'kept']) document.getElementById(id).append(photo(i));
+  }
+  let openedSource = '';
+  photos.addEventListener('click', event => {
+    const link = event.target.closest('a');
+    if (!link) return;
+    event.preventDefault();
+    openedSource = link.pathname;
+    const viewer = document.getElementById('lightbox_container');
+    document.body.classList.add('inspect-photo');
+    const original = new Image();
+    original.src = source;
+    original.alt = '现场原图';
+    let current = link;
+    const next = document.createElement('button');
+    next.textContent = '下一张';
+    next.onclick = () => {
+      current = current.nextElementSibling?.matches('a') ? current.nextElementSibling : photos.querySelector('a');
+      openedSource = current.pathname;
+    };
+    const close = document.createElement('button');
+    close.textContent = '关闭原图';
+    close.onclick = () => { document.body.classList.remove('inspect-photo'); viewer.replaceChildren(); link.focus(); };
+    viewer.append(original, next, close);
+    close.focus();
+  });
+</script>
+</html>

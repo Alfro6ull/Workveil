@@ -252,3 +252,166 @@ test('the document workspace navigates live sections and returns native nodes an
     await disposeBrowserFixture(context, server, scratch);
   }
 });
+
+test('image-only collections keep native originals, respond to live edits and release their UI on exit', async () => {
+  const scratch = await mkdtemp(join(tmpdir(), 'workveil-image-groups-'));
+  let context;
+  let server;
+  try {
+    const fixture = await startFixtureServer(['attachments.html']);
+    server = fixture.server;
+    const app = await launchWorkveil(join(scratch, 'profile'));
+    context = app.context;
+    const popup = await context.newPage();
+    await popup.goto(app.popupUrl);
+    const { page, id } = await openFixture(context, popup, app.extensionId, fixture.origin + '/attachments.html');
+    const photos = page.locator('#photos');
+    const anchors = await photos.locator('a').elementHandles();
+    const original = await page.locator('main').innerHTML();
+    const group = photos.locator('[data-workveil-group-tools] button');
+    const mode = command => expectMode(popup, id, command, command);
+    await mode('compact');
+
+    assert.equal(await group.innerText(), '图片附件（3）');
+    assert.equal(await group.getAttribute('aria-expanded'), 'false');
+    assert.equal(await photos.getByRole('link').count(), 0);
+    assert.deepEqual(await page.locator('[data-workveil-image-group]').evaluateAll(nodes => nodes.map(n => n.id).sort()), ['photos', 'unlinked']);
+    await group.focus();
+    await group.press('Enter');
+    assert.equal(await photos.getByRole('link', { name: '原图' }).count(), 3);
+    const first = photos.locator('[data-workveil-group-index="1"]');
+    const second = photos.locator('[data-workveil-group-index="2"]');
+    assert.equal(await first.innerText(), '水泵接口');
+    const rows = await photos.evaluate(el => [...el.querySelectorAll('a')].map((link, i) => {
+      const b = el.querySelector('[data-workveil-group-index="' + (i + 1) + '"]').getBoundingClientRect();
+      const a = link.getBoundingClientRect();
+      return a.top < b.bottom && a.bottom > b.top;
+    }));
+    assert.deepEqual(rows, [true, true, true]);
+    await first.click();
+    assert.equal(await photos.locator('img').first().isVisible(), true);
+    await second.click();
+    assert.equal(await photos.locator('img').first().isVisible(), false);
+    assert.equal(await photos.locator('img').nth(1).isVisible(), true);
+    await second.press('Escape');
+    assert.equal(await group.getAttribute('aria-expanded'), 'true');
+    assert.equal(await photos.locator('img').nth(1).isVisible(), false);
+    await photos.getByRole('link', { name: '原图' }).nth(1).click();
+    assert.equal(await page.evaluate(() => openedSource), '/photo-2.png');
+    const nativeViewer = page.locator('#lightbox_container[data-workveil-frame="viewer"]');
+    await nativeViewer.waitFor();
+    assert.ok(await nativeViewer.getByRole('img', { name: '现场原图' }).isVisible());
+    assert.equal(await nativeViewer.locator('[data-workveil-attachment]').count(), 0);
+    assert.ok(await nativeViewer.evaluate(el => el.contains(document.elementFromPoint(4, 4))));
+    assert.ok(await page.locator('#lightbox_shroud[data-workveil-frame="viewer-backdrop"]').isVisible());
+    await nativeViewer.getByRole('button', { name: '下一张' }).click();
+    assert.equal(await page.evaluate(() => openedSource), '/photo-3.png');
+    await nativeViewer.getByRole('button', { name: '关闭原图' }).click();
+    await nativeViewer.waitFor({ state: 'hidden' });
+    assert.equal(await group.getAttribute('aria-expanded'), 'true');
+    await second.focus();
+    await second.press('Escape');
+    assert.equal(await group.getAttribute('aria-expanded'), 'false');
+    assert.ok(await group.evaluate(b => b === document.activeElement));
+
+    const desktop = page.viewportSize();
+    await group.click();
+    await page.setViewportSize({ width: 480, height: 700 });
+    await photos.waitFor({ state: 'hidden' });
+    await page.setViewportSize(desktop);
+    await group.waitFor();
+    assert.equal(await group.getAttribute('aria-expanded'), 'false');
+
+    // A lazy image arriving inside a closed group must still receive its preview.
+    await photos.evaluate(el => {
+      const link = photo(4);
+      const img = link.firstElementChild;
+      img.dataset.src = img.src;
+      img.removeAttribute('src');
+      el.append(link);
+    });
+    await waitFor(async () => (await group.innerText()) === '图片附件（4）', 'The count should follow new source images');
+    await group.click();
+    const added = photos.locator('img').last();
+    assert.equal(await added.getAttribute('src'), null);
+    await photos.locator('[data-workveil-group-index="4"]').click();
+    assert.equal(await added.getAttribute('src'), await added.getAttribute('data-src'));
+    await expectMode(popup, id, 'collapse', 'compact');
+    assert.equal(await group.getAttribute('aria-expanded'), 'false');
+    assert.equal(await added.isVisible(), false);
+    await photos.locator('a').last().evaluate(n => n.remove());
+    await waitFor(async () => (await group.innerText()) === '图片附件（3）', 'The count should follow removed images');
+
+    // New site controls take precedence over an existing disclosure.
+    await photos.evaluate(n => n.append(document.createElement('input')));
+    await group.waitFor({ state: 'detached' });
+    assert.equal(await photos.locator('input').isVisible(), true);
+    await photos.locator('input').evaluate(n => n.remove());
+    await group.waitFor();
+    const capture = await popup.evaluate(tabId => chrome.tabs.sendMessage(tabId, { type:'workveil:page', action:'capture' }), id);
+    assert.ok(capture.snapshot.blocks.some(b => b.kind === 'attachment' && b.text.includes('水泵接口')));
+    assert.ok(!JSON.stringify(capture.snapshot.blocks).includes('图片附件（3）'));
+
+    await page.getByRole('button', { name:'站点工具', exact:true }).click();
+    assert.equal(await group.count(), 0);
+    await page.getByRole('button', { name:'回到资料页', exact:true }).click();
+    await group.waitFor();
+    await mode('light');
+    assert.equal(await page.locator('[data-workveil-group-tools], [data-workveil-group-index]').count(), 0);
+    await mode('compact');
+    await group.waitFor();
+    await page.getByRole('button', { name:'返回原网页', exact:true }).click();
+    assert.equal(await page.locator('main').innerHTML(), original);
+    for (const [i, anchor] of anchors.entries()) assert.ok(await anchor.evaluate((a, index) => a === document.querySelectorAll('#photos a')[index], i));
+  } finally {
+    await disposeBrowserFixture(context, server, scratch);
+  }
+});
+
+test('narrow discussion pages keep their return links inside the column and at the top of the document', async () => {
+  const scratch = await mkdtemp(join(tmpdir(), 'workveil-discussion-width-'));
+  let context;
+  let server;
+  try {
+    const fixture = await startFixtureServer(['forum.html']);
+    server = fixture.server;
+    const app = await launchWorkveil(join(scratch, 'profile'));
+    context = app.context;
+    const popup = await context.newPage();
+    await popup.goto(app.popupUrl);
+    const { page, id } = await openFixture(context, popup, app.extensionId, fixture.origin + '/forum.html');
+    await page.evaluate(() => {
+      const top = document.createElement('header');
+      top.id = 'top';
+      top.innerHTML = '<span id="search-tools">站内检索</span>';
+      document.body.prepend(top);
+      const post = document.querySelector('[data-forum-post]');
+      post.classList.add('post');
+      post.style.cssText = 'margin-inline:-5px;min-height:1000px';
+      const footer = document.createElement('div');
+      footer.className = 'back2top';
+      footer.style.paddingTop = '850px';
+      footer.innerHTML = '<a href="#top" style="float:right;margin-right:-10px">回到顶部</a>';
+      post.append(footer);
+    });
+    await expectMode(popup, id, 'compact', 'compact');
+    const back = page.getByRole('link', { name:'回到顶部' });
+    for (const width of [320, 390, 414]) {
+      await page.setViewportSize({ width, height:780 });
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+      assert.ok(await back.evaluate(link => link.getBoundingClientRect().right <= link.closest('main').getBoundingClientRect().right + .1));
+    }
+    for (let i = 0; i < 2; i++) {
+      await back.click();
+      await waitFor(() => page.evaluate(() => scrollY === 0 && location.hash === '#top'), 'The return link should lead back to the document title');
+      assert.equal(await page.locator('html').getAttribute('data-workveil-workspace-view'), 'document');
+    }
+    await page.evaluate(() => { location.hash = 'search-tools'; });
+    await page.locator('html[data-workveil-workspace-view="full"]').waitFor();
+    assert.equal(await page.locator('#search-tools').isVisible(), true);
+    await expectMode(popup, id, 'toggle', 'original');
+    assert.equal(await back.evaluate(link => getComputedStyle(link).marginRight), '-10px');
+  } finally {
+    await disposeBrowserFixture(context, server, scratch);
+  }
+});

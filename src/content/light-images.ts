@@ -1,3 +1,5 @@
+import { inMediaViewer } from './media-viewer';
+
 export const imageLabel = 'data-workveil-image-label';
 export const imageTools = 'data-workveil-image-tools';
 export const imageBox = 'data-workveil-image-box';
@@ -118,7 +120,7 @@ export function describeImage(image: HTMLImageElement) {
   const picture = image.parentElement instanceof HTMLPictureElement ? image.parentElement : image;
   const nativeHidden = image.closest('[hidden], details:not([open])') || [picture, image].some(element =>
     element.style.display === 'none' || element.style.visibility === 'hidden');
-  if (nativeHidden || image.closest(protectedImage)) return;
+  if (nativeHidden || image.closest(protectedImage) || inMediaViewer(image)) return;
   const alternative = (image.getAttribute('aria-label') || image.alt).trim();
   const silentDecoration = image.closest('[aria-hidden="true"]');
 

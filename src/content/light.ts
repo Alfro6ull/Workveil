@@ -1,5 +1,7 @@
 import { ruleAttribute } from '../model/rules';
 import { createVideoAttachments } from './video-attachments';
+import { createAttachmentGroups } from './attachment-groups';
+import { inMediaViewer } from './media-viewer';
 import { createCarousels } from './carousels';
 import { createCompactNavigation, createGridFit } from './compact-layout';
 import {
@@ -95,6 +97,7 @@ interface Attachment {
   trigger?: HTMLButtonElement;
   color?: HTMLButtonElement;
   fallback?: HTMLSpanElement;
+  linkLabel?: string;
   promotedSource?: string;
   originalSrc?: string | null;
   open: boolean;
@@ -114,6 +117,15 @@ function isVisible(element: HTMLElement) {
 
 function labelTrigger(trigger: HTMLButtonElement, open: boolean) {
   const action = open ? '收起图片' : '展开图片';
+  const index = trigger.dataset.workveilGroupIndex;
+  if (index) {
+    const description = trigger.dataset.workveilDescription;
+    const name = description && description !== '暂无文字说明' ? description : '图片 ' + index;
+    trigger.textContent = open ? '收起预览' : name;
+    trigger.setAttribute('aria-label', action + '，' + name);
+    trigger.title = action + '，' + name;
+    return;
+  }
   const detail = '图 ' + trigger.dataset.workveilFigure + ' · ' + trigger.dataset.workveilDescription;
   const titledCard = trigger.hasAttribute('data-workveil-card-title') && document.documentElement.dataset.workveilMode === 'compact';
   const short = titledCard || trigger.hasAttribute('data-workveil-captioned');
@@ -131,10 +143,46 @@ export function createLightMode() {
   const navigation = createCompactNavigation();
   const grids = createGridFit(mark);
   const attachments = new Map<HTMLImageElement, Attachment>();
+  const groups = createAttachmentGroups(image => attachments.get(image)?.trigger, numberPreview, image => {
+    const attachment = attachments.get(image);
+    if (attachment?.open) setOpen(attachment, false);
+  });
   const markers = new Map<Element, Set<string>>();
   const emoji = new Set<HTMLSpanElement>();
   let observer: MutationObserver | undefined;
   let sequence = 0;
+
+  function inWorkspace() {
+    return document.documentElement.dataset.workveilWorkspaceView === 'document';
+  }
+
+  function labelLink(attachment: Attachment) {
+    if (!attachment.fallback) return;
+    const label = attachment.trigger?.dataset.workveilGroupIndex ? '原图' : attachment.linkLabel || '';
+    if (attachment.fallback.textContent !== label) attachment.fallback.textContent = label;
+  }
+
+  function numberPreview(image: HTMLImageElement, index?: number) {
+    const attachment = attachments.get(image);
+    const button = attachment?.trigger;
+    const value = index?.toString();
+    if (!attachment || !button || button.dataset.workveilGroupIndex === value) return;
+    if (value) button.dataset.workveilGroupIndex = value;
+    else {
+      delete button.dataset.workveilGroupIndex;
+      const toolbar = attachment.toolbar;
+      const insertion = attachment.insertion;
+      if (toolbar && toolbar.parentElement === insertion.parentElement && toolbar.nextElementSibling !== insertion) insertion.before(toolbar);
+    }
+    labelTrigger(button, attachment.open);
+    labelLink(attachment);
+  }
+
+  function refreshGroups() {
+    if (!inWorkspace()) { groups.clear(); return; }
+    for (const attachment of attachments.values()) if (attachment.trigger) groups.consider(attachment.image);
+    groups.flush();
+  }
 
   function mark(element: Element, attribute: string, active: boolean) {
     if (!active) {
@@ -165,7 +213,7 @@ export function createLightMode() {
     for (const node of [root, ...root.querySelectorAll(surfaces)]) {
       if (!node.matches(surfaces)) continue;
       const owned = markers.get(node)?.has(surfaceMarker);
-      if (node.closest(keepColors) || node.hasAttribute(backgroundMarker)) {
+      if (node.closest(keepColors) || node.hasAttribute(backgroundMarker) || inMediaViewer(node)) {
         if (owned) remove.push(node);
         continue;
       }
@@ -241,6 +289,7 @@ export function createLightMode() {
     for (const attachment of attachments.values()) {
       if (attachment.open) setOpen(attachment, false, document.activeElement === attachment.color);
     }
+    groups.collapse();
   }
 
   function removeAttachment(attachment: Attachment) {
@@ -279,7 +328,8 @@ export function createLightMode() {
         labelTrigger(current.trigger, current.open);
       }
       if (current.fallback) {
-        if (current.fallback.textContent !== plan.linkFallback) current.fallback.textContent = plan.linkFallback ?? '';
+        current.linkLabel = plan.linkFallback;
+        labelLink(current);
         current.fallback.toggleAttribute('data-workveil-image-label-compact', plan.compactLabel);
         current.fallback.toggleAttribute('data-workveil-image-label-persistent', plan.linkFallback === '原图链接');
         current.fallback.toggleAttribute('data-workveil-image-label-hidden', current.open && plan.linkFallback !== '原图链接');
@@ -303,6 +353,7 @@ export function createLightMode() {
       fallback.toggleAttribute('data-workveil-image-label-persistent', plan.linkFallback === '原图链接');
       control.append(fallback);
       attachment.fallback = fallback;
+      attachment.linkLabel = plan.linkFallback;
     }
     if (!plan.quiet) {
       const toolbar = document.createElement('span');
@@ -325,6 +376,7 @@ export function createLightMode() {
       attachment.color = color;
       trigger.addEventListener('click', event => {
         event.stopPropagation();
+        if (!attachment.open) groups.closeOthers(image);
         setOpen(attachment, !attachment.open);
       });
       color.addEventListener('click', event => {
@@ -372,7 +424,7 @@ export function createLightMode() {
   function process(element: Element, inspectBackground = false) {
     const retained = element.closest(keep) || element.querySelector(keep);
     if (inspectBackground || element.matches(backgroundCandidates) || markers.get(element)?.has(backgroundMarker)) {
-      const protectedRegion = element.matches(backgroundProtected) ||
+      const protectedRegion = element.matches(backgroundProtected) || inMediaViewer(element) ||
         (element.matches('header, [role="banner"]') && element.querySelector('nav, [role="navigation"]'));
       // Once folded, computed background-image reflects our stylesheet. Recheck
       // the underlying artwork only when the page actually changes its styling.
@@ -384,6 +436,7 @@ export function createLightMode() {
     softenEmoji(element);
     if (element instanceof HTMLImageElement) {
       prepareAttachment(element, Boolean(element.closest(`[${hiddenMarker}], ${hide}, ${keep}`)));
+      if (inWorkspace() && attachments.get(element)?.trigger) groups.consider(element);
     }
   }
 
@@ -400,6 +453,7 @@ export function createLightMode() {
   const localImageContext = `a[href], button, figure, .thumb, .gallerybox, td, th, .factorio-icon, .navbox-icon, ${titledCards}`;
 
   function update(mutations: MutationRecord[]) {
+    if (inWorkspace()) groups.beforeChanges(mutations);
     const pending = new Set<Element>();
     const markedAncestors = new Set<Element>();
     const changedWrappers = new Set<Element>();
@@ -479,10 +533,14 @@ export function createLightMode() {
       carousels.changed(element);
     }
     navigation.changed(mutations);
+    groups.flush();
   }
 
   function onImageLoad(event: Event) {
-    if (event.target instanceof HTMLImageElement) process(event.target);
+    if (event.target instanceof HTMLImageElement) {
+      process(event.target);
+      groups.flush();
+    }
   }
 
   function escape(event: KeyboardEvent) {
@@ -492,17 +550,17 @@ export function createLightMode() {
       return;
     }
     const open = [...attachments.values()].filter(attachment => attachment.open);
-    if (open.length === 0) return;
     const target = event.target;
     const focused = open.find(attachment => target === attachment.trigger || target === attachment.color ||
       (target instanceof Node && attachment.insertion.contains(target)));
-    if (focused || (target instanceof Element && !target.closest(`${protectedContent}, ${controls}`))) {
+    if (focused || (open.length && target instanceof Element && !target.closest(`${protectedContent}, ${controls}`))) {
       event.preventDefault();
       for (const attachment of open) setOpen(attachment, false, attachment === focused);
-    }
+    } else if (groups.collapse(target)) event.preventDefault();
   }
 
   function enter() {
+    if (!inWorkspace()) groups.clear();
     navigation.setEnabled(document.documentElement.getAttribute('data-workveil-mode') === 'compact');
     if (observer) {
       for (const attachment of attachments.values()) {
@@ -539,18 +597,21 @@ export function createLightMode() {
     });
     document.addEventListener('keydown', escape);
     document.addEventListener('load', onImageLoad, true);
+    window.addEventListener('resize', groups.resize);
   }
 
   function exit() {
     if (!observer) return;
     observer.disconnect();
     observer = undefined;
+    groups.clear();
     navigation.setEnabled(false);
     grids.clear();
     videos.clear();
     carousels.clear();
     document.removeEventListener('keydown', escape);
     document.removeEventListener('load', onImageLoad, true);
+    window.removeEventListener('resize', groups.resize);
     for (const attachment of attachments.values()) removeAttachment(attachment);
     for (const [element, attributes] of markers) clearMarkers(element, attributes);
     for (const wrapper of emoji) wrapper.replaceWith(...wrapper.childNodes);
@@ -559,10 +620,12 @@ export function createLightMode() {
   }
 
   function refreshVisible() {
+    if (!inWorkspace()) groups.clear();
     scan(document.documentElement);
     videos.update(document.documentElement);
     carousels.update(document.documentElement);
     updateSurfaces(document.documentElement);
+    refreshGroups();
   }
-  return { enter, exit, collapseAttachments, refreshVisible };
+  return { enter, exit, collapseAttachments, refreshVisible, refreshGroups };
 }

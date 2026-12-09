@@ -60,7 +60,10 @@ function createController() {
       root.setAttribute(attribute, next);
       rules.apply();
       light.enter();
-      if (next === 'compact') workspace ??= mountWorkspace(() => { if (!cover.active) sourceMode('original'); }, light.refreshVisible);
+      if (next === 'compact') {
+        workspace ??= mountWorkspace(() => { if (!cover.active) sourceMode('original'); }, light.refreshVisible);
+        light.refreshGroups();
+      }
     } else {
       light.exit();
       rules.clear();

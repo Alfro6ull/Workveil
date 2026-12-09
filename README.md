@@ -1,12 +1,12 @@
 # Workveil
 
-Workveil 是一个本地 Chrome 扩展。可以收起网页里的图片，把当前页切成工作文稿，也可以从几页资料里各取一部分，编成一份带出处的笔记或工作簿。当前源码版本为 **0.3.3 beta**。
+Workveil 是一个本地 Chrome 扩展。可以收起网页里的图片，把当前页切成工作文稿，也可以从几页资料里各取一部分，编成一份带出处的笔记或工作簿。当前源码版本为 **0.3.4 beta**。
 
 ## 在 Chrome 中试用
 
-1. 在通过测试的 main 构建中下载 `workveil-chrome-…` 产物，解开外层归档，再把其中的 **workveil-0.3.3-chrome.zip** 解压到准备长期保留的文件夹。文件夹里应直接看到 `manifest.json`。[GitHub 构建记录](https://github.com/Alfro6ull/Workveil/actions/workflows/ci.yml?query=branch%3Amain)
+1. 在通过测试的 main 构建中下载 `workveil-chrome-…` 产物，解开外层归档，再把其中的 **workveil-0.3.4-chrome.zip** 解压到准备长期保留的文件夹。文件夹里应直接看到 `manifest.json`。[GitHub 构建记录](https://github.com/Alfro6ull/Workveil/actions/workflows/ci.yml?query=branch%3Amain)
 2. 在桌面 Chrome 打开 `chrome://extensions`，开启「开发者模式」，点「加载已解压的扩展程序」，选择上一步的文件夹。从源码构建时选择 **dist**。[Chrome 官方安装说明](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked)
-3. 从工具栏固定 Workveil。打开网页，点「标准紧凑」进入资料工作台。Wiki 按章节浏览，论坛可按议题或发言人定位，商品页保留定价和购买入口。桌面左侧可看本页目录，窄屏点顶栏「页面目录」。点回形针或图片编号可预览附件。用「站点工具」打开原站菜单和完整布局，用「返回原网页」恢复原版。弹窗还可选择「轻度净化」或「深度阅读」。
+3. 从工具栏固定 Workveil。打开网页，点「标准紧凑」进入资料工作台。Wiki 按章节浏览，论坛可按议题或发言人定位，商品页保留定价和购买入口。桌面左侧可看本页目录，窄屏点顶栏「页面目录」。点回形针或图片编号可预览附件。连续的纯图片组会收成「图片附件（数量）」，展开后可逐张预览或打开原图。用「站点工具」打开原站菜单和完整布局，用「返回原网页」恢复原版。弹窗还可选择「轻度净化」或「深度阅读」。
 
 以后更新时，将新版解压到首次加载的同一目录，点扩展卡片上的「重新加载」，再刷新要阅读的网页。
 
