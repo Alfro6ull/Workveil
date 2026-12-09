@@ -92,7 +92,7 @@ chrome.runtime.onMessage.addListener((request, sender, reply) => {
     const tabId = sender.tab.id;
     const documentId = sender.documentId;
     void siteMode(new URL(sender.url)).then(async mode => {
-      if (mode !== 'off') await messagePage(tabId, mode === 'light' ? 'auto-light' : 'auto-deep', documentId);
+      if (mode !== 'off') await messagePage(tabId, `auto-${mode}`, documentId);
       reply({ ok: true });
     }).catch(() => reply({ ok: false }));
     return true;

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -35,10 +35,11 @@ test('Workveil Phase 1 image folding and restoration', { timeout: 120_000 }, asy
       .evaluate(node => getComputedStyle(node).backgroundImage);
 
     await t.test('folds decorative images without destroying DOM or nearby controls', async () => {
-      await expectMode(popup, tabId, 'toggle', 'light');
+      await expectMode(popup, tabId, 'light', 'light');
       assert.equal(await oversized.isVisible(), false);
-      assert.equal(await oversized.evaluate(image => image.style.getPropertyValue('display')), 'none');
-      assert.equal(await oversized.evaluate(image => image.style.getPropertyPriority('display')), 'important');
+      assert.equal(await oversized.evaluate(image => getComputedStyle(image).display), 'none');
+      assert.equal(await oversized.evaluate(image => image.style.getPropertyValue('display')), originalDisplay.value);
+      assert.equal(await oversized.evaluate(image => image.style.getPropertyPriority('display')), originalDisplay.priority);
       assert.ok(await oversizedShell.evaluate(node => node.getBoundingClientRect().height < 60));
       assert.equal(await page.locator('#image-link [data-workveil-image-label]').innerText(), '前往地下水道');
       assert.equal(await page.locator('#image-button [data-workveil-image-label]').innerText(), '标记营地');
@@ -70,6 +71,7 @@ test('Workveil Phase 1 image folding and restoration', { timeout: 120_000 }, asy
       await trigger.click({ timeout: 5_000 });
       await waitFor(async () => Boolean(await lateImage.getAttribute('src')), 'Opening attachment should promote lazy source');
       assert.equal(await lateImage.getAttribute('src'), await lateImage.getAttribute('data-lazy-src'));
+      assert.equal(await lateImage.isVisible(), true);
       await trigger.click({ timeout: 5_000 });
       assert.equal(await lateImage.getAttribute('data-workveil-attachment'), 'closed');
     });
@@ -82,10 +84,22 @@ test('Workveil Phase 1 image folding and restoration', { timeout: 120_000 }, asy
       assert.equal(await oversized.evaluate(image => image.hasAttribute('hidden')), originalDisplay.hidden);
       assert.equal(await page.locator('#css-background-banner')
         .evaluate(node => getComputedStyle(node).backgroundImage), originalBackground);
-      if (await lateImage.count()) {
-        assert.equal(await lateImage.getAttribute('src'), null);
-        assert.equal(await lateImage.isVisible(), true);
-      }
+      assert.equal(await lateImage.count(), 1);
+      assert.equal(await lateImage.getAttribute('src'), null);
+      assert.equal(await lateImage.isVisible(), true);
+    });
+
+    await t.test('the page can change its own display and hidden state while an attachment is folded', async () => {
+      await expectMode(popup, tabId, 'light', 'light');
+      await lateImage.evaluate(image => image.style.setProperty('display', 'grid', 'important'));
+      assert.equal(await lateImage.evaluate(image => getComputedStyle(image).display), 'none');
+      await lateImage.evaluate(image => image.setAttribute('hidden', 'until-found'));
+      const trigger = page.getByRole('button', { name: /延迟设置来源的示意图/ });
+      await waitFor(async () => await trigger.count() === 0, 'A natively hidden image should lose its attachment');
+      await expectMode(popup, tabId, 'toggle', 'original');
+      assert.equal(await lateImage.getAttribute('hidden'), 'until-found');
+      assert.equal(await lateImage.evaluate(image => image.style.getPropertyValue('display')), 'grid');
+      assert.equal(await lateImage.evaluate(image => image.style.getPropertyPriority('display')), 'important');
     });
   } finally {
     await disposeBrowserFixture(context, server, scratch);

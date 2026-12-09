@@ -1,4 +1,4 @@
-import type { Action, ActionResponse, Mode } from "../model/protocol";
+import type { Action, ActionResponse, Mode, SiteMode } from "../model/protocol";
 
 const title = document.querySelector<HTMLElement>("#title")!;
 const toggleButton = document.querySelector<HTMLButtonElement>("#toggle-mode")!;
@@ -6,6 +6,7 @@ const coverButton = document.querySelector<HTMLButtonElement>("#toggle-cover")!;
 const collapseButton = document.querySelector<HTMLButtonElement>("#collapse-attachments")!;
 const soundButton = document.querySelector<HTMLButtonElement>("#resume-sound")!;
 const deepButton = document.querySelector<HTMLButtonElement>("#toggle-deep")!;
+const layoutButton = document.querySelector<HTMLButtonElement>("#alternate-layout")!;
 const selectButton = document.querySelector<HTMLButtonElement>("#select-region")!;
 const libraryButton = document.querySelector<HTMLButtonElement>("#open-library")!;
 const studioButton = document.querySelector<HTMLButtonElement>("#open-studio")!;
@@ -31,7 +32,13 @@ let busy = false;
 let unavailable = false;
 let siteSettingLoaded = false;
 
-type SiteMode = "off" | "light" | "deep";
+const modeLabels = { original: "原版页面", light: "轻度净化", compact: "标准紧凑", deep: "深度阅读" };
+const modeDescriptions = {
+  original: "点「标准紧凑」把图片收成附件，保留链接和表格。长文可选「深度阅读」。",
+  compact: "图片已折叠，卡片和文字已收紧。点附件可查看原图。",
+  light: "图片已折叠，沿用网页原有的文字间距。点附件可查看原图。",
+  deep: "正文已整理为文档，可从目录跳转，也可返回原网页。",
+};
 
 function showStatus(message: string, kind: "normal" | "error" = "normal"): void {
   status.textContent = message;
@@ -44,13 +51,9 @@ function renderControls(): void {
     modeName.textContent = "此页不可用";
     modeDescription.textContent = "浏览器限制了此页面的扩展访问，请切换到普通网页后再试。";
   } else if (currentMode) {
-    modeName.textContent = currentMode === "deep" ? "深度阅读" : currentMode === "light" ? "轻度净化" : "原版页面";
-    modeDescription.textContent = currentMode === "deep"
-      ? "正文已提取为独立文档；点击「返回原网页」可恢复原始页面。"
-      : currentMode === "light"
-        ? "保留原网页布局，收起图片与干扰元素；图片可以逐项展开。"
-        : "网页尚未净化。点击「轻度净化」隐藏干扰，或选择「深度阅读」提取正文。";
-    toggleButton.textContent = currentMode === "original" ? "轻度净化" : "返回原网页";
+    modeName.textContent = modeLabels[currentMode];
+    modeDescription.textContent = modeDescriptions[currentMode];
+    toggleButton.textContent = currentMode === "original" ? modeLabels.compact : "返回原网页";
   }
   coverButton.textContent = covered ? "继续阅读" : "临时遮挡";
   const canRetryStatus = currentMode === undefined && toggleButton.textContent === "重试连接";
@@ -60,7 +63,9 @@ function renderControls(): void {
   soundButton.hidden = !(mutedByWorkveil && !covered);
   soundButton.disabled = !ready;
   deepButton.disabled = !ready || currentMode === undefined || covered;
-  deepButton.textContent = currentMode === "deep" ? "切换到轻度净化" : "深度阅读";
+  deepButton.textContent = currentMode === "deep" ? modeLabels.light : modeLabels.deep;
+  layoutButton.disabled = deepButton.disabled;
+  layoutButton.textContent = currentMode === "light" || currentMode === "deep" ? modeLabels.compact : modeLabels.light;
   selectButton.disabled = !ready || currentMode === undefined || covered;
   captureButton.disabled = !ready || currentMode === undefined || covered;
   keepButton.disabled = !ready || currentMode === undefined || covered;
@@ -121,9 +126,10 @@ async function requestAction(action: Action): Promise<void> {
         showStatus(covered ? "当前页面已临时遮挡。" : "已连接当前页面。");
         break;
       case "light":
+      case "compact":
       case "toggle":
         title.textContent = response.mode === "original" ? "已恢复原版页面" : "已开启工作模式";
-        showStatus(response.notice || (response.mode === "deep" ? "已恢复深度阅读。" : response.mode === "light" ? "正文图片已收起，可在原处展开。" : "当前页面已恢复为原版。"));
+        showStatus(response.notice || `当前页面已切换为${modeLabels[response.mode]}。`);
         break;
       case "cover":
         title.textContent = covered ? "页面已临时遮挡" : "已继续阅读";
@@ -138,7 +144,7 @@ async function requestAction(action: Action): Promise<void> {
         showStatus("已恢复 Workveil 静音的标签页声音。");
         break;
       case "deep":
-        title.textContent = response.mode === "deep" ? "已进入深度阅读" : "轻度净化";
+        title.textContent = modeLabels[response.mode];
         showStatus(response.notice || (response.mode === "deep" ? "正文已整理。点击阅读器中的保存按钮，可留作本地快照。" : "正文图片已收起，可在原处展开。"));
         break;
       case "select":
@@ -220,7 +226,7 @@ async function loadSiteSetting(): Promise<void> {
 }
 
 function siteModeLabel(mode: SiteMode): string {
-  return mode === "light" ? "轻度模式" : mode === "deep" ? "深度阅读" : "关闭";
+  return mode === "off" ? "关闭" : modeLabels[mode];
 }
 
 async function applySiteSetting(): Promise<void> {
@@ -287,7 +293,7 @@ async function loadShortcut(): Promise<void> {
 
 toggleButton.addEventListener("click", () => {
   if (!currentMode) void requestAction("status");
-  else void requestAction(currentMode === "original" ? "light" : "toggle");
+  else void requestAction(currentMode === "original" ? "compact" : "toggle");
 });
 coverButton.addEventListener("click", () => void requestAction("cover"));
 collapseButton.addEventListener("click", () => void requestAction("collapse"));
@@ -296,7 +302,8 @@ shortcutsLink.addEventListener("click", (event) => {
   event.preventDefault();
   void chrome.tabs.create({ url: "chrome://extensions/shortcuts" });
 });
-deepButton.addEventListener("click", () => void requestAction("deep"));
+deepButton.addEventListener("click", () => void requestAction(currentMode === "deep" ? "light" : "deep"));
+layoutButton.addEventListener("click", () => void requestAction(currentMode === "light" || currentMode === "deep" ? "compact" : "light"));
 selectButton.addEventListener("click", () => void requestAction("select"));
 libraryButton.addEventListener("click", () => {
   void chrome.tabs.create({ url: chrome.runtime.getURL("library.html") });

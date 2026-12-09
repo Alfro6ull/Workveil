@@ -1,12 +1,12 @@
 # Workveil
 
-Workveil 是一个本地 Chrome 扩展。可以收起网页里的图片，把当前页切成工作文稿，也可以从几页资料里各取一部分，编成一份带出处的笔记或工作簿。当前可试用版本为 **0.3.0 beta**。
+Workveil 是一个本地 Chrome 扩展。可以收起网页里的图片，把当前页切成工作文稿，也可以从几页资料里各取一部分，编成一份带出处的笔记或工作簿。当前源码版本为 **0.3.1 beta**。
 
 ## 在 Chrome 中试用
 
-1. 从发布页下载 **workveil-0.3.0-chrome.zip**，解压到一个准备长期保留的文件夹。解压后，文件夹里应直接看到 `manifest.json`。[下载 0.3.0 beta](https://github.com/Alfro6ull/Workveil/releases/tag/v0.3.0-beta)
+1. 在通过测试的 main 构建中下载 `workveil-chrome-…` 产物，解开外层归档，再把其中的 **workveil-0.3.1-chrome.zip** 解压到准备长期保留的文件夹。文件夹里应直接看到 `manifest.json`。[GitHub 构建记录](https://github.com/Alfro6ull/Workveil/actions/workflows/ci.yml?query=branch%3Amain)
 2. 在桌面 Chrome 打开 `chrome://extensions`，开启「开发者模式」，点「加载已解压的扩展程序」，选择上一步的文件夹。从源码构建时选择 **dist**。[Chrome 官方安装说明](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked)
-3. 从工具栏的拼图菜单固定 Workveil。打开一篇 Wiki 或攻略，点 Workveil →「轻度净化」，正文图片、动图和表格配图会就地收起。点图注展开，按 Esc 收回。选「返回原网页」恢复站点原貌。需要目录、查找和表格复制时，可选「深度阅读」。
+3. 从工具栏的拼图菜单固定 Workveil。打开 Wiki、论坛或攻略，点 Workveil →「标准紧凑」，图片会在原处折成附件，卡片、文字和色块会一起收紧。点附件展开，按 Esc 收回，点「返回原网页」恢复。想沿用原网页间距可选「轻度净化」，需要独立文档、目录或表格复制时可选「深度阅读」。
 
 以后更新时，将新版解压到首次加载的同一目录，点扩展卡片上的「重新加载」，再刷新要阅读的网页。
 

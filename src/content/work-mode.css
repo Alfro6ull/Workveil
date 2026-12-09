@@ -1,125 +1,63 @@
-:root:is([data-workveil-mode="light"], [data-workveil-mode="deep"]) [data-workveil-rule="hide"],
-:root[data-workveil-mode="light"] [data-workveil-light-hidden],
-:root[data-workveil-mode="light"] :is([data-workveil-attachment="closed"], [data-workveil-attachment="quiet"], [data-workveil-image-label-hidden]),
-:root[data-workveil-mode="light"] [data-workveil-decorative-emoji]:not([data-workveil-rule="keep"] *),
-:root[data-workveil-mode="light"] [data-workveil-attachment-color][hidden] {
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"], [data-workveil-mode="deep"]) [data-workveil-rule="hide"],
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) [data-workveil-light-hidden],
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) :is([data-workveil-attachment="closed"], [data-workveil-attachment="quiet"], [data-workveil-image-label-hidden]),
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) [data-workveil-decorative-emoji]:not([data-workveil-rule="keep"] *),
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) [data-workveil-attachment-color][hidden] {
   display: none !important;
 }
 
-:root[data-workveil-mode="light"]:not([data-workveil-rule="keep"]),
-:root[data-workveil-mode="light"]:not([data-workveil-rule="keep"]) > body:not([data-workveil-rule="keep"]),
-:root[data-workveil-mode="light"] [data-workveil-light-background],
-:root[data-workveil-mode="light"] [data-workveil-light-background]::before,
-:root[data-workveil-mode="light"] [data-workveil-light-background]::after {
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]):not([data-workveil-rule="keep"]),
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]):not([data-workveil-rule="keep"]) > body:not([data-workveil-rule="keep"]),
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) [data-workveil-light-background]:not([data-workveil-carousel="open"] *),
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) [data-workveil-light-background]:not([data-workveil-carousel="open"] *)::before,
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) [data-workveil-light-background]:not([data-workveil-carousel="open"] *)::after {
   background-image: none !important;
 }
 
-:root[data-workveil-mode="light"] [data-workveil-light-background] {
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) [data-workveil-light-background]:not([data-workveil-carousel="open"] *) {
   background-color: transparent !important;
 }
 
-/* Compact only semantic media wrappers; do not constrain arbitrary page containers. */
-:root[data-workveil-mode="light"] :is(div, figure, .thumb, .thumbinner, .gallerybox):has(> img[data-workveil-attachment="closed"]),
-:root[data-workveil-mode="light"] :is(div, figure, .thumb, .thumbinner, .gallerybox):has(> a > img[data-workveil-attachment="closed"]),
-:root[data-workveil-mode="light"] :is(div, figure, .thumb, .thumbinner, .gallerybox):has(> picture > img[data-workveil-attachment="closed"]) {
+/* Only media-only wrappers and their short captions give up reserved image space. */
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) :is([data-workveil-media-shell], [data-workveil-media-card]):not(:has([data-workveil-attachment="open"])) {
   box-sizing: border-box !important;
-  min-height: 0 !important;
   height: auto !important;
-  max-height: 2.8rem !important;
+  min-height: 0 !important;
+  max-height: none !important;
   aspect-ratio: auto !important;
-  overflow: hidden !important;
+  padding-block: 0 !important;
   background: transparent !important;
   box-shadow: none !important;
+  overflow: visible !important;
 }
 
-/* The media shell itself must not become a transparent hit-test overlay. */
-:root[data-workveil-mode="light"] :is(div, figure, .thumb, .thumbinner, .gallerybox):has(> img[data-workveil-attachment="closed"]),
-:root[data-workveil-mode="light"] :is(div, figure, .thumb, .thumbinner, .gallerybox):has(> a > img[data-workveil-attachment="closed"]),
-:root[data-workveil-mode="light"] :is(div, figure, .thumb, .thumbinner, .gallerybox):has(> picture > img[data-workveil-attachment="closed"]) {
-  pointer-events: none !important;
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) :is([data-workveil-media-shell], [data-workveil-media-card]):not(:has([data-workveil-attachment="open"]))
+  > [data-workveil-media-shell] {
+  position: static !important;
+  transform: none !important;
 }
 
-:root[data-workveil-mode="light"] :is(div, figure, .thumb, .thumbinner, .gallerybox) > [data-workveil-image-tools] {
-  pointer-events: auto !important;
-}
-
-/* Nested MediaWiki gallery shells also need to leave the hit-test tree. */
-:root[data-workveil-mode="light"] .gallerybox:has([data-workveil-attachment="closed"]),
-:root[data-workveil-mode="light"] .thumb:has([data-workveil-attachment="closed"]),
-:root[data-workveil-mode="light"] .thumbinner:has([data-workveil-attachment="closed"]) {
-  pointer-events: none !important;
-}
-
-:root[data-workveil-mode="light"] .gallerybox:has([data-workveil-attachment="closed"]) a[href],
-:root[data-workveil-mode="light"] .thumb:has([data-workveil-attachment="closed"]) a[href],
-:root[data-workveil-mode="light"] .thumbinner:has([data-workveil-attachment="closed"]) a[href],
-:root[data-workveil-mode="light"] .gallerybox:has([data-workveil-attachment="closed"]) button,
-:root[data-workveil-mode="light"] .thumb:has([data-workveil-attachment="closed"]) button,
-:root[data-workveil-mode="light"] .thumbinner:has([data-workveil-attachment="closed"]) button {
-  pointer-events: auto !important;
-}
-
-/* Disable hit testing on non-interactive descendants of folded gallery shells.
-   Re-enable real source links and Workveil controls explicitly. */
-:root[data-workveil-mode="light"] :is(.gallerybox, .thumb, .thumbinner):has([data-workveil-attachment="closed"]) * {
-  pointer-events: none !important;
-}
-
-:root[data-workveil-mode="light"] :is(.gallerybox, .thumb, .thumbinner):has([data-workveil-attachment="closed"]) :is(a[href], button, [role="link"], [role="button"], [data-workveil-image-tools], [data-workveil-image-tools] *) {
-  pointer-events: auto !important;
-}
-
-/* Keep native source links and controls clickable inside a folded gallery shell. */
-:root[data-workveil-mode="light"] :is(div, figure, .thumb, .thumbinner, .gallerybox):has([data-workveil-attachment="closed"]) a[href],
-:root[data-workveil-mode="light"] :is(div, figure, .thumb, .thumbinner, .gallerybox):has([data-workveil-attachment="closed"]) button,
-:root[data-workveil-mode="light"] :is(div, figure, .thumb, .thumbinner, .gallerybox):has([data-workveil-attachment="closed"]) [role="link"],
-:root[data-workveil-mode="light"] :is(div, figure, .thumb, .thumbinner, .gallerybox):has([data-workveil-attachment="closed"]) [role="button"] {
-  pointer-events: auto !important;
-}
-
-:root[data-workveil-mode="light"] :is(figure, .thumb, .thumbinner, .gallerybox):has([data-workveil-attachment="closed"]) > :is(figcaption, .thumbcaption) {
-  display: none !important;
-}
-
-:root[data-workveil-mode="light"] [data-workveil-attachment="open"][data-workveil-attachment-grayscale] {
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) [data-workveil-attachment="open"][data-workveil-attachment-grayscale] {
   filter: grayscale(1) !important;
 }
 
-/* A folded image must never sit above nearby links or buttons. */
-:root[data-workveil-mode="light"] [data-workveil-attachment="closed"],
-:root[data-workveil-mode="light"] [data-workveil-attachment="quiet"] {
-  pointer-events: none !important;
-}
-
-:root[data-workveil-mode="light"] img[data-workveil-attachment="closed"],
-:root[data-workveil-mode="light"] img[data-workveil-attachment="quiet"],
-:root[data-workveil-mode="light"] [data-workveil-attachment="closed"] img,
-:root[data-workveil-mode="light"] [data-workveil-attachment="quiet"] img {
-  display: none !important;
-  visibility: hidden !important;
-  pointer-events: none !important;
-}
-
-:root[data-workveil-mode="light"] [data-workveil-image-tools],
-:root[data-workveil-mode="light"] [data-workveil-image-tools] button {
-  pointer-events: auto !important;
-}
-
-:root[data-workveil-mode="light"] [data-workveil-image-tools] {
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) [data-workveil-image-tools] {
+  position: relative !important;
+  z-index: 1 !important;
   display: inline-flex !important;
   flex-wrap: wrap;
   gap: .25em;
   max-inline-size: 100%;
 }
 
-:root[data-workveil-mode="light"] [data-workveil-image-label] {
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) [data-workveil-image-label] {
   display: inline-block;
   max-inline-size: 100%;
   overflow-wrap: normal;
   word-break: normal;
 }
 
-:root[data-workveil-mode="light"] [data-workveil-image-label-compact] {
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) [data-workveil-image-label-compact] {
   max-inline-size: 11ch;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -127,24 +65,24 @@
   white-space: nowrap;
 }
 
-:root[data-workveil-mode="light"] [data-workveil-attachment="open"] + [data-workveil-image-label-persistent] {
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) [data-workveil-attachment="open"] + [data-workveil-image-label-persistent] {
   margin-inline-start: .35em;
 }
 
-:root[data-workveil-mode="light"] .mw-parser-output :is(.factorio-icon, .navbox-icon, .factorio-icon-space-age)
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) .mw-parser-output :is(.factorio-icon, .navbox-icon, .factorio-icon-space-age)
   :is(a[href], .factorio-icon-space-age):has(img[data-workveil-image-box="redundant"]):not(:has(img:not([data-workveil-image-box="redundant"]))),
-:root[data-workveil-mode="light"] .mw-parser-output :is(.factorio-icon, .navbox-icon):has(img[data-workveil-image-box])
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) .mw-parser-output :is(.factorio-icon, .navbox-icon):has(img[data-workveil-image-box])
   :is(.factorio-icon-text, .navbox-icon-text):empty,
-:root[data-workveil-mode="light"] .mw-parser-output :is(.factorio-icon, .navbox-icon):has(img[data-workveil-image-box="redundant"]):not(:has(img:not([data-workveil-image-box="redundant"]))) {
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) .mw-parser-output :is(.factorio-icon, .navbox-icon):has(img[data-workveil-image-box="redundant"]):not(:has(img:not([data-workveil-image-box="redundant"]))) {
   display: none !important;
 }
 
-:root[data-workveil-mode="light"] td:has(> .factorio-icon:only-child img[data-workveil-image-box="redundant"]):not(:has(> .factorio-icon img:not([data-workveil-image-box="redundant"]))) {
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) td:has(> .factorio-icon:only-child img[data-workveil-image-box="redundant"]):not(:has(> .factorio-icon img:not([data-workveil-image-box="redundant"]))) {
   width: 0 !important;
   padding: 0 !important;
 }
 
-:root[data-workveil-mode="light"] .mw-parser-output :is(.factorio-icon, .navbox-icon):has(img[data-workveil-image-box="text"]):not(:has(img:not([data-workveil-image-box]))) {
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) .mw-parser-output :is(.factorio-icon, .navbox-icon):has(img[data-workveil-image-box="text"]):not(:has(img:not([data-workveil-image-box]))) {
   display: inline-flex !important;
   gap: .22em;
   align-items: baseline;
@@ -160,7 +98,7 @@
   vertical-align: baseline !important;
 }
 
-:root[data-workveil-mode="light"] .mw-parser-output :is(.factorio-icon, .navbox-icon):has(img[data-workveil-image-box="text"]):not(:has(img:not([data-workveil-image-box])))
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) .mw-parser-output :is(.factorio-icon, .navbox-icon):has(img[data-workveil-image-box="text"]):not(:has(img:not([data-workveil-image-box])))
   :is(.factorio-icon-text, .navbox-icon-text, .factorio-icon-space-age) {
   position: static !important;
   display: inline !important;
@@ -172,37 +110,37 @@
   font-weight: 650;
 }
 
-:root[data-workveil-mode="light"] .mw-parser-output .languages-flags .flag {
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) .mw-parser-output .languages-flags .flag {
   display: inline-block;
   margin-inline-end: .55em;
 }
 
-:root[data-workveil-mode="light"] .mw-parser-output :is(figure[typeof~="mw:File/Frame"], figure[typeof~="mw:File/Thumb"], .thumb, .thumbinner)
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) .mw-parser-output :is(figure[typeof~="mw:File/Frame"], figure[typeof~="mw:File/Thumb"], .thumb, .thumbinner)
   :is(figcaption, .thumbcaption):not([data-workveil-rule="keep"], [data-workveil-rule="keep"] *) {
   overflow-wrap: normal;
 }
 
-:root[data-workveil-mode="light"] .mw-parser-output :is(figure[typeof~="mw:File/Frame"], figure[typeof~="mw:File/Thumb"], .thumb, .thumbinner):has([data-workveil-attachment="closed"]):not(:has([data-workveil-attachment="open"], img:not([data-workveil-attachment="closed"], [data-workveil-attachment="closed"] img))):not([data-workveil-rule="keep"], [data-workveil-rule="keep"] *) {
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) .mw-parser-output :is(figure[typeof~="mw:File/Frame"], figure[typeof~="mw:File/Thumb"], .thumb, .thumbinner):has([data-workveil-attachment="closed"]):not(:has([data-workveil-attachment="open"], img:not([data-workveil-attachment="closed"], [data-workveil-attachment="closed"] img))):not([data-workveil-rule="keep"], [data-workveil-rule="keep"] *) {
   display: block !important;
   float: none !important;
   width: auto !important;
   max-width: 100% !important;
 }
 
-:root[data-workveil-mode="light"] .mw-parser-output :is(figure[typeof~="mw:File/Frame"], figure[typeof~="mw:File/Thumb"], .thumbinner):has([data-workveil-attachment="closed"]):not(:has([data-workveil-attachment="open"])) > :is(figcaption, .thumbcaption) {
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) .mw-parser-output :is(figure[typeof~="mw:File/Frame"], figure[typeof~="mw:File/Thumb"], .thumbinner):has([data-workveil-attachment="closed"]):not(:has([data-workveil-attachment="open"])) > :is(figcaption, .thumbcaption) {
   display: block !important;
   width: auto !important;
   max-width: none !important;
 }
 
-:root[data-workveil-mode="light"] #p-logo:not(:is([data-workveil-rule="keep"], [data-workveil-rule="keep"] *)):has(> a.mw-wiki-logo:not([data-workveil-rule="keep"])) {
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) #p-logo:not(:is([data-workveil-rule="keep"], [data-workveil-rule="keep"] *)):has(> a.mw-wiki-logo:not([data-workveil-rule="keep"])) {
   width: auto !important;
   height: auto !important;
   min-height: 0 !important;
   margin-block: 0 .5rem !important;
 }
 
-:root[data-workveil-mode="light"] #p-logo a.mw-wiki-logo:not(:is([data-workveil-rule="keep"], [data-workveil-rule="keep"] *)) {
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) #p-logo a.mw-wiki-logo:not(:is([data-workveil-rule="keep"], [data-workveil-rule="keep"] *)) {
   background-image: none !important;
   display: flex !important;
   align-items: center !important;
@@ -213,32 +151,32 @@
   padding: .3rem .5rem !important;
 }
 
-:root[data-workveil-mode="light"] #p-logo a.mw-wiki-logo:not(:is([data-workveil-rule="keep"], [data-workveil-rule="keep"] *))::before {
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) #p-logo a.mw-wiki-logo:not(:is([data-workveil-rule="keep"], [data-workveil-rule="keep"] *))::before {
   content: "首页";
   color: #f7e6be;
   text-decoration: underline;
 }
 
-:root[data-workveil-mode="light"] .mw-parser-output :is(.languages-container, .infobox, .infobox-image, .infobox-header, .infobox .tab-head, .gallerybox .thumb, .gallerytext, .thumbcaption, figure[typeof~="mw:File/Frame"], figure[typeof~="mw:File/Thumb"], figure[typeof] > figcaption):not([data-workveil-rule="keep"], [data-workveil-rule="keep"] *) {
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) .mw-parser-output :is(.languages-container, .infobox, .infobox-image, .infobox-header, .infobox .tab-head, .gallerybox .thumb, .gallerytext, .thumbcaption, figure[typeof~="mw:File/Frame"], figure[typeof~="mw:File/Thumb"], figure[typeof] > figcaption):not([data-workveil-rule="keep"], [data-workveil-rule="keep"] *) {
   background: #f1f3ea !important;
   color: #213b30 !important;
   text-shadow: none !important;
 }
 
-:root[data-workveil-mode="light"] .mw-parser-output :is(.languages-container, .gallerytext, .thumbcaption, figure[typeof] > figcaption):not([data-workveil-rule="keep"], [data-workveil-rule="keep"] *) {
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) .mw-parser-output :is(.languages-container, .gallerytext, .thumbcaption, figure[typeof] > figcaption):not([data-workveil-rule="keep"], [data-workveil-rule="keep"] *) {
   padding: .3rem .5rem !important;
 }
 
-:root[data-workveil-mode="light"] .mw-parser-output .infobox .tab-head.tab-head-active:not([data-workveil-rule="keep"], [data-workveil-rule="keep"] *) {
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) .mw-parser-output .infobox .tab-head.tab-head-active:not([data-workveil-rule="keep"], [data-workveil-rule="keep"] *) {
   background: #dce8dd !important;
   font-weight: 650 !important;
 }
 
-:root[data-workveil-mode="light"] .mw-parser-output :is(span.flagicon, span.flag-icon):not([data-workveil-rule="keep"], [data-workveil-rule="keep"] *) {
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) .mw-parser-output :is(span.flagicon, span.flag-icon):not([data-workveil-rule="keep"], [data-workveil-rule="keep"] *) {
   background-image: none !important;
 }
 
-:root[data-workveil-mode="light"] :is([data-workveil-attachment-trigger], [data-workveil-attachment-color]) {
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) :is([data-workveil-attachment-trigger], [data-workveil-attachment-color], [data-workveil-carousel-toggle]) {
   appearance: none;
   display: inline-block !important;
   background: Canvas;
@@ -257,71 +195,71 @@
   text-align: start;
 }
 
-:root[data-workveil-mode="light"] :is([data-workveil-attachment-trigger], [data-workveil-attachment-color]):focus-visible {
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) :is([data-workveil-attachment-trigger], [data-workveil-attachment-color], [data-workveil-carousel-toggle]):focus-visible {
   outline: 2px solid Highlight;
   outline-offset: 2px;
 }
 
-:root[data-workveil-mode="light"] [data-workveil-attachment-color][aria-pressed="true"] {
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) [data-workveil-attachment-color][aria-pressed="true"] {
   background: Highlight;
   color: HighlightText;
 }
 
-:root[data-workveil-mode="light"] :where(main, article, [role="main"], .mw-parser-output) {
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) :where(main, article, [role="main"], .mw-parser-output) {
   background-color: #fbfaf5 !important;
   color: #213b30 !important;
   font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif !important;
 }
 
-:root[data-workveil-mode="light"] :where(main, article, [role="main"], .mw-parser-output)
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) :where(main, article, [role="main"], .mw-parser-output)
   :where(p, li, blockquote, table):not(:is(nav, form, [role="navigation"], [role="search"]) *) {
   color: #213b30 !important;
   line-height: 1.55 !important;
 }
 
-:root[data-workveil-mode="light"] :where(main, article, [role="main"], .mw-parser-output)
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) :where(main, article, [role="main"], .mw-parser-output)
   :where(h1, h2, h3, h4, h5, h6):not(:is(nav, form, [role="navigation"], [role="search"]) *) {
   color: #213b30 !important;
   font-family: Georgia, "Songti SC", serif !important;
   line-height: 1.3 !important;
 }
 
-:root[data-workveil-mode="light"] :where(main, article, [role="main"], .mw-parser-output)
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) :where(main, article, [role="main"], .mw-parser-output)
   :where(a[href]):not([role="button"], :is(nav, form, [role="navigation"], [role="search"]) *) {
   color: #275741 !important;
   text-underline-offset: .16em;
 }
 
-:root[data-workveil-mode="light"] :where(main, article, [role="main"], .mw-parser-output)
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) :where(main, article, [role="main"], .mw-parser-output)
   :where(a[href]:visited):not([role="button"], :is(nav, form, [role="navigation"], [role="search"]) *) {
   color: #655073 !important;
 }
 
-:root[data-workveil-mode="light"] :where(main, article, [role="main"], .mw-parser-output) :where(pre, code, kbd, samp) {
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) :where(main, article, [role="main"], .mw-parser-output) :where(pre, code, kbd, samp) {
   font-family: ui-monospace, monospace !important;
 }
 
-:root[data-workveil-mode="light"] :where(main, article, [role="main"], .mw-parser-output) pre {
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) :where(main, article, [role="main"], .mw-parser-output) pre {
   background-color: #eaf0e8 !important;
   color: #213b30 !important;
   line-height: 1.4 !important;
   overflow: auto !important;
 }
 
-:root[data-workveil-mode="light"] :where(main, article, [role="main"], .mw-parser-output) :where(th, td) {
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) :where(main, article, [role="main"], .mw-parser-output) :where(th, td) {
   background-color: #fbfaf5 !important;
   color: #213b30 !important;
   border-color: #c9d5c9 !important;
   vertical-align: top !important;
 }
 
-:root[data-workveil-mode="light"] :where(main, article, [role="main"], .mw-parser-output) th {
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) :where(main, article, [role="main"], .mw-parser-output) th {
   background-color: #eaf0e8 !important;
 }
 
 /* Generic visual simplification: neutralize decorative chips, badges and loud card chrome. */
-:root[data-workveil-mode="light"] :where(main, article, [role="main"], .mw-parser-output)
-  :where([class*="badge" i], [class*="chip" i], [class*="tag" i], [class*="pill" i], [class*="label" i], [class*="category" i]):not([class*="status" i], [class*="warning" i], [class*="error" i], [class*="success" i], [class*="danger" i], [class*="quality" i], [class*="rarity" i]) {
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) :where(main, article, [role="main"], .mw-parser-output)
+  :where(.badge, .chip, .tag, .pill, .label, .category, [class^="badge-" i], [class$="-badge" i], [class$="-chip" i], [class$="-tag" i], [class$="-pill" i]):not([class*="status" i], [class*="warning" i], [class*="error" i], [class*="success" i], [class*="danger" i], [class*="quality" i], [class*="rarity" i]) {
   background: #e9eee8 !important;
   color: #344a3d !important;
   border-color: #d3ddd3 !important;
@@ -330,25 +268,155 @@
 }
 
 /* Reduce decorative card chrome without flattening semantic status and data visualizations. */
-:root[data-workveil-mode="light"] :where(main, article, [role="main"], .mw-parser-output)
+:root:is([data-workveil-mode="light"], [data-workveil-mode="compact"]) :where(main, article, [role="main"], .mw-parser-output)
   :where([class*="card" i], [class*="panel" i], [class*="tile" i], [class*="widget" i]):not([class*="status" i], [class*="warning" i], [class*="error" i], [class*="success" i]) {
   box-shadow: none !important;
   text-shadow: none !important;
   border-color: color-mix(in srgb, currentColor 12%, transparent) !important;
 }
 
-/* Normalize inline emphasis colors while preserving semantic status colors and links. */
-:root[data-workveil-mode="light"] :where(main, article, [role="main"], .mw-parser-output)
-  :where(strong, b, em, mark):not(a *, [class*="status" i], [class*="warning" i], [class*="error" i], [class*="success" i]) {
+/* Compact layout changes spacing in place, keeping the source DOM and its controls. */
+:root[data-workveil-mode="compact"] {
+  --workveil-ink: #213b30;
+  --workveil-paper: #fbfaf5;
+  --workveil-font: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+:root[data-workveil-mode="compact"] :where(body, main, article, [role="main"]):not([data-workveil-rule="keep"], [data-workveil-rule="keep"] *) {
+  background-color: var(--workveil-paper) !important;
+  color: var(--workveil-ink) !important;
+  font-family: var(--workveil-font) !important;
+}
+
+:root[data-workveil-mode="compact"] :where(nav, aside, header, footer, th, td, [bgcolor], div[style*="background-color" i]):not(
+  :is([data-workveil-rule="keep"], [role="alert"], [role="status"], [aria-live], [data-status], [class*="warn" i], [class*="error" i], [class*="danger" i], [class*="success" i], [class*="rarity" i], [class*="quality" i]),
+  :is([data-workveil-rule="keep"], [role="alert"], [role="status"], [role="img"], [aria-live], [data-status], [class*="warn" i], [class*="error" i], [class*="danger" i], [class*="success" i], [class*="chart" i], [class*="legend" i], [class*="rarity" i], [class*="quality" i]) *) {
+  color: var(--workveil-ink) !important;
+  background-color: var(--workveil-paper) !important;
+  border-color: #d4dbd2 !important;
+  box-shadow: none !important;
+}
+
+:root[data-workveil-mode="compact"] :where(p, li, blockquote, figcaption, dt, dd, th, td):not(
+  :is(nav, form, pre, code, [role="alert"], [role="status"], [aria-live], [data-status], [data-workveil-rule="keep"]),
+  :is(nav, form, pre, code, [role="alert"], [role="status"], [aria-live], [data-status], [data-workveil-rule="keep"]) *) {
+  font-family: var(--workveil-font) !important;
+  font-size: 0.9375rem !important;
+  line-height: 1.5 !important;
+}
+
+:root[data-workveil-mode="compact"] :where(p, blockquote, figure, ul, ol):not([data-workveil-rule="keep"], [data-workveil-rule="keep"] *) {
+  margin-block: .4em !important;
+}
+
+:root[data-workveil-mode="compact"] :where(h1, h2, h3, h4, h5, h6):not([data-workveil-rule="keep"], [data-workveil-rule="keep"] *) {
+  font: 650 1.05rem/1.35 var(--workveil-font) !important;
+  color: var(--workveil-ink) !important;
+  margin-block: .65em .25em !important;
+}
+
+:root[data-workveil-mode="compact"] h1:not([data-workveil-rule="keep"], [data-workveil-rule="keep"] *) { font-size: 1.45rem !important; }
+:root[data-workveil-mode="compact"] h2:not([data-workveil-rule="keep"], [data-workveil-rule="keep"] *) { font-size: 1.2rem !important; }
+
+:root[data-workveil-mode="compact"] :where(a[href]):not([role="button"], [data-workveil-rule="keep"], [data-workveil-rule="keep"] *) {
+  color: #275741 !important;
+  text-underline-offset: .16em !important;
+}
+
+:root[data-workveil-mode="compact"] :where(font, span, strong, em, b, mark):not(
+  :is([class*="warn" i], [class*="error" i], [class*="success" i], [class*="danger" i], [class*="status" i], [class*="rarity" i], [class*="quality" i], [role="alert"], [role="status"], [aria-live], [data-status], [data-workveil-rule="keep"]),
+  :is([class*="warn" i], [class*="error" i], [class*="success" i], [class*="danger" i], [class*="status" i], [class*="rarity" i], [class*="quality" i], [role="alert"], [role="status"], [aria-live], [data-status], [data-workveil-rule="keep"], pre, code, svg, button) *) {
+  color: inherit !important;
   text-shadow: none !important;
 }
 
-/* Compact common text rhythm while keeping tables and code independently readable. */
-:root[data-workveil-mode="light"] :where(main, article, [role="main"], .mw-parser-output)
-  :where(p, li, blockquote):not(:is(nav, form, [role="navigation"], [role="search"]) *) {
-  margin-block: .55em !important;
-  line-height: 1.52 !important;
+:root[data-workveil-mode="compact"] :where(article, .card, .panel, .tile, [class$="-card" i], [class$="-tile" i], [data-workveil-media-card]):not(
+  [data-workveil-rule="keep"], [data-workveil-rule="keep"] *, [role="alert"], [role="status"], [aria-live], [data-status], [class*="warn" i], [class*="error" i], [class*="success" i], [class*="danger" i], [class*="status" i]) {
+  padding: .4rem .6rem !important;
+  background: var(--workveil-paper) !important;
+  color: var(--workveil-ink) !important;
+  border-radius: .2rem !important;
+  box-shadow: none !important;
 }
+
+:root[data-workveil-mode="compact"] [data-workveil-media-card]:not(:has([data-workveil-attachment="open"]))
+  > :where(div, span):not([role], [aria-live], [data-workveil-rule="keep"]) {
+  position: static !important;
+  height: auto !important;
+  transform: none !important;
+  background: transparent !important;
+  color: inherit !important;
+  text-shadow: none !important;
+}
+
+:root[data-workveil-mode="compact"] [data-workveil-carousel="closed"] { display: none !important; }
+
+:root[data-workveil-mode="compact"] [data-workveil-surface] {
+  background: var(--workveil-paper) !important;
+  color: var(--workveil-ink) !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+:root[data-workveil-mode="compact"] a[href][data-workveil-surface] {
+  color: #275741 !important;
+}
+
+:root[data-workveil-mode="compact"] [data-workveil-media-stack]:has([data-workveil-attachment="closed"]):not(:has([data-workveil-attachment="open"])) {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: baseline !important;
+  gap: .25em .5em !important;
+  font: .875rem/1.45 var(--workveil-font) !important;
+}
+
+:root[data-workveil-mode="compact"] [data-workveil-media-stack]:has([data-workveil-attachment="closed"]):not(:has([data-workveil-attachment="open"])),
+:root[data-workveil-mode="compact"] [data-workveil-media-stack]:has([data-workveil-attachment="closed"]):not(:has([data-workveil-attachment="open"])) > :is(div, span, a) {
+  position: static !important;
+  inset: auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  aspect-ratio: auto !important;
+  padding-block: 0 !important;
+  overflow: visible !important;
+  background: transparent !important;
+  transform: none !important;
+}
+
+:root[data-workveil-mode="compact"] [data-workveil-media-stack]:not(:has([data-workveil-attachment="open"])) [data-workveil-hotspot] {
+  position: static !important;
+}
+
+:root[data-workveil-mode="compact"] [data-workveil-media-stack]:not(:has([data-workveil-attachment="open"])) [data-workveil-hotspot] > :empty:not([role], img, svg) {
+  display: none !important;
+}
+
+:root[data-workveil-mode="compact"] [data-workveil-media-stack]:not(:has([data-workveil-attachment="open"])) [data-workveil-hotspot]::after {
+  content: "打开链接" !important;
+  text-decoration: underline;
+}
+:root[data-workveil-mode="compact"] [data-workveil-media-stack]:not(:has([data-workveil-attachment="open"])) [data-workveil-hotspot][title]::after {
+  content: attr(title) !important;
+}
+:root[data-workveil-mode="compact"] [data-workveil-media-stack]:not(:has([data-workveil-attachment="open"])) [data-workveil-hotspot][aria-label]::after {
+  content: attr(aria-label) !important;
+}
+
+:root[data-workveil-mode="compact"] :is([data-workveil-media-card], [data-workveil-media-card] > div, [data-workveil-media-shell]) {
+  transition: none !important;
+}
+
+:root[data-workveil-mode="compact"] [data-workveil-light-background]:not([data-workveil-carousel="open"] *):empty {
+  height: 0 !important;
+  min-height: 0 !important;
+  aspect-ratio: auto !important;
+  padding-block: 0 !important;
+  overflow: hidden !important;
+}
+
 :root dialog[data-workveil-cover][open] {
   all: initial !important;
   position: fixed !important;

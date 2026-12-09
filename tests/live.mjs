@@ -45,7 +45,7 @@ async function verifyLightWiki(page, popup, tabId) {
   const originalHref = await galleryLink.getAttribute('href');
   await align();
   await captureArtifact(page, 'factorio-original-section.png');
-  await expectMode(popup, tabId, 'toggle', 'light');
+  await expectMode(popup, tabId, 'light', 'light');
   await align();
   const folded = await visible();
   assert.equal(folded.length, 0, '词条正文的配图应全部收起，仍显示的图片 ' + folded.map(img => img.src).slice(0, 5).join(', '));

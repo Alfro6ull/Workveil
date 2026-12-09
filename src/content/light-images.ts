@@ -1,6 +1,10 @@
 export const imageLabel = 'data-workveil-image-label';
 export const imageTools = 'data-workveil-image-tools';
 export const imageBox = 'data-workveil-image-box';
+export const mediaShell = 'data-workveil-media-shell';
+export const mediaCard = 'data-workveil-media-card';
+export const mediaStack = 'data-workveil-media-stack';
+export const stackCandidates = 'div[style*="position" i], figure[style*="position" i], .carousel, .gallery, .masonry';
 
 const interactive = 'a[href], button, label, summary, [role="link"], [role="button"], [role="tab"], [role="menuitem"], [role="option"], [tabindex], [contenteditable]';
 const protectedImage = [
@@ -16,7 +20,49 @@ const attachedFigure = 'figure, .gallerybox, .thumb, [typeof~="mw:File/Thumb"], 
 const captions = 'figcaption, .gallerytext, .thumbcaption';
 const ownUi = `[${imageLabel}], [${imageTools}], [data-workveil-decorative-emoji]`;
 
-function hasText(element: Element) {
+// Work up from a folded picture. Stop at mixed content, controls, or a collection
+// of cards so the site's article, table and grid keep their own layout.
+export function mediaWrapper(element: Element): 'shell' | 'card' | undefined {
+  if (!element.matches('div, span, a[href], figure, li, article') ||
+    element.matches('[role]:not([role="link"], [role="listitem"]), [contenteditable], [hidden], [aria-hidden="true"]') ||
+    (element instanceof HTMLElement && Number.parseFloat(element.style.height) === 0 && element.style.overflow === 'hidden') ||
+    element.closest('[data-workveil-rule="keep"]')) return;
+  const media = `[data-workveil-attachment="closed"], [data-workveil-attachment="open"], [${mediaShell}], [${mediaStack}]`;
+  const children = Array.from(element.children);
+  if (!children.some(child => child.matches(media))) return;
+  let labelled = false;
+  for (const node of element.childNodes) {
+    if (node instanceof Text && node.data.trim()) {
+      if (node.length > 120) return;
+      labelled = true;
+    }
+    if (!(node instanceof Element) || node.matches(media) || node.matches(ownUi)) continue;
+    if (node.matches('br, script, style, template, noscript, [hidden], [data-workveil-attachment="quiet"]') ||
+      (node instanceof HTMLImageElement && !node.getClientRects().length)) continue;
+    if (node.matches('figcaption, .gallerytext, .thumbcaption')) {
+      labelled = true;
+      continue;
+    }
+    if (!node.matches('div, span, small, strong, b, em, a[href]') || node.childElementCount ||
+      node.matches('[role], [aria-label], [tabindex], [contenteditable], [data-workveil-rule]') ||
+      (node.textContent?.length ?? 0) > 120) return;
+    if (node.textContent?.trim()) labelled = true;
+  }
+  return labelled ? 'card' : 'shell';
+}
+
+// Layered banners reserve a rectangle and position every slide or hotspot
+// absolutely within it. Keep forms, maps and data visualizations in place.
+export function isLayeredMedia(element: Element) {
+  if (!element.querySelector('img') || element.closest('[data-workveil-rule="keep"]') ||
+    element.querySelector('form, table, video, svg[role="img"], canvas, iframe, map, [data-workveil-rule="keep"]') ||
+    getComputedStyle(element).position !== 'relative' ||
+    Array.from(element.childNodes).some(node => node instanceof Text && node.data.trim())) return false;
+  const children = Array.from(element.children).filter(child => !child.matches(ownUi) && getComputedStyle(child).display !== 'none');
+  return children.length > 0 && children.every(child => getComputedStyle(child).position === 'absolute');
+}
+
+export function hasText(element: Element) {
   const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     const parent = node.parentElement;
@@ -91,5 +137,5 @@ export function describeImage(image: HTMLImageElement) {
     ? (caption && mediaWikiFile ? '原图链接' : shortName || fallback)
     : undefined;
   const compactLabel = Boolean(quiet && mediaWikiFile && nearby && !caption);
-  return { picture, insertion, control, quiet, linkFallback, compactLabel, description, hasCaption: Boolean(caption), box, redundant };
+  return { picture, insertion, control, quiet, linkFallback, compactLabel, description, hasCaption: Boolean(caption || linkFallback === description), box, redundant };
 }

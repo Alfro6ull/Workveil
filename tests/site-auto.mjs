@@ -47,6 +47,9 @@ test('site automation registers, applies to new pages and is removed when switch
     await waitFor(() => automatic.locator('html[data-workveil-mode="light"]').count(), 'A new tab should enter light mode without toolbar activation');
     assert.equal(await automatic.locator('#ad-banner').isVisible(), false);
     const autoId = await activeTabId(popup, automatic);
+    assert.deepEqual(await siteRequest(popup, autoId, 'compact'), { ok: true, mode: 'compact' });
+    await automatic.reload();
+    await waitFor(() => automatic.locator('html[data-workveil-mode="compact"]').count(), 'Reload should apply the saved compact layout');
     assert.deepEqual(await siteRequest(popup, autoId, 'off'), { ok: true, mode: 'off' });
     assert.deepEqual(await registered(), []);
     assert.equal(await granted(), false);

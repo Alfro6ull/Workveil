@@ -1,4 +1,4 @@
-type SiteMode = 'off' | 'light' | 'deep';
+import { isWorkMode, type SiteMode } from '../model/protocol';
 const prefix = 'workveil:site:';
 const scriptPrefix = 'workveil-auto-';
 
@@ -14,14 +14,14 @@ async function scriptId(pattern: string) {
 export async function siteMode(url: URL): Promise<SiteMode> {
   const key = prefix + url.origin;
   const value = (await chrome.storage.local.get(key))[key];
-  return value === 'light' || value === 'deep' ? value : 'off';
+  return isWorkMode(value) ? value : 'off';
 }
 
 async function reconcile() {
   const settings = await chrome.storage.local.get(null);
   const desired = new Map<string, string>();
   for (const [key, mode] of Object.entries(settings)) {
-    if (!key.startsWith(prefix) || (mode !== 'light' && mode !== 'deep')) continue;
+    if (!key.startsWith(prefix) || !isWorkMode(mode)) continue;
     const pattern = matchOrigin(new URL(key.slice(prefix.length)));
     if (await chrome.permissions.contains({ origins: [pattern] })) desired.set(await scriptId(pattern), pattern);
     else await chrome.storage.local.remove(key);
@@ -47,7 +47,7 @@ export async function siteRequest(tabId: number, mode: unknown) {
   if (!tab.active || !tab.url || !/^https?:\/\//i.test(tab.url)) return { ok: false, error: '请在普通网页中设置本站偏好。' };
   const url = new URL(tab.url);
   if (mode === 'get') return { ok: true, mode: await siteMode(url) };
-  if (mode !== 'off' && mode !== 'light' && mode !== 'deep') return { ok: false, error: '未知的站点模式。' };
+  if (mode !== 'off' && !isWorkMode(mode)) return { ok: false, error: '未知的站点模式。' };
   return serial(async () => {
     const pattern = matchOrigin(url);
     if (mode !== 'off' && !await chrome.permissions.contains({ origins: [pattern] })) {

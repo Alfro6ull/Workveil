@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>路线资料</title>
+<style>
+  body { max-width: 56rem; margin: 1rem auto; padding: 0 1rem; font: 18px/1.8 serif; }
+  .card { padding: 36px; background: linear-gradient(115deg, lightpink, gold); }
+  .poster { position: relative; height: 250px; min-width: 760px; background: yellowgreen; }
+  .poster > div { position: absolute; inset: 0; }
+  .backdrop { background-image: linear-gradient(pink,orange); pointer-events: none; }
+  .poster > .hotspots { inset: auto 0 0; }
+  .tint { color: fuchsia; }
+  h1 { font-size: 48px; }
+  .pin { width: min(16rem, 100%); }
+  .pin-frame { position: relative; padding-bottom: 120%; border-radius: 14px; background: midnightblue; }
+  .pin-frame > a { position: absolute; inset: 0; }
+  .slides-frame { height: 280px; }
+  .slide-art { display: block; width: 290px; height: 260px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E"); }
+</style>
+<main>
+  <h1><span>💎</span> 路线资料 <em>🎉</em></h1>
+  <article class="card">
+    <h2>北线通行记录</h2>
+    <p>沿 <span class="tint">北线</span> 前往营地。正文中间的 🎮 保留。</p>
+    <p role="alert"><strong style="color: firebrick">⚠ 西门检修</strong></p>
+    <div id="banner" style="height:250px;overflow:hidden;background:yellowgreen">
+      <div class="poster" style="position:relative">
+        <div class="backdrop"></div>
+        <div><img alt="北线全景" width="340" height="200" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='340' height='200'%3E%3Crect width='340' height='200' fill='seagreen'/%3E%3C/svg%3E"></div>
+        <div class="hotspots"><a aria-label="入口参数" href="#parameters"><i></i></a></div>
+      </div>
+    </div>
+  </article>
+  <figure class="pin">
+    <div class="pin-frame">
+      <a href="#parameters"><picture><img id="pin-image" alt="水泵剖面" width="230" height="240"
+        style="display:inline-block!important" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='230' height='240'%3E%3Crect width='230' height='240' fill='steelblue'/%3E%3C/svg%3E"></picture></a>
+    </div>
+    <figcaption>水泵剖面图</figcaption>
+  </figure>
+  <div class="slides-frame">
+    <div class="carousel">
+      <a href="#parameters" title="入口参数图"><span class="slide-art" data-decorative-background></span></a>
+      <button type="button">下一张</button>
+    </div>
+  </div>
+  <table id="parameters"><caption>入口参数</caption><tr><th>入口</th><th>水压</th></tr><tr><td>北线</td><td>12 千帕</td></tr></table>
+  <button id="confirm" type="button" onclick="this.textContent='已标记'">标记已读</button>
+  <div id="mixed"><img alt="检修草图" width="160" height="90" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E">
+    <p>检修说明与表单共用同一个容器。</p><label>备注 <input></label>
+  </div>
+</main>
+</html>

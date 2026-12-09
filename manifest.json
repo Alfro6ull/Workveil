@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Workveil",
-  "version": "0.3.0",
-  "version_name": "0.3.0 beta",
+  "version": "0.3.1",
+  "version_name": "0.3.1 beta",
   "description": "在当前网页切换工作阅读模式，保留原文和阅读位置。",
   "minimum_chrome_version": "106",
   "permissions": ["activeTab", "scripting", "storage"],

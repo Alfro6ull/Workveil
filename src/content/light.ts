@@ -1,5 +1,9 @@
 import { ruleAttribute } from '../model/rules';
-import { describeImage, imageBox, imageLabel, imageTools } from './light-images';
+import { createCarousels } from './carousels';
+import {
+  describeImage, hasText, imageBox, imageLabel, imageTools, isLayeredMedia,
+  mediaCard, mediaShell, mediaStack, mediaWrapper, stackCandidates,
+} from './light-images';
 
 const hiddenMarker = 'data-workveil-light-hidden';
 const backgroundMarker = 'data-workveil-light-background';
@@ -8,6 +12,8 @@ const triggerMarker = 'data-workveil-attachment-trigger';
 const colorMarker = 'data-workveil-attachment-color';
 const grayscaleMarker = 'data-workveil-attachment-grayscale';
 const emojiMarker = 'data-workveil-decorative-emoji';
+const hotspotMarker = 'data-workveil-hotspot';
+const surfaceMarker = 'data-workveil-surface';
 const keep = `[${ruleAttribute}="keep"]`;
 const hide = `[${ruleAttribute}="hide"]`;
 
@@ -16,7 +22,7 @@ const avatars = ':is(.avatar, .user-avatar, .author-avatar, .post-avatar)';
 const decorativeEmoji = ':is(.emoji, .emoticon, [data-emoji])[aria-hidden="true"]';
 const backgrounds = ':is([data-decorative-background], .decorative-background, .hero, .hero-banner, .page-banner, .article-cover)';
 const suppressible = [advertising, avatars, decorativeEmoji].join(', ');
-const proseEdges = 'p, h1, h2, h3, h4, h5, h6';
+const proseEdges = 'p, h1, h2, h3, h4, h5, h6, [role="heading"]';
 const backgroundCandidates = [
   backgrounds,
   'header', '[role="banner"]',
@@ -28,10 +34,10 @@ const backgroundCandidates = [
   '[id*="banner" i]', '[id*="hero" i]', '[id*="carousel" i]', '[id*="swiper" i]',
   '[data-bg]', '[data-background]', '[data-background-image]', '[data-lazy-background]',
 ].join(', ');
-const candidates = [suppressible, backgroundCandidates, 'img', proseEdges].join(', ');
+const candidates = [suppressible, backgroundCandidates, stackCandidates, 'img', proseEdges].join(', ');
 // Status symbols such as checks and warnings stay in the running text.
-const ornaments = '(?:[✨💫🌟🎉🎊⭐🌈🎮🚀📌🔥]\\uFE0F?\\s*)+';
-const leadingOrnament = new RegExp(`^\\s*${ornaments}(?=\\S)`, 'u');
+const ornaments = '(?:[✨💫🌟🎉🎊⭐🌈🎮🚀📌🔥💎🎈🥳💖💕💗💥🎁🎆🎇🌸❤]\\uFE0F?\\s*)+';
+const leadingOrnament = new RegExp(`^\\s*${ornaments}`, 'u');
 const trailingOrnament = new RegExp(`\\s*${ornaments}$`, 'u');
 
 const protectedContent = [
@@ -46,6 +52,14 @@ const controls = [
 ].join(', ');
 const visualBackground = /(?:url\(|image-set\(|cross-fade\()/i;
 const backgroundProtected = `${protectedContent}, ${controls}, [${imageTools}], [${imageLabel}]`;
+const surfaces = 'div, span, a[href], nav, aside, header, footer, section, li, tr, td, th';
+const keepColors = [
+  keep, 'button, form, dialog, code, pre, svg, [role="button"], [role="img"], [role="alert"], [role="status"]',
+  '[aria-live], [aria-selected="true"], [aria-current], [data-status], [data-rarity], [data-quality]',
+  '[class*="status" i], [class*="warn" i], [class*="error" i], [class*="danger" i], [class*="success" i]',
+  '[class*="rarity" i], [class*="quality" i], [class*="chart" i], [class*="legend" i]',
+  `[${imageTools}], [${imageLabel}], [${mediaShell}], [${mediaCard}], [${mediaStack}]`,
+].join(', ');
 
 function hasLargeImageBackground(element: Element): boolean {
   if (element === document.documentElement || element === document.body ||
@@ -53,7 +67,7 @@ function hasLargeImageBackground(element: Element): boolean {
   // A site header that contains navigation is structural UI, not a decorative banner.
   if (element.matches('header, [role="banner"]') && element.querySelector('nav, [role="navigation"]')) return false;
   const bounds = element.getBoundingClientRect();
-  if (bounds.width < 140 || bounds.height < 90 || bounds.bottom < 0 || bounds.right < 0 || bounds.top > innerHeight * 2) return false;
+  if (bounds.width < 140 || bounds.height < 90) return false;
   const own = getComputedStyle(element).backgroundImage;
   if (visualBackground.test(own)) return true;
   const lazyBackground = [
@@ -81,9 +95,6 @@ interface Attachment {
   fallback?: HTMLSpanElement;
   promotedSource?: string;
   originalSrc?: string | null;
-  originalDisplay: string;
-  originalDisplayPriority: string;
-  originalHidden: boolean;
   open: boolean;
 }
 
@@ -107,6 +118,7 @@ function labelTrigger(trigger: HTMLButtonElement, open: boolean) {
 }
 
 export function createLightMode() {
+  const carousels = createCarousels();
   const attachments = new Map<HTMLImageElement, Attachment>();
   const markers = new Map<Element, Set<string>>();
   const emoji = new Set<HTMLSpanElement>();
@@ -135,21 +147,58 @@ export function createLightMode() {
     markers.delete(element);
   }
 
+  function updateSurfaces(root: Element) {
+    if (document.documentElement.getAttribute('data-workveil-mode') !== 'compact') return;
+    const add: Element[] = [];
+    const remove: Element[] = [];
+    for (const node of [root, ...root.querySelectorAll(surfaces)]) {
+      if (!node.matches(surfaces)) continue;
+      const owned = markers.get(node)?.has(surfaceMarker);
+      if (node.closest(keepColors) || node.hasAttribute(backgroundMarker)) {
+        if (owned) remove.push(node);
+        continue;
+      }
+      if (owned) continue;
+      const style = getComputedStyle(node);
+      if (style.backgroundColor === 'rgba(0, 0, 0, 0)' && !style.backgroundImage.includes('gradient(')) continue;
+      if (visualBackground.test(style.backgroundImage) || !node.textContent?.trim()) continue;
+      add.push(node);
+    }
+    // Batch computed-style reads before altering any surfaces on a dense index page.
+    for (const node of remove) mark(node, surfaceMarker, false);
+    for (const node of add) mark(node, surfaceMarker, true);
+  }
+
+  function updateShells(start: Element | null) {
+    for (let element = start; element; element = element.parentElement) {
+      const kind = mediaWrapper(element);
+      const owned = markers.get(element);
+      if (Boolean(owned?.has(mediaShell)) === (kind === 'shell') &&
+        Boolean(owned?.has(mediaCard)) === (kind === 'card')) break;
+      mark(element, mediaShell, kind === 'shell');
+      mark(element, mediaCard, kind === 'card');
+    }
+  }
+
+  function updateStack(element: Element) {
+    const owned = Boolean(markers.get(element)?.has(mediaStack));
+    if (!owned && !element.matches(stackCandidates)) return;
+    // Measure the site's original layer positions before our compact rules apply.
+    if (owned) mark(element, mediaStack, false);
+    const active = element.matches(stackCandidates) && isLayeredMedia(element);
+    mark(element, mediaStack, active);
+    if (active || owned) {
+      for (const link of element.querySelectorAll('a[href]')) {
+        mark(link, hotspotMarker, active && !link.querySelector('img, svg') && !hasText(link));
+      }
+      if (active !== owned) updateShells(element.parentElement);
+    }
+  }
+
   function setOpen(attachment: Attachment, open: boolean, returnFocus = false) {
     attachment.open = open;
-    // Use the native hidden state as the authoritative layout and hit-test
-    // removal. CSS-only visibility/pointer-events rules were insufficient on
-    // some gallery wrappers and could leave the image intercepting clicks.
-    attachment.image.toggleAttribute('hidden', !open || attachment.originalHidden);
-    if (open) {
-      if (attachment.originalDisplay) {
-        attachment.image.style.setProperty('display', attachment.originalDisplay, attachment.originalDisplayPriority);
-      } else {
-        attachment.image.style.removeProperty('display');
-      }
-    } else {
-      attachment.image.style.setProperty('display', 'none', 'important');
-    }
+    // The USER-origin stylesheet folds the image, including author !important styles.
+    // Leave hidden and style under the page's control when observing lazy images.
     if (open && !attachment.image.getAttribute('src')) {
       const lazySource = attachment.image.getAttribute('data-lazy-src') ||
         attachment.image.getAttribute('data-original-src') ||
@@ -173,6 +222,7 @@ export function createLightMode() {
   }
 
   function collapseAttachments() {
+    carousels.collapse();
     for (const attachment of attachments.values()) {
       if (attachment.open) setOpen(attachment, false, document.activeElement === attachment.color);
     }
@@ -185,16 +235,11 @@ export function createLightMode() {
     }
     attachment.presentation.removeAttribute(attachmentMarker);
     attachment.presentation.removeAttribute(grayscaleMarker);
-    attachment.image.toggleAttribute('hidden', attachment.originalHidden);
-    if (attachment.originalDisplay) {
-      attachment.image.style.setProperty('display', attachment.originalDisplay, attachment.originalDisplayPriority);
-    } else {
-      attachment.image.style.removeProperty('display');
-    }
     attachment.image.removeAttribute(imageBox);
     attachment.toolbar?.remove();
     attachment.fallback?.remove();
     attachments.delete(attachment.image);
+    if (observer) updateShells(attachment.presentation.parentElement);
   }
 
   function prepareAttachment(image: HTMLImageElement, suppressed: boolean) {
@@ -230,9 +275,6 @@ export function createLightMode() {
 
     const attachment: Attachment = {
       image, presentation, insertion, box: plan.box,
-      originalDisplay: image.style.getPropertyValue('display'),
-      originalDisplayPriority: image.style.getPropertyPriority('display'),
-      originalHidden: image.hasAttribute('hidden'),
       open: false,
     };
     if (plan.box) image.setAttribute(imageBox, plan.redundant ? 'redundant' : 'text');
@@ -277,67 +319,49 @@ export function createLightMode() {
     }
     attachments.set(image, attachment);
     setOpen(attachment, false);
+    updateShells(presentation.parentElement);
   }
 
   function softenEmoji(element: Element) {
-    if (!element.matches(proseEdges) || element.closest([protectedContent, controls, keep, hide].join(', '))) return;
-    const wrap = (node: Text, start: number, end: number) => {
-      if (end < node.length) node.splitText(end);
-      const ornament = start ? node.splitText(start) : node;
+    if (!element.matches(proseEdges) || element.closest([protectedContent, controls, keep, hide].join(', ')) ||
+      !/[\p{L}\p{N}]/u.test(element.textContent ?? '')) return;
+
+    function wrapEdge(leading: boolean) {
+      let edge: Node | null = element;
+      while (edge instanceof Element) {
+        if (edge !== element && edge.matches([protectedContent, controls, keep, hide, `[${emojiMarker}]`].join(', '))) return;
+        edge = leading ? edge.firstChild : edge.lastChild;
+        while (edge && (edge.nodeType === Node.COMMENT_NODE || (edge instanceof Text && !edge.data.trim()))) {
+          edge = leading ? edge.nextSibling : edge.previousSibling;
+        }
+      }
+      if (!(edge instanceof Text)) return;
+      const match = (leading ? leadingOrnament : trailingOrnament).exec(edge.data);
+      if (!match) return;
+      const end = match.index + match[0].length;
+      if (end < edge.length) edge.splitText(end);
+      const ornament = match.index ? edge.splitText(match.index) : edge;
       const wrapper = document.createElement('span');
       wrapper.setAttribute(emojiMarker, '');
       ornament.before(wrapper);
       wrapper.append(ornament);
       emoji.add(wrapper);
-    };
-    const first = element.firstChild;
-    const last = element.lastChild;
-    if (first instanceof Text && first === last) {
-      const trailing = trailingOrnament.exec(first.data);
-      if (trailing && /[A-Za-z0-9\u3400-\u9FFF]/u.test(first.data.replace(trailing[0], ''))) {
-        wrap(first, trailing.index, trailing.index + trailing[0].length);
-      }
-      const leadingNode = element.firstChild;
-      if (leadingNode instanceof Text) {
-        const leading = leadingOrnament.exec(leadingNode.data);
-        if (leading && /[A-Za-z0-9\u3400-\u9FFF]/u.test(leadingNode.data.replace(leading[0], ''))) {
-          wrap(leadingNode, 0, leading[0].length);
-        }
-      }
-      return;
     }
-    if (first instanceof Text) {
-      const leading = leadingOrnament.exec(first.data);
-      if (leading && /[A-Za-z0-9\u3400-\u9FFF]/u.test(first.data.replace(leading[0], ''))) wrap(first, 0, leading[0].length);
-    }
-    const currentLast = element.lastChild;
-    if (currentLast instanceof Text && currentLast !== first) {
-      const trailing = trailingOrnament.exec(currentLast.data);
-      if (trailing && /[A-Za-z0-9\u3400-\u9FFF]/u.test(currentLast.data.replace(trailing[0], ''))) {
-        wrap(currentLast, trailing.index, trailing.index + trailing[0].length);
-      }
-    }
+    wrapEdge(true);
+    wrapEdge(false);
   }
 
-  function process(element: Element) {
+  function process(element: Element, inspectBackground = false) {
     const retained = element.closest(keep) || element.querySelector(keep);
-    const protectedBackgroundRegion = element.matches(backgroundProtected) ||
-      (element.matches('header, [role="banner"]') && Boolean(element.querySelector('nav, [role="navigation"]')));
-    const bounds = element.getBoundingClientRect();
-    const ownBackground = getComputedStyle(element).backgroundImage;
-    const namedArtwork = element.matches(
-      '[class*="banner" i], [class*="hero" i], [class*="cover" i], [class*="carousel" i], ' +
-      '[class*="slider" i], [class*="swiper" i], [class*="slick" i], [class*="slide" i], ' +
-      '[id*="banner" i], [id*="hero" i], [id*="carousel" i], [id*="swiper" i]'
-    );
-    const explicitBackground = visualBackground.test(ownBackground) &&
-      bounds.width >= 140 && bounds.height >= 90;
-    const pseudoArtwork = bounds.width >= 140 && bounds.height >= 90 &&
-      (visualBackground.test(getComputedStyle(element, '::before').backgroundImage) ||
-        visualBackground.test(getComputedStyle(element, '::after').backgroundImage));
-    mark(element, backgroundMarker, !retained && !protectedBackgroundRegion &&
-      (element.matches(backgrounds) || namedArtwork && (explicitBackground || pseudoArtwork || hasLargeImageBackground(element)) ||
-        explicitBackground || pseudoArtwork || hasLargeImageBackground(element)));
+    if (inspectBackground || element.matches(backgroundCandidates) || markers.get(element)?.has(backgroundMarker)) {
+      const protectedRegion = element.matches(backgroundProtected) ||
+        (element.matches('header, [role="banner"]') && element.querySelector('nav, [role="navigation"]'));
+      // Once folded, computed background-image reflects our stylesheet. Recheck
+      // the underlying artwork only when the page actually changes its styling.
+      const artwork = !retained && !protectedRegion && (element.matches(backgrounds) ||
+        markers.get(element)?.has(backgroundMarker) || hasLargeImageBackground(element));
+      mark(element, backgroundMarker, Boolean(artwork));
+    }
     mark(element, hiddenMarker, !retained && element.matches(suppressible) && canSuppress(element));
     softenEmoji(element);
     if (element instanceof HTMLImageElement) {
@@ -346,12 +370,11 @@ export function createLightMode() {
   }
 
   function scan(element: Element) {
-    if (element.matches(candidates) || markers.has(element) || hasLargeImageBackground(element)) process(element);
-    for (const candidate of element.querySelectorAll(candidates)) process(candidate);
-    // Many sites render hero/carousel artwork as CSS backgrounds rather than <img>.
-    // Inspect likely background containers, not every descendant in the document.
-    for (const candidate of element.querySelectorAll(backgroundCandidates)) {
-      if (hasLargeImageBackground(candidate)) process(candidate);
+    process(element, true);
+    updateStack(element);
+    for (const candidate of element.querySelectorAll(candidates)) {
+      process(candidate);
+      if (candidate.matches(stackCandidates)) updateStack(candidate);
     }
   }
 
@@ -361,13 +384,25 @@ export function createLightMode() {
   function update(mutations: MutationRecord[]) {
     const pending = new Set<Element>();
     const markedAncestors = new Set<Element>();
+    const changedWrappers = new Set<Element>();
     const moved: Element[] = [];
     for (const mutation of mutations) {
       const target = mutation.target instanceof Element ? mutation.target : mutation.target.parentElement;
       if (!target || target.closest(ownMutations)) continue;
       if (mutation.type === 'attributes') {
+        if (mutation.attributeName === 'class' || mutation.attributeName === 'style' ||
+          mutation.attributeName?.startsWith('data-')) mark(target, backgroundMarker, false);
+        if (mutation.attributeName === 'class' || mutation.attributeName === 'style') mark(target, surfaceMarker, false);
         if (target !== document.documentElement && target !== document.body) pending.add(target.closest('picture') ?? target);
         else if (mutation.attributeName === ruleAttribute || mutation.attributeName === 'hidden') pending.add(target);
+        changedWrappers.add(target);
+        if (target.parentElement) changedWrappers.add(target.parentElement);
+      }
+      if (mutation.type === 'characterData' || mutation.type === 'childList') {
+        changedWrappers.add(target);
+        if (target.parentElement) changedWrappers.add(target.parentElement);
+        const prose = target.closest(proseEdges);
+        if (prose) pending.add(prose);
       }
       if (mutation.type === 'characterData') {
         const context = target.closest(localImageContext);
@@ -394,6 +429,7 @@ export function createLightMode() {
     }
 
     if (moved.length) {
+      carousels.prune();
       for (const attachment of attachments.values()) {
         const { image, insertion } = attachment;
         if (image.isConnected && !moved.some(node => node.contains(image) || node.contains(insertion))) continue;
@@ -411,7 +447,16 @@ export function createLightMode() {
     }
 
     for (const element of markedAncestors) if (element.isConnected) process(element);
-    for (const element of pending) if (element.isConnected) scan(element);
+    for (const element of pending) if (element.isConnected) {
+      scan(element);
+      updateSurfaces(element);
+      carousels.update(element);
+    }
+    for (const element of changedWrappers) if (element.isConnected) {
+      updateShells(element);
+      updateStack(element);
+      carousels.changed(element);
+    }
   }
 
   function onImageLoad(event: Event) {
@@ -420,6 +465,10 @@ export function createLightMode() {
 
   function escape(event: KeyboardEvent) {
     if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
+    if (carousels.collapse(event.target)) {
+      event.preventDefault();
+      return;
+    }
     const open = [...attachments.values()].filter(attachment => attachment.open);
     if (open.length === 0) return;
     const target = event.target;
@@ -432,8 +481,19 @@ export function createLightMode() {
   }
 
   function enter() {
-    if (observer) return;
+    if (observer) {
+      if (document.documentElement.getAttribute('data-workveil-mode') === 'compact') {
+        updateSurfaces(document.documentElement);
+        carousels.update(document.documentElement);
+      } else {
+        carousels.clear();
+        scan(document.documentElement);
+      }
+      return;
+    }
     scan(document.documentElement);
+    updateSurfaces(document.documentElement);
+    carousels.update(document.documentElement);
     observer = new MutationObserver(update);
     observer.observe(document.documentElement, {
       subtree: true,
@@ -454,6 +514,7 @@ export function createLightMode() {
     if (!observer) return;
     observer.disconnect();
     observer = undefined;
+    carousels.clear();
     document.removeEventListener('keydown', escape);
     document.removeEventListener('load', onImageLoad, true);
     for (const attachment of attachments.values()) removeAttachment(attachment);

@@ -1,4 +1,4 @@
-import { isAction, type Action, type ActionResponse, type Mode } from '../model/protocol';
+import { isAction, type Action, type ActionResponse, type Mode, type PageMode, type WorkMode } from '../model/protocol';
 import { createCover } from './cover';
 import { createLightMode } from './light';
 import { extractSnapshot } from '../model/extract';
@@ -28,8 +28,9 @@ function createController() {
   const root = document.documentElement;
   const initialAttribute = root.getAttribute(attribute);
   let mode: Mode = 'original';
-  let lastWorkMode: 'light' | 'deep' = 'light';
-  let returnMode: 'original' | 'light' = 'original';
+  let lastWorkMode: WorkMode = 'compact';
+  let lastPageMode: PageMode = 'compact';
+  let returnMode: 'original' | PageMode = 'original';
   let reader: ReturnType<typeof showReader> | undefined;
   let readingSnapshot: Snapshot | undefined;
   let workNote = createWorkNote();
@@ -44,14 +45,15 @@ function createController() {
   }
   const cover = createCover(collapse);
 
-  function sourceMode(next: 'original' | 'light', block?: Block) {
+  function sourceMode(next: 'original' | PageMode, block?: Block) {
     reader?.dismiss();
     reader = undefined;
     readingSnapshot = undefined;
     const anchor = readingAnchor();
     const before = anchor?.getBoundingClientRect().top;
-    if (next === 'light') {
-      root.setAttribute(attribute, 'light');
+    if (next !== 'original') {
+      lastWorkMode = lastPageMode = next;
+      root.setAttribute(attribute, next);
       rules.apply();
       light.enter();
     } else {
@@ -76,9 +78,8 @@ function createController() {
     rules.apply();
     const snapshot = extractSnapshot(region);
     if (!snapshot) {
-      sourceMode('light');
-      lastWorkMode = 'light';
-      return '当前页没有可整理的正文，已进入轻度模式。可点击「选择正文」手动指定区域。';
+      sourceMode(lastPageMode);
+      return '当前页没有可整理的正文。已收起图片，可点「选择正文区域」手动指定范围。';
     }
     if (mode !== 'deep') returnMode = mode;
     light.exit();
@@ -114,19 +115,18 @@ function createController() {
       return snapshot ? { ok: true, mode, covered: false, snapshot }
         : { ok: false, error: '未找到可采集的内容，可选择一段原文后再试。' };
     }
-    if (['toggle', 'light', 'deep', 'select', 'auto-light', 'auto-deep'].includes(action)) await rules.ready();
+    if (['toggle', 'light', 'compact', 'deep', 'select', 'auto-light', 'auto-compact', 'auto-deep'].includes(action)) await rules.ready();
     if (action === 'cover') {
       if (cover.active) cover.close();
       else cover.open();
     } else if (action === 'collapse') {
       collapse();
-    } else if (action === 'light' && !cover.active) {
-      if (mode !== 'light') sourceMode('light', reader?.activeBlock());
-      lastWorkMode = 'light';
-    } else if (action === 'auto-light' || action === 'auto-deep') {
+    } else if ((action === 'light' || action === 'compact') && !cover.active) {
+      if (mode !== action) sourceMode(action, reader?.activeBlock());
+    } else if (action === 'auto-light' || action === 'auto-compact' || action === 'auto-deep') {
       if (mode === 'original' && !cover.active) {
-        if (action === 'auto-light') sourceMode('light');
-        else notice = deep();
+        if (action === 'auto-deep') notice = deep();
+        else sourceMode(action === 'auto-light' ? 'light' : 'compact');
       }
     } else if (action === 'undo-rule' && !cover.active) {
       const undone = await rules.undo();
@@ -147,7 +147,7 @@ function createController() {
           if (picking !== interaction) return;
           latestNotice = '规则已保存。';
           if (previous === 'deep') deep();
-          else sourceMode('light');
+          else sourceMode(lastPageMode);
         }, error => {
           if (picking !== interaction) return;
           latestNotice = error instanceof Error ? error.message : '保存规则失败。';
@@ -157,14 +157,13 @@ function createController() {
       notice = '请在原网页点击要应用规则的区块。';
     } else if (action === 'deep' && !cover.active) {
       if (mode === 'deep') {
-        sourceMode('light', reader?.activeBlock());
-        lastWorkMode = 'light';
+        sourceMode(lastPageMode, reader?.activeBlock());
       } else notice = deep();
     } else if (action === 'toggle' && !cover.active) {
       if (mode === 'original' && lastWorkMode === 'deep') notice = deep();
-      else sourceMode(mode === 'original' ? 'light' : 'original', reader?.activeBlock());
+      else sourceMode(mode === 'original' ? lastPageMode : 'original', reader?.activeBlock());
     } else if (action === 'select' && !cover.active) {
-      if (mode === 'deep') sourceMode('light', reader?.activeBlock());
+      if (mode === 'deep') sourceMode(lastPageMode, reader?.activeBlock());
       const selection = window.getSelection();
       if (selection?.rangeCount && !selection.isCollapsed) notice = deep(selection.getRangeAt(0).cloneRange());
       else cancelPicker = pickRegion('点击要阅读的正文区域', region => { deep(region); });
@@ -182,7 +181,7 @@ function createController() {
     interaction++;
     pageAddress = address;
     cancelPicker?.();
-    if (reader) sourceMode('light');
+    if (reader) sourceMode(lastPageMode);
     workNote = createWorkNote();
   }
   (window as Window & { navigation?: EventTarget }).navigation?.addEventListener('currententrychange', onNavigation);

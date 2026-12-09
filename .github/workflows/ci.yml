@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   chromium-regression:
-    name: Phase 1 image regression
+    name: Chromium regression
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -31,8 +31,11 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: Build and run automated tests
+      - name: Image folding and restoration
         run: npm run test:phase1-images
+
+      - name: Compact layout and full browser regression
+        run: npm run test:pages
 
       - name: Package Chrome extension
         run: npm run package

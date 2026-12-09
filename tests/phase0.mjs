@@ -57,7 +57,7 @@ async function verifyGuide(context, popup, extensionId, guideUrl, externalExtens
   await t.test('light mode protects guide controls and cleans up dynamic replies', async () => {
     await note.fill('保留地下水道笔记');
     await route.selectOption('west');
-    await expectMode(popup, guideId, 'toggle', 'light');
+    await expectMode(popup, guideId, 'light', 'light');
     for (const selector of ['#ad-banner', '#floating-promo', '#decorative-emoji', '#hidden-image', '#gif-image']) {
       assert.equal(await guide.locator(selector).isVisible(), false, selector);
     }
@@ -70,8 +70,8 @@ async function verifyGuide(context, popup, extensionId, guideUrl, externalExtens
     assert.equal(await guide.locator('#image-button [data-workveil-image-label]').isVisible(), true);
     const oversizedShell = guide.locator('#oversized-image-shell');
     assert.equal(await guide.locator('#oversized-image').isVisible(), false, 'Large decorative image should be folded');
-    assert.equal(await guide.locator('#oversized-image').evaluate(image => image.style.getPropertyValue('display')), 'none', 'Folded image should be removed with an explicit display override');
-    assert.equal(await guide.locator('#oversized-image').evaluate(image => image.style.getPropertyPriority('display')), 'important', 'Folded image override should beat site-level important styles');
+    assert.equal(await guide.locator('#oversized-image').evaluate(image => getComputedStyle(image).display), 'none', 'Folding must override the site’s important inline display');
+    assert.equal(await guide.locator('#oversized-image').evaluate(image => image.style.getPropertyPriority('display')), 'important', 'The site’s style should survive folding');
     assert.ok(await oversizedShell.evaluate(node => node.getBoundingClientRect().height < 60), 'Empty media shell should collapse to a compact attachment row instead of leaving a large blank block');
     assert.equal(await oversizedShell.evaluate(node => getComputedStyle(node).backgroundColor), 'rgba(0, 0, 0, 0)', 'Placeholder shell should not retain a loud background color');
     assert.equal(await guide.getByRole('link', { name: '前往地下水道' }).isVisible(), true);
@@ -91,6 +91,7 @@ async function verifyGuide(context, popup, extensionId, guideUrl, externalExtens
     await guide.locator('#late-background').evaluate(node => { node.style.backgroundImage = 'url("https://example.invalid/late-carousel.jpg")'; });
     await waitFor(async () => lateBackground.evaluate(node => getComputedStyle(node).backgroundImage === 'none'), 'A background added after activation should be folded');
     const lateImageLoader = guide.locator('#load-late-image');
+    await lateImageLoader.scrollIntoViewIfNeeded();
     const loaderHitTest = await lateImageLoader.evaluate(button => {
       const rect = button.getBoundingClientRect();
       const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
@@ -463,16 +464,16 @@ async function verifyDeepReading(context, popup, extensionId, origin, t) {
 
   await t.test('homepage-style short-card feeds fall back instead of becoming a fake article', async () => {
     const { page, id, reader } = await openSource('feed');
-    const response = await expectMode(popup, id, 'deep', 'light');
+    const response = await expectMode(popup, id, 'deep', 'compact');
     assert.match(response.notice, /(?:选|正文)/);
     assert.equal(await reader.count(), 0);
     assert.equal(await page.locator('article').count(), 6);
     await page.close();
   });
 
-  await t.test('empty extraction falls back to light and manual selection opens the reader', async () => {
+  await t.test('empty extraction falls back to compact layout and manual selection opens the reader', async () => {
     const { page, id, reader } = await openSource('selection');
-    const fallback = await expectMode(popup, id, 'deep', 'light');
+    const fallback = await expectMode(popup, id, 'deep', 'compact');
     assert.match(fallback.notice, /(?:选|正文)/);
     assert.equal(await reader.count(), 0);
     const selection = await action(popup, id, 'select');
@@ -500,13 +501,13 @@ async function verifyRules(context, popup, extensionId, origin) {
   assert.match(refused.error, /(?:权限|访问|授权|permission)/i);
   const afterRefusal = await siteMode('get');
   assert.deepEqual(afterRefusal, initial, 'An ungranted site enable attempt should leave the saved mode unchanged');
-  await expectMode(popup, guideId, 'toggle', 'light');
+  await expectMode(popup, guideId, 'toggle', 'compact');
   await waitFor(() => guide.locator('#oversized-image').evaluate(image => getComputedStyle(image).visibility === 'hidden' || getComputedStyle(image).display === 'none'), 'Oversized decorative image should be fully folded before interacting with nearby content');
   await expectMode(popup, guideId, 'deep', 'deep');
   const reader = guide.locator('[data-workveil-reader]');
   await saveReaderSnapshot(reader);
   await reader.locator('[data-reader-close]').click();
-  await expectMode(popup, guideId, 'status', 'light');
+  await expectMode(popup, guideId, 'status', 'compact');
 
   const intro = '#chapter-two-intro';
   const background = '#decorative-background';
@@ -529,7 +530,7 @@ async function verifyRules(context, popup, extensionId, origin) {
   await waitFor(async () => !(await guide.locator(intro).isVisible()), 'Page-specific hide should beat site-wide keep');
   await waitFor(async () => !(await guide.locator(background).isVisible()), 'Site hide should affect the guide');
 
-  await expectMode(popup, guideId, 'undo-rule', 'light');
+  await expectMode(popup, guideId, 'undo-rule', 'compact');
   await waitFor(() => guide.locator(intro).isVisible(), 'Undo should restore the previous site-wide keep');
   assert.equal(await guide.locator(background).isVisible(), false);
   await pick('hide-page', intro);
@@ -544,7 +545,7 @@ async function verifyRules(context, popup, extensionId, origin) {
   await grantActiveTab(context, sibling, extensionId);
   const siblingId = await activeTabId(popup, sibling);
   await expectMode(popup, siblingId, 'status', 'original');
-  await expectMode(popup, siblingId, 'toggle', 'light');
+  await expectMode(popup, siblingId, 'toggle', 'compact');
   assert.equal(await sibling.locator(intro).isVisible(), true);
   await waitFor(async () => !(await sibling.locator(background).isVisible()), 'Site rule should apply on another path');
   await sibling.close();
@@ -552,7 +553,7 @@ async function verifyRules(context, popup, extensionId, origin) {
   await guide.reload();
   await grantActiveTab(context, guide, extensionId);
   await expectMode(popup, guideId, 'status', 'original');
-  await expectMode(popup, guideId, 'toggle', 'light');
+  await expectMode(popup, guideId, 'toggle', 'compact');
   await waitFor(async () => !(await guide.locator(intro).isVisible()), 'Page rule should survive a reload');
   await waitFor(async () => !(await guide.locator(background).isVisible()), 'Site rule should survive a reload');
   assert.equal(await guide.locator(heading).isVisible(), true);
@@ -658,7 +659,7 @@ test('Workveil browser regression', { timeout: 3_000_000 }, async (t) => {
       const button = popup.locator('#toggle-mode');
       await waitFor(() => button.isEnabled(), 'Popup toggle should become available');
       await expectMode(popup, firstId, 'status', 'original');
-      assert.match(await popup.locator('#mode-description').innerText(), /轻度净化/);
+      assert.match(await popup.locator('#mode-description').innerText(), /标准紧凑/);
       assert.match(await popup.locator('#mode-description').innerText(), /深度阅读/);
       assert.ok((await popup.locator('main').innerText()).trim().length > 0);
       if (await captureArtifact(popup.locator('main'), 'phase0-popup.png')) {
@@ -667,7 +668,7 @@ test('Workveil browser regression', { timeout: 3_000_000 }, async (t) => {
       await button.evaluate((element) => element.click());
       await waitFor(async () => !(await snapshot(first)).imageVisible, 'Popup should hide the fixture image');
       await waitFor(() => button.isEnabled(), 'Popup should re-enable the toggle after switching');
-      await expectMode(popup, firstId, 'status', 'light');
+      await expectMode(popup, firstId, 'status', 'compact');
       await button.evaluate((element) => element.click());
       await waitFor(async () => (await snapshot(first)).imageVisible, 'Popup should restore the fixture image');
       verifyRestored(await snapshot(first), original);
@@ -679,14 +680,14 @@ test('Workveil browser regression', { timeout: 3_000_000 }, async (t) => {
       const initialChanges = await first.evaluate(() => window.fixture.modeChanges);
       for (let index = 0; index < 20; index++) {
         const light = index % 2 === 0;
-        await expectMode(popup, firstId, 'toggle', light ? 'light' : 'original');
+        await expectMode(popup, firstId, 'toggle', light ? 'compact' : 'original');
         const current = await snapshot(first);
         assert.equal(current.imageVisible, !light, `Image visibility after toggle ${index + 1}`);
         assert.equal(current.instance, original.instance);
         assert.equal(current.sameNodes, true);
         assert.equal(current.value, original.value);
         assert.equal(current.hash, original.hash);
-        assert.equal(current.modeMarker, light ? 'light' : null);
+        assert.equal(current.modeMarker, light ? 'compact' : null);
         assert.equal(await first.evaluate(() => window.fixture.modeChanges), initialChanges + index + 1);
         if (!light) verifyRestored(current, original);
         verifyRestored(await snapshot(second), untouched);
@@ -698,7 +699,7 @@ test('Workveil browser regression', { timeout: 3_000_000 }, async (t) => {
     });
 
     await t.test('the next toggle recovers state after the worker stops', async () => {
-      await expectMode(popup, firstId, 'toggle', 'light');
+      await expectMode(popup, firstId, 'toggle', 'compact');
       const session = await context.newCDPSession(popup);
       let extensionVersion;
       session.on('ServiceWorker.workerVersionUpdated', ({ versions }) => {

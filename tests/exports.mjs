@@ -106,7 +106,7 @@ async function collectFrames(page, popup, id, kind) {
       window.workveilVisibleFrame = new Promise((resolve) => {
         function observe() {
           const root = document.documentElement;
-          const isLight = root.getAttribute('data-workveil-mode') === 'light';
+          const isLight = root.getAttribute('data-workveil-mode') === 'compact';
           const cover = root.querySelector('dialog[data-workveil-cover][open]');
           const visibleCover = cover && cover.contains(document.elementFromPoint(innerWidth / 2, innerHeight / 2));
           const matches = actionType === 'toggle'
@@ -125,7 +125,7 @@ async function collectFrames(page, popup, id, kind) {
       return { issued, state };
     }, { tabId: id, command: kind });
     assert.equal(state?.ok, true, JSON.stringify(state));
-    if (kind === 'toggle') assert.equal(state.mode, enable ? 'light' : 'original');
+    if (kind === 'toggle') assert.equal(state.mode, enable ? 'compact' : 'original');
     else assert.equal(state.covered, enable);
     const painted = await page.evaluate(() => window.workveilVisibleFrame);
     assert.ok(painted >= issued, `Frame precedes the command: ${painted - issued} ms`);
