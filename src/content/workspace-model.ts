@@ -1,11 +1,11 @@
-import { postSelector } from '../model/site-adapters';
+import { isSteamProduct, postSelector } from '../model/site-adapters';
 
 const normalized = (value: string | null | undefined) => value?.replace(/\s+/g, ' ').trim() || '';
 const topicRow = 'tr.topicrow, tr[data-topic-id], tr[data-thread-id]';
 const product = '[itemtype$="/Product" i], [data-product-page], .product-page, .product_page, .view_game_page';
 const semanticMain = 'main, [role="main"]';
 const blocked = '[hidden], [inert], [aria-hidden="true"], [data-workveil-rule="hide"]';
-export const workspaceStructure = `${semanticMain}, article, ${product}, ${postSelector}, ${topicRow}, #mw-content-text, h1, h2, h3, h4, [role="heading"], caption, title`;
+export const workspaceStructure = `${semanticMain}, article, ${product}, ${postSelector}, ${topicRow}, #mw-content-text, #appHubAppName, h1, h2, h3, h4, [role="heading"], caption, title`;
 
 function first(selector: string, scope: ParentNode = document) {
   return Array.from(scope.querySelectorAll<HTMLElement>(selector)).find(node => !node.closest(blocked));
@@ -17,13 +17,16 @@ export function describePage() {
   const reply = first(postSelector);
   const products = Array.from(document.querySelectorAll<HTMLElement>(product)).filter(node =>
     !node.closest(blocked) && !node.parentElement?.closest(product));
-  const item = products.length === 1 ? products[0] : undefined;
+  const steamTitle = isSteamProduct(new URL(location.href)) ? first('#appHubAppName') : undefined;
+  const item = steamTitle ? steamTitle.closest<HTMLElement>('.game_page_background') ?? document.body :
+    products.length === 1 ? products[0] : undefined;
+  const productPage = item && (!reply || item.contains(reply)) && (!topics || item.contains(topics)) ? item : undefined;
   const main = first(semanticMain);
   const articles = document.querySelectorAll('article');
-  const scope = wiki ?? (reply && (reply.closest<HTMLElement>(semanticMain) ?? reply.parentElement)) ?? topics ??
-    item ?? main ?? (articles.length === 1 ? articles[0] : document.body);
-  const kind = wiki ? '技术手册' : reply ? '讨论记录' : topics ? '议题清单' : item ? '产品资料' : '参考资料';
-  const nativeTitle = item && !wiki && !topics && !reply ? (first('h1', item) ?? first('h1')) : wiki ? document.querySelector<HTMLElement>('#firstHeading') :
+  const scope = wiki ?? productPage ?? (reply && (reply.closest<HTMLElement>(semanticMain) ?? reply.parentElement)) ?? topics ??
+    main ?? (articles.length === 1 ? articles[0] : document.body);
+  const kind = wiki ? '技术手册' : productPage ? '产品资料' : reply ? '讨论记录' : topics ? '议题清单' : '参考资料';
+  const nativeTitle = productPage && !wiki ? (steamTitle ?? first('h1', productPage) ?? first('h1')) : wiki ? document.querySelector<HTMLElement>('#firstHeading') :
     reply ? first('.topic-title, h1', scope) : first('h1, [role="heading"][aria-level="1"]', scope);
   const metaTitle = document.querySelector<HTMLMetaElement>('meta[property="og:title"]')?.content;
   const heading = nativeTitle?.cloneNode(true) as HTMLElement | undefined;
@@ -31,8 +34,7 @@ export function describePage() {
   const parts = normalized(metaTitle || document.title).split(/\s+[|–—-]\s+/);
   let title = normalized(heading?.textContent) || parts[0] || location.hostname;
   if (wiki && /^(首页|首頁|main page|home)$/i.test(title) && parts[1]) title = parts[1] + ' · ' + title;
-  const author = item ? normalized(document.querySelector<HTMLMetaElement>('meta[name="author"], meta[name="twitter:creator"], meta[property="twitter:creator"]')?.content) : '';
-  return { scope, kind, title, nativeTitle, author };
+  return { scope, kind, title, nativeTitle };
 }
 
 export interface Section { target: HTMLElement; name: string; nested?: boolean }

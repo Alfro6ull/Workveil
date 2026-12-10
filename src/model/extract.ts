@@ -9,7 +9,7 @@ const excluded = [
   'script', 'style', 'noscript', 'template', 'iframe', 'object', 'embed', 'svg', 'canvas',
   'input', 'select', 'textarea', 'video', 'audio', 'dialog', '[hidden]',
   '[data-workveil-attachment-trigger]', '[data-workveil-attachment-color]', '[data-workveil-cover]',
-  '[data-workveil-workspace]', '[data-workveil-columns]', '[data-workveil-video-tools]', '[data-workveil-rail-toggle]',
+  '[data-workveil-workspace]', '[data-workveil-columns]', '[data-workveil-video-tools]', '[data-workveil-rail-toggle]', '[data-workveil-product-tools]',
   '[data-workveil-image-tools]', '[data-workveil-image-label]',
   '[data-workveil-reader]', '[data-workveil-picker]',
 ].join(',');

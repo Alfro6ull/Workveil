@@ -1,11 +1,13 @@
 import { describePage, pageSections, workspaceStructure, type Section } from './workspace-model';
 import { mediaViewerFrame } from './media-viewer';
+import { productFields } from './product-data';
+import { createProductLayout } from './product-layout';
 
 const hostAttribute = 'data-workveil-workspace';
 const frameAttribute = 'data-workveil-frame';
 const viewAttribute = 'data-workveil-workspace-view';
 const exempt = 'script, style, link, template, noscript, dialog, [role="dialog"], [aria-modal="true"], [popover], [role="alert"], [role="status"], [aria-live], [data-workveil-cover], [data-workveil-reader], [data-workveil-picker]';
-const owned = '[data-workveil-image-tools], [data-workveil-image-label], [data-workveil-decorative-emoji], [data-workveil-rail-toggle], [data-workveil-video-tools]';
+const owned = '[data-workveil-image-tools], [data-workveil-image-label], [data-workveil-decorative-emoji], [data-workveil-rail-toggle], [data-workveil-video-tools], [data-workveil-product-tools]';
 const markup = `
   <header class="bar">
     <div class="brand"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3.5 4.5h6.2c1 0 1.7.35 2.3.95.6-.6 1.3-.95 2.3-.95h6.2v14h-6.2c-1 0-1.7.35-2.3 1-.6-.65-1.3-1-2.3-1H3.5zM12 5.5v13M6 8h3.5M6 11h3.5"/></svg><strong>资料工作台</strong></div>
@@ -16,7 +18,7 @@ const markup = `
     <div class="links"></div><p class="empty" hidden>没有匹配的章节</p>
   </nav>
   <div class="intro"><div class="type"></div><div class="title" role="heading" aria-level="1"></div>
-    <div class="source"><span>来源</span><b></b><span class="author-label" hidden>作者</span><b class="author" hidden></b></div></div>`;
+    <div class="source"><span>来源</span><b></b></div><dl class="facts" aria-label="产品资料" hidden></dl></div>`;
 
 const style = `
 :host { all:initial; display:block; color-scheme:light; direction:ltr; font:14px/1.5 system-ui,"PingFang SC","Microsoft YaHei",sans-serif; color:#17283d; text-align:start }
@@ -32,9 +34,14 @@ nav { position:fixed; inset:52px auto 0 0; width:216px; z-index:2147482999; back
 .links button { display:block; width:100%; border:0; border-inline-start:3px solid transparent; background:none; text-align:start; padding:7px 10px; color:#394c63; font-size:13px; line-height:1.45; overflow-wrap:anywhere; border-radius:0 4px 4px 0 }
 .links button.nested { padding-inline-start:23px }.links button:hover { background:#e9edf3 }.links button[aria-current="location"] { color:#204f84; background:#e3ecf7; border-inline-start-color:#3871ab; font-weight:650 }
 .empty { color:#566678; margin:0 10px; font-size:13px }
-.intro { padding:30px 0 20px; border-bottom:1px solid #d9e1e9; margin:0 0 22px }.type { color:#44658a }.title { margin:6px 0 10px; color:#18283b; font-weight:650; font-size:clamp(24px,2.6vw,35px); line-height:1.23; overflow-wrap:anywhere; letter-spacing:-.025em }.source { gap:10px; color:#677587; font-size:13px }.source .author-label { margin-inline-start:10px }.source b { color:#3c5069; font-weight:500; overflow-wrap:anywhere }
+.intro { padding:30px 0 20px; border-bottom:1px solid #d9e1e9; margin:0 0 22px }.type { color:#44658a }.title { margin:6px 0 10px; color:#18283b; font-weight:650; font-size:clamp(24px,2.6vw,35px); line-height:1.23; overflow-wrap:anywhere; letter-spacing:-.025em }.source { gap:10px; color:#677587; font-size:13px }.source b { color:#3c5069; font-weight:500; overflow-wrap:anywhere }
 :host([data-full]) :is(nav,.intro,.actions .menu) { display:none }
 :host([data-full]) .bar { inset:auto 0 0; height:44px }
+.facts { display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin:18px 0 0;border:1px solid #d8e1e9;border-radius:5px;background:#f7f9fb }
+.facts > div { padding:10px 15px;min-width:0 }.facts > div + div { border-inline-start:1px solid #d8e1e9 }
+.facts dt { color:#53677e;font-size:12px;font-weight:600 }.facts dd { margin:3px 0 0;color:#203650;font-size:14px;font-weight:550;overflow-wrap:anywhere }
+.intro:has(.facts:not([hidden])) { border-bottom:0;padding-bottom:0;margin-bottom:12px }
+@media(max-width:640px) { .facts{grid-auto-flow:row;margin-top:12px}.facts>div{display:grid;grid-template-columns:4.2em 1fr;align-items:baseline;padding:7px 11px}.facts>div+div{border-inline-start:0;border-block-start:1px solid #e0e6ec}.facts dd{margin:0} }
 @media(max-width:900px) { .bar { padding:0 14px; gap:8px }.actions { gap:2px }.actions .menu { display:block }.actions button { padding:5px 7px } nav { display:none; width:min(270px,83vw); box-shadow:5px 8px 20px #20304426 } :host([data-menu]) nav { display:block }.intro { padding:21px 0 16px; margin-bottom:16px } }
 @media(max-width:350px) { .brand svg {display:none}.bar {padding:0 8px}.actions button {padding:5px}.brand strong {font-size:14px} }`;
 
@@ -52,11 +59,13 @@ export function mountWorkspace(exit: () => void, layoutChanged: () => void) {
   const tools = get<HTMLButtonElement>('.tools');
   const menu = get<HTMLButtonElement>('.menu');
   const html = document.documentElement;
+  const product = createProductLayout(get<HTMLDListElement>('.facts'));
   const frames = new Map<Element, string>();
   let sections: Section[] = [];
   let scope: HTMLElement;
   let columnHead: HTMLTableSectionElement | undefined;
   let full = false;
+  let isProduct = false;
   let documentScroll = 0;
   let refreshTimer = 0;
   let scrollFrame = 0;
@@ -112,6 +121,7 @@ export function mountWorkspace(exit: () => void, layoutChanged: () => void) {
   function refresh() {
     const page = describePage();
     scope = page.scope;
+    isProduct = page.kind === '产品资料';
     if (columnHead && columnHead.parentElement !== scope) { columnHead.remove(); columnHead = undefined; }
     if (scope instanceof HTMLTableElement && !scope.tHead && !scope.querySelector('th')) {
       // Supply names only when the cells themselves identify all four fields.
@@ -151,6 +161,7 @@ export function mountWorkspace(exit: () => void, layoutChanged: () => void) {
       (!nativeLink || selfLink) && !page.nativeTitle.querySelector('button, input, [tabindex]')) {
       next.set(page.nativeTitle, 'title');
     }
+    product.update(isProduct && !full ? scope : undefined, page.title, next);
     for (const [el, tag] of frames) {
       if (next.get(el) === tag) continue;
       if (el.getAttribute(frameAttribute) === tag) el.removeAttribute(frameAttribute);
@@ -165,8 +176,6 @@ export function mountWorkspace(exit: () => void, layoutChanged: () => void) {
     get('.type').textContent = page.kind;
     get('.title').textContent = page.title;
     get('.source b').textContent = location.hostname;
-    get('.author-label').hidden = get('.author').hidden = !page.author;
-    get('.author').textContent = page.author;
     if (!full) renderLinks(pageSections(scope, page.kind, page.title));
   }
   function queueRefresh() {
@@ -247,26 +256,39 @@ export function mountWorkspace(exit: () => void, layoutChanged: () => void) {
     if (!host.isConnected || !scope.isConnected || records.some(r => {
       const el = r.target instanceof Element ? r.target : r.target.parentElement;
       if (!el || el.closest(owned)) return false;
-      if (r.attributeName === 'data-workveil-rule' || el.closest('title,h1,h2,h3,h4,caption,[role="heading"]')) return true;
+      if (r.type === 'attributes') return r.attributeName === 'data-workveil-rule' || (isProduct && (scope.contains(el) || el.matches('meta')));
+      if (isProduct && (el.closest(productFields) || [...r.addedNodes, ...r.removedNodes].some(n =>
+        n instanceof Element && (n.matches(productFields + ', .columns, .right_col, .screenshot_list, .video_embed, .highlight_ctn') ||
+        n.querySelector(productFields))))) return true;
+      if (el.closest('title,h1,h2,h3,h4,caption,[role="heading"]')) return true;
       if (r.target === document.body || frames.get(el) === 'path') return true;
       return [...r.addedNodes, ...r.removedNodes].some(n => n instanceof Element && !n.matches(owned) &&
         (n.matches(workspaceStructure) || n.querySelector(workspaceStructure)));
     })) queueRefresh();
   });
-  observer.observe(html, { childList:true, characterData:true, subtree:true, attributes:true, attributeFilter:['data-workveil-rule'] });
+  observer.observe(html, { childList:true, characterData:true, subtree:true, attributes:true, attributeFilter:['data-workveil-rule','content','itemprop','data-os'] });
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', queueRefresh);
   document.addEventListener('keydown', dismissMenu);
+  document.addEventListener('keydown', product.collapse);
+  const pauseFoldedMedia = (event: Event) => {
+    if (event.target instanceof HTMLMediaElement && event.target.closest('[data-workveil-product-fold="closed"]')) event.target.pause();
+  };
+  document.addEventListener('play', pauseFoldedMedia, true);
   document.addEventListener('pointerdown', dismissMenu);
   return {
     refresh: queueRefresh,
+    collapse: product.collapse,
     close() {
       observer.disconnect();
+      product.update(undefined, '', new Map());
       clearTimeout(refreshTimer);
       cancelAnimationFrame(scrollFrame);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', queueRefresh);
       document.removeEventListener('keydown', dismissMenu);
+      document.removeEventListener('keydown', product.collapse);
+      document.removeEventListener('play', pauseFoldedMedia, true);
       document.removeEventListener('pointerdown', dismissMenu);
       for (const [el, tag] of frames) if (el.getAttribute(frameAttribute) === tag) el.removeAttribute(frameAttribute);
       window.removeEventListener('hashchange', revealFragment);

@@ -1,7 +1,7 @@
 import { ruleAttribute } from '../model/rules';
 import { createVideoAttachments } from './video-attachments';
 import { createAttachmentGroups } from './attachment-groups';
-import { inMediaViewer } from './media-viewer';
+import { inMediaViewer, steamGallery } from './media-viewer';
 import { createCarousels } from './carousels';
 import { createCompactNavigation, createGridFit } from './compact-layout';
 import {
@@ -247,7 +247,7 @@ export function createLightMode() {
     if (!owned && !element.matches(stackCandidates)) return;
     // Measure the site's original layer positions before our compact rules apply.
     if (owned) mark(element, mediaStack, false);
-    const active = element.matches(stackCandidates) && isLayeredMedia(element);
+    const active = element.matches(stackCandidates) && !inMediaViewer(element) && isLayeredMedia(element);
     mark(element, mediaStack, active);
     if (active || owned) {
       for (const link of element.querySelectorAll('a[href]')) {
@@ -449,7 +449,7 @@ export function createLightMode() {
     }
   }
 
-  const ownMutations = `[${imageTools}], [${imageLabel}], [${emojiMarker}], [data-workveil-rail-toggle], [data-workveil-workspace], [data-workveil-video-tools]`;
+  const ownMutations = `[${imageTools}], [${imageLabel}], [${emojiMarker}], [data-workveil-rail-toggle], [data-workveil-workspace], [data-workveil-video-tools], [data-workveil-product-tools]`;
   const localImageContext = `a[href], button, figure, .thumb, .gallerybox, td, th, .factorio-icon, .navbox-icon, ${titledCards}`;
 
   function update(mutations: MutationRecord[]) {
@@ -567,6 +567,8 @@ export function createLightMode() {
         if (attachment.trigger) labelTrigger(attachment.trigger, attachment.open);
       }
       if (document.documentElement.getAttribute('data-workveil-mode') === 'compact') {
+        const gallery = document.querySelector(steamGallery);
+        if (gallery && inMediaViewer(gallery)) scan(gallery);
         for (const grid of document.querySelectorAll(`[${mediaGrid}]`)) grids.update(grid, true);
         updateSurfaces(document.documentElement);
         videos.update(document.documentElement);

@@ -1,3 +1,6 @@
+import { isSteamProduct } from '../model/site-adapters';
+
+export const steamGallery = '#game_highlights .highlight_ctn';
 const dialog = 'dialog, [role="dialog"], [aria-modal="true"], [popover]';
 const backdrop = '#lightbox_shroud, #lightboxOverlay, .lightboxOverlay';
 const viewer = ':is(div, section, aside):is(#lightbox_container, .fancybox-container, .fancybox__container, .glightbox-container, .pswp)';
@@ -16,6 +19,8 @@ export function mediaViewerFrame(node: Element) {
 }
 
 export function inMediaViewer(node: Element) {
+  if (location.hostname === 'store.steampowered.com' && document.documentElement.dataset.workveilMode === 'compact' &&
+      node.closest(steamGallery) && isSteamProduct(new URL(location.href))) return true;
   if (node.closest(dialog)) return true;
   for (let layer = node.closest(customLayer); layer; layer = layer.parentElement?.closest(customLayer) ?? null) {
     if (mediaViewerFrame(layer)) return true;

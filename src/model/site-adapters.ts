@@ -9,6 +9,10 @@ export function isSteamProduct(page: URL) {
   return page.hostname === 'store.steampowered.com' && /^\/app\/\d+(?:\/|$)/.test(page.pathname);
 }
 
+export function isDisplayedPrice(value: string) {
+  return /\p{N}/u.test(value) || /free|免费|免費|gratis|gratuit|kostenlos/i.test(value);
+}
+
 export function steamRoot(clone: Document, capturedAt: string): Element | undefined {
   const title = clone.querySelector('#appHubAppName')?.textContent?.trim();
   if (!title) return;
@@ -50,7 +54,7 @@ export function steamRoot(clone: Document, capturedAt: string): Element | undefi
     const prices = amounts.flatMap(price => {
       if (price.querySelector(amountSelector)) return [];
       const value = price.textContent?.replace(/\s+/g, ' ').trim();
-      if (!value || (!/\p{N}/u.test(value) && !/free|免费|免費|gratis|gratuit|kostenlos/i.test(value))) return [];
+      if (!value || !isDisplayedPrice(value)) return [];
       const offer = price.closest('.game_area_dlc_row, .game_area_purchase_game, .game_area_dlc_section') ?? price.parentElement!;
       const sectionOffer = offer.matches('.game_area_dlc_section');
       const currency = price.getAttribute('data-currency')?.trim()

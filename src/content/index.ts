@@ -43,6 +43,7 @@ function createController() {
   const rules = createRules();
   function collapse() {
     light.collapseAttachments();
+    workspace?.collapse();
     reader?.collapseAttachments();
   }
   const cover = createCover(collapse);

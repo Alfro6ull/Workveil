@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="twitter:creator" content="@studio">
+<title>Survey Kit</title>
+<h1>Survey Kit</h1>
+<main class="view_game_page">
+  <div class="header_buy_row"><p>A downloadable guide for Windows and Linux</p>
+    <div class="buy_row"><a class="buy_btn" href="#checkout">Buy Now</a>
+      <span class="buy_message"><span class="amount">12 €</span> or more</span></div></div>
+  <div class="columns"><div class="left_col column">
+    <div class="formatted_description"><p>Compare the readings from each survey station.</p></div>
+    <div class="game_info_panel_widget"><table>
+      <tr><td>Authors</td><td>River Works, Field Notes</td></tr>
+      <tr><td>Platforms</td><td>Windows, Linux</td></tr>
+    </table></div>
+    <h2 id="checkout">Purchase</h2><label>Quantity <input value="1"></label>
+  </div><div class="right_col column">
+    <div class="video_embed"><iframe src="https://www.youtube.com/embed/example" title="Survey walk-through"></iframe></div>
+    <div class="screenshot_list"><a href="/map-a.png"><img alt="North map" width="180" height="100"></a><a href="/map-b.png"><img alt="South map" width="180" height="100"></a></div>
+  </div></div>
+</main>
+<script>
+  for (const img of document.images) img.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='100'%3E%3Crect width='180' height='100' fill='gray'/%3E%3C/svg%3E";
+</script>
+</html>

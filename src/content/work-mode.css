@@ -711,6 +711,7 @@
 /* Dark site skins often set just the text color on transparent wrappers.
    Set foreground and background together, leaving native controls and legends alone. */
 :root[data-workveil-workspace-view="document"] [data-workveil-frame="content"] :where(div, section, article, header, footer, nav, aside, p, dl, dd, ul, ol, blockquote):not(:empty):not(
+  .highlight_ctn[data-workveil-product-fold="open"], .highlight_ctn[data-workveil-product-fold="open"] *,
   :is([role="img"], [role="alert"], [role="status"], [aria-live], [data-status], [data-rarity], [data-quality], [data-workveil-rule="keep"], [data-workveil-carousel="open"], [class*="chart" i], [class*="legend" i], [class*="warn" i], [class*="error" i], [class*="danger" i], [class*="success" i], [class*="status" i]:not(article, main, [role="main"]), [class*="rarity" i], [class*="quality" i], [class*="swatch" i]),
   :is(a, button, form, [role="button"], [role="img"], [role="alert"], [role="status"], [aria-live], [data-status], [data-rarity], [data-quality], [data-workveil-rule="keep"], [data-workveil-carousel="open"], [class*="chart" i], [class*="legend" i], [class*="warn" i], [class*="error" i], [class*="danger" i], [class*="success" i], [class*="status" i]:not(article, main, [role="main"]), [class*="rarity" i], [class*="quality" i], [class*="swatch" i]) *) {
   color: var(--workveil-ink) !important;
@@ -750,7 +751,7 @@
     max-width: 100% !important;
     margin: 0 0 1rem !important;
   }
-  :root[data-workveil-workspace-view="document"][data-workveil-document-kind="产品资料"] [data-workveil-frame="content"] :is(.columns, .column, [class$="_col"], [class$="-column"]):not([data-workveil-rule="keep"], [data-workveil-rule="keep"] *) {
+  :root[data-workveil-workspace-view="document"][data-workveil-document-kind="产品资料"] [data-workveil-frame="content"] :is(.columns, .column, [class$="_col"], [class$="-column"]):not([data-workveil-frame], [data-workveil-rule="keep"], [data-workveil-rule="keep"] *) {
     display: block !important;
     box-sizing: border-box !important;
     float: none !important;
@@ -856,4 +857,127 @@
   :root[data-workveil-workspace-view="document"][data-workveil-document-kind="讨论记录"] .back2top a[href="#top"]:not([data-workveil-rule="keep"], [data-workveil-rule="keep"] *) {
     margin-inline: 0 !important;
   }
+}
+
+/* The product page keeps its own action, media and checkout nodes in place. */
+:root[data-workveil-workspace-view="document"] [data-workveil-product-fold="closed"]:not([data-workveil-rule], :has([data-workveil-rule="keep"])) {
+  display: none !important;
+}
+:root[data-workveil-workspace-view="document"][data-workveil-document-kind="产品资料"] [data-workveil-frame="product-columns"] {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(225px, 29%) !important;
+  gap: clamp(20px, 3vw, 44px) !important;
+  align-items: start !important;
+  padding: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+}
+:root[data-workveil-workspace-view="document"] #game_highlights[data-workveil-frame="product-columns"] > div:empty { display: none !important; }
+:root[data-workveil-workspace-view="document"] .game_page_background .related_items_ctn > .page_content:not([data-workveil-rule], [data-workveil-rule] *) {
+  box-sizing: border-box !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+:root[data-workveil-workspace-view="document"] .related_items_ctn .SliderBody > .CarouselBtnRight:not([data-workveil-rule], [data-workveil-rule] *) {
+  right: 0 !important;
+}
+:root[data-workveil-workspace-view="document"] .related_items_ctn .SliderBody > .CarouselBtnLeft:not([data-workveil-rule], [data-workveil-rule] *) {
+  left: 0 !important;
+}
+:root[data-workveil-workspace-view="document"] [data-workveil-frame="product-columns"] > [data-workveil-frame="product-media"]:has([data-workveil-product-fold="open"]) {
+  grid-row: 1 !important;
+  grid-column: 1 / -1 !important;
+}
+:root[data-workveil-workspace-view="document"][data-workveil-document-kind="产品资料"] :is([data-workveil-frame="product-copy"], [data-workveil-frame="product-media"]) {
+  box-sizing: border-box !important;
+  float: none !important;
+  margin: 0 !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  width: 100% !important;
+  height: auto !important;
+}
+:root[data-workveil-workspace-view="document"][data-workveil-document-kind="产品资料"] [data-workveil-frame="product-copy"] { padding: 0 !important; }
+:root[data-workveil-workspace-view="document"] [data-workveil-frame="product-copy"] > .formatted_description:not([data-workveil-rule], [data-workveil-rule] *) {
+  padding-inline: 0 !important;
+  margin-inline: 0 !important;
+}
+:root[data-workveil-workspace-view="document"] [data-workveil-frame="product-copy"] .formatted_description p:not([data-workveil-rule], [data-workveil-rule] *, blockquote *) {
+  margin-inline: 0 !important;
+  max-inline-size: 68ch !important;
+  width: auto !important;
+}
+:root[data-workveil-workspace-view="document"][data-workveil-document-kind="产品资料"] [data-workveil-frame="product-media"] {
+  align-self: start !important;
+  min-height: 0 !important;
+  border: 1px solid #d6dfe8 !important;
+  border-radius: 5px !important;
+  padding: 10px 14px !important;
+  background: #f7f9fb !important;
+}
+:root[data-workveil-workspace-view="document"] [data-workveil-frame="product-media"] > :is(.screenshot_list, .video_embed) {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-inline: 0 !important;
+}
+:root[data-workveil-workspace-view="document"] [data-workveil-frame="product-media"] :is([data-workveil-group-tools], [data-workveil-video-tools], [data-workveil-group-tools] > button) {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  justify-content: flex-start !important;
+  text-align: start !important;
+}
+:root[data-workveil-workspace-view="document"][data-workveil-document-kind="产品资料"] h2[data-workveil-product-tools="heading"] {
+  margin: 0 0 8px !important;
+  padding: 0 0 8px !important;
+  color: #344d68 !important;
+  font: 650 15px/1.4 var(--workveil-font) !important;
+  border: 0 !important;
+  border-bottom: 1px solid #d6dfe8 !important;
+  text-align: start !important;
+}
+:root[data-workveil-workspace-view="document"][data-workveil-document-kind="产品资料"] [data-workveil-frame="product-copy"] h2[data-workveil-product-tools="heading"] { font-size: 18px !important; }
+:root[data-workveil-workspace-view="document"] :is([data-workveil-product-tools="toggle"],
+  [data-workveil-frame="product-media"] [data-workveil-video-tools], [data-workveil-frame="product-media"] [data-workveil-group-tools] > button) {
+  appearance: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: .55rem !important;
+  padding: 7px 9px !important;
+  margin: 0 !important;
+  border: 1px solid transparent !important;
+  border-radius: 4px !important;
+  background: transparent !important;
+  color: #2e4e70 !important;
+  font: 550 14px/1.45 var(--workveil-font) !important;
+  text-align: start !important;
+  cursor: pointer !important;
+}
+:root[data-workveil-workspace-view="document"] [data-workveil-product-tools="toggle"] { margin-bottom: 8px !important; }
+:root[data-workveil-workspace-view="document"] :is([data-workveil-product-tools="toggle"], [data-workveil-frame="product-media"] [data-workveil-video-tools])::before {
+  content: "" !important;
+  width: .42em !important;
+  height: .42em !important;
+  border: solid currentColor !important;
+  border-width: 0 1.5px 1.5px 0 !important;
+  transform: rotate(-45deg) !important;
+}
+:root[data-workveil-workspace-view="document"] :is([data-workveil-product-tools="toggle"], [data-workveil-frame="product-media"] [data-workveil-video-tools])[aria-expanded="true"]::before {
+  transform: rotate(45deg) !important;
+}
+:root[data-workveil-workspace-view="document"] :is([data-workveil-product-tools="toggle"], [data-workveil-frame="product-media"] button):hover {
+  background: #eaf0f6 !important;
+}
+:root[data-workveil-workspace-view="document"] :is([data-workveil-product-tools="toggle"], [data-workveil-frame="product-media"] button):focus-visible {
+  outline: 2px solid #2766a2 !important;
+  outline-offset: 2px !important;
+}
+@media (max-width: 48rem) {
+  :root[data-workveil-workspace-view="document"][data-workveil-document-kind="产品资料"] [data-workveil-frame="product-columns"] {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 16px !important;
+    reading-flow: grid-rows;
+  }
+  :root[data-workveil-workspace-view="document"] [data-workveil-frame="product-columns"] > [data-workveil-frame="product-media"] { grid-row: 1 !important; }
 }
