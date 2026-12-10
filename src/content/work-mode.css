@@ -955,6 +955,27 @@
   cursor: pointer !important;
 }
 :root[data-workveil-workspace-view="document"] [data-workveil-product-tools="toggle"] { margin-bottom: 8px !important; }
+:root[data-workveil-workspace-view="document"] #game_area_purchase .btn_addtocart :is(a, button):focus {
+  outline: 2px solid #3976b5 !important;
+  outline-offset: 3px !important;
+}
+:root[data-workveil-workspace-view="document"] #game_area_purchase .bundle_contents_preview_position:not([data-workveil-rule], [data-workveil-rule] *, :has([data-workveil-rule="keep"])) {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: baseline !important;
+  gap: 3px 6px !important;
+  white-space: normal !important;
+  width: auto !important;
+  height: auto !important;
+}
+:root[data-workveil-workspace-view="document"] #game_area_purchase .bundle_contents_preview_position > :is(.bundle_contents_preview_item, span):not([data-workveil-rule], [data-workveil-rule] *, :has([data-workveil-rule="keep"])) {
+  position: static !important;
+  float: none !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+}
 :root[data-workveil-workspace-view="document"] :is([data-workveil-product-tools="toggle"], [data-workveil-frame="product-media"] [data-workveil-video-tools])::before {
   content: "" !important;
   width: .42em !important;

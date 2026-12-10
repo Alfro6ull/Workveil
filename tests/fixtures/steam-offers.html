@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Survey Atlas on Steam</title>
+<style>.bundle_contents_preview_position{white-space:nowrap}.bundle_contents_preview_item{display:inline-block;white-space:nowrap}</style>
+<main class="game_page_background">
+  <div id="appHubAppName">Survey Atlas</div>
+  <div id="developers_list">River Works</div>
+  <div id="game_area_purchase">
+    <div class="game_area_purchase_game demo_above_purchase"><h2>Download Demo 2</h2><div class="game_purchase_price">Free</div></div>
+    <div class="game_area_purchase_game" id="base"><h2>Buy Survey Atlas</h2>
+      <div class="discount_block"><span class="discount_pct" aria-hidden="true">-20%</span><div class="discount_prices" aria-hidden="true"><s class="discount_original_price">25,00 €</s><span class="discount_final_price">20,00 €</span></div><span>20% off, now 20,00 €</span></div>
+      <div class="btn_addtocart"><button id="buy-base">Add to Cart</button></div>
+    </div>
+    <div class="game_area_purchase_game" id="edition"><h2>Buy Survey Atlas Deluxe Edition</h2><div class="game_purchase_price">32,00 €</div>
+      <div class="btn_addtocart"><button id="buy-edition">Add to Cart</button></div>
+    </div>
+    <div class="game_area_purchase_game" id="bundle"><input type="hidden" name="bundleid" value="101"><h2>Buy Survey Library <span class="bundle_label">Bundle (?)</span></h2>
+      <div class="bundle_contents_preview_position"><a class="bundle_contents_preview_item" href="#edition">Survey Atlas Deluxe Edition with Additional Field Reports</a><span> + </span><a class="bundle_contents_preview_item" href="#south">South Survey and Companion Reference Manual</a></div>
+      <span class="bundle_base_discount">-10%</span>
+      <div class="btn_addtocart btn_packageinfo"><a href="/bundle/101/Survey_Library/">Bundle details</a></div>
+      <div class="discount_block"><div class="discount_pct">-40%</div><s class="discount_original_price">50,00 €</s><div class="discount_final_price">30,00 €</div></div>
+      <div class="btn_addtocart"><button id="buy-bundle">Add to Cart</button></div>
+    </div>
+    <div class="game_area_dlc_section"><h2>Content for this game</h2>
+      <a class="game_area_dlc_row" href="/app/102/Survey_South/" id="south"><div class="game_area_dlc_name"><span class="dlc_highlight_reason_container">Player Favorite</span>South Survey</div>
+        <div class="game_area_dlc_price"><div class="discount_block"><div class="discount_pct">-50%</div><s class="discount_original_price">18,00 €</s><div class="discount_final_price">9,00 €</div><span>50% off, now 9,00 €</span></div></div>
+      </a>
+      <a class="game_area_dlc_row" href="/app/103/Survey_Notes/" id="notes"><span class="game_area_dlc_name">Survey Notes</span><span class="game_area_dlc_price">Free</span></a>
+      <div id="dlc_purchase_action"><div class="game_purchase_price">79,00 €</div><button>Add all DLC to Cart</button></div>
+    </div>
+    <div class="game_area_purchase_game"><h2>Two selectable plans</h2><span class="game_purchase_price">3,00 €</span><span class="game_purchase_price">5,00 €</span></div>
+  </div>
+  <h2>About this game</h2><p>Record and compare terrain surveys.</p>
+</main>
+<script>
+  document.querySelectorAll('.btn_addtocart button').forEach(button => button.addEventListener('click', () => { document.body.dataset.selected = button.id; }));
+</script>
+</html>

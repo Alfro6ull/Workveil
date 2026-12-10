@@ -1,4 +1,5 @@
-import { productFacts } from './product-data';
+import { productDetails } from './product-data';
+import { createOfferTable } from './offer-table';
 import { steamGallery } from './media-viewer';
 import { isSteamProduct } from '../model/site-adapters';
 
@@ -12,12 +13,14 @@ interface Tool {
   open?: (expanded: boolean) => void;
 }
 
-export function createProductLayout(facts: HTMLDListElement) {
+export function createProductLayout(facts: HTMLDListElement, offers: HTMLElement) {
   const tools = new Map<HTMLElement, Tool>();
+  const offerTable = createOfferTable(offers);
   let currentFacts = '';
 
   function update(scope: HTMLElement | undefined, title: string, frames: Map<Element, string>) {
-    const fields = scope ? productFacts(scope, title) : [];
+    const { fields, offers } = scope ? productDetails(scope, title) : { fields:[], offers:[] };
+    offerTable.update(offers);
     const key = JSON.stringify(fields);
     if (key !== currentFacts) {
       currentFacts = key;
@@ -122,6 +125,7 @@ export function createProductLayout(facts: HTMLDListElement) {
 
   function collapse(event?: KeyboardEvent) {
     if (event && (event.key !== 'Escape' || event.defaultPrevented || event.isComposing)) return;
+    offerTable.collapse(event);
     for (const [target, { element, open }] of tools) {
       if (!open || target.getAttribute(fold) !== 'open' ||
         (event && event.target !== element && !(event.target instanceof Node && target.contains(event.target)))) continue;

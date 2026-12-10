@@ -18,7 +18,11 @@ const markup = `
     <div class="links"></div><p class="empty" hidden>没有匹配的章节</p>
   </nav>
   <div class="intro"><div class="type"></div><div class="title" role="heading" aria-level="1"></div>
-    <div class="source"><span>来源</span><b></b></div><dl class="facts" aria-label="产品资料" hidden></dl></div>`;
+    <div class="source"><span>来源</span><b></b></div><dl class="facts" aria-label="产品资料" hidden></dl>
+    <section class="offers" aria-labelledby="offers-title" hidden><h2 id="offers-title">报价明细</h2>
+      <table aria-labelledby="offers-title"><thead><tr><th scope="col">版本或内容</th><th scope="col">页面报价</th><th scope="col">原站入口</th></tr></thead><tbody id="offer-rows"></tbody></table>
+      <button type="button" class="more-offers" aria-controls="offer-rows" aria-expanded="false" hidden></button>
+    </section></div>`;
 
 const style = `
 :host { all:initial; display:block; color-scheme:light; direction:ltr; font:14px/1.5 system-ui,"PingFang SC","Microsoft YaHei",sans-serif; color:#17283d; text-align:start }
@@ -41,6 +45,17 @@ nav { position:fixed; inset:52px auto 0 0; width:216px; z-index:2147482999; back
 .facts > div { padding:10px 15px;min-width:0 }.facts > div + div { border-inline-start:1px solid #d8e1e9 }
 .facts dt { color:#53677e;font-size:12px;font-weight:600 }.facts dd { margin:3px 0 0;color:#203650;font-size:14px;font-weight:550;overflow-wrap:anywhere }
 .intro:has(.facts:not([hidden])) { border-bottom:0;padding-bottom:0;margin-bottom:12px }
+.offers { margin:18px 0 16px;color:#263b50 }.offers h2 { font-size:17px;line-height:1.4;margin:0 0 8px;font-weight:650 }
+.offers table { border-collapse:collapse;width:100%;table-layout:fixed;text-align:start;font-size:14px;line-height:1.4 }
+.offers th,.offers td { text-align:start;padding:8px 12px;vertical-align:middle;border-bottom:1px solid #dce3e9;overflow-wrap:anywhere }
+.offers thead th { background:#f2f5f8;color:#475c71;font-size:12px;font-weight:600;border-top:1px solid #dce3e9 }
+.offers th:nth-child(2) { width:29% }.offers th:nth-child(3) { width:108px }
+.offers tbody th { font-weight:550 }.offers small { display:block;color:#52667a;font-size:12px;font-weight:400;margin-top:2px }
+.offers td strong { font-weight:600;font-variant-numeric:tabular-nums }.offer-sale { display:flex;align-items:baseline;flex-wrap:wrap;gap:0 7px;font-size:12px;margin-top:2px }
+.offer-sale span { color:#236450;font-weight:600 }.offer-sale s { color:#58697b }
+.offers button,.offers a { color:#225688;background:none;border:0;font:500 13px/1.4 system-ui,sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:5px 0;white-space:nowrap }
+.offers a { display:inline-block }.offers a:focus-visible { outline:2px solid #418cff;outline-offset:2px }.offers .more-offers { margin:5px 0 0;padding:7px 2px }
+@media(max-width:640px) { .offers { margin:13px 0 }.offers th,.offers td { padding:7px 5px }.offers th:nth-child(2){width:29%}.offers th:nth-child(3){width:79px}.offer-sale{column-gap:5px}.offers table{font-size:13px} }
 @media(max-width:640px) { .facts{grid-auto-flow:row;margin-top:12px}.facts>div{display:grid;grid-template-columns:4.2em 1fr;align-items:baseline;padding:7px 11px}.facts>div+div{border-inline-start:0;border-block-start:1px solid #e0e6ec}.facts dd{margin:0} }
 @media(max-width:900px) { .bar { padding:0 14px; gap:8px }.actions { gap:2px }.actions .menu { display:block }.actions button { padding:5px 7px } nav { display:none; width:min(270px,83vw); box-shadow:5px 8px 20px #20304426 } :host([data-menu]) nav { display:block }.intro { padding:21px 0 16px; margin-bottom:16px } }
 @media(max-width:350px) { .brand svg {display:none}.bar {padding:0 8px}.actions button {padding:5px}.brand strong {font-size:14px} }`;
@@ -59,7 +74,7 @@ export function mountWorkspace(exit: () => void, layoutChanged: () => void) {
   const tools = get<HTMLButtonElement>('.tools');
   const menu = get<HTMLButtonElement>('.menu');
   const html = document.documentElement;
-  const product = createProductLayout(get<HTMLDListElement>('.facts'));
+  const product = createProductLayout(get<HTMLDListElement>('.facts'), get('.offers'));
   const frames = new Map<Element, string>();
   let sections: Section[] = [];
   let scope: HTMLElement;
@@ -69,6 +84,8 @@ export function mountWorkspace(exit: () => void, layoutChanged: () => void) {
   let documentScroll = 0;
   let refreshTimer = 0;
   let scrollFrame = 0;
+  let purchaseScope: Element | null = null;
+  const purchaseObserver = new MutationObserver(queueRefresh);
 
   function menuOpen(open: boolean) {
     host.toggleAttribute('data-menu', open);
@@ -122,6 +139,13 @@ export function mountWorkspace(exit: () => void, layoutChanged: () => void) {
     const page = describePage();
     scope = page.scope;
     isProduct = page.kind === '产品资料';
+    const purchase = isProduct && !full ? scope.querySelector('#game_area_purchase') : null;
+    if (purchase !== purchaseScope) {
+      purchaseObserver.disconnect();
+      if (purchase) purchaseObserver.observe(purchase, { subtree:true, attributes:true,
+        attributeFilter:['class','style','href','hidden','inert','disabled','aria-disabled','aria-hidden'] });
+      purchaseScope = purchase;
+    }
     if (columnHead && columnHead.parentElement !== scope) { columnHead.remove(); columnHead = undefined; }
     if (scope instanceof HTMLTableElement && !scope.tHead && !scope.querySelector('th')) {
       // Supply names only when the cells themselves identify all four fields.
@@ -281,6 +305,7 @@ export function mountWorkspace(exit: () => void, layoutChanged: () => void) {
     collapse: product.collapse,
     close() {
       observer.disconnect();
+      purchaseObserver.disconnect();
       product.update(undefined, '', new Map());
       clearTimeout(refreshTimer);
       cancelAnimationFrame(scrollFrame);
