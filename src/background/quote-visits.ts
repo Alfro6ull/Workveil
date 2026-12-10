@@ -1,6 +1,6 @@
 import { atQuotePage, postFragment, quoteMessage, quoteTrailLimit, returningTo, type QuoteVisit } from '../model/quote-visit';
 
-type Deliver = (tabId: number, documentId: string, visit: QuoteVisit) => Promise<unknown>;
+type Deliver = (tabId: number, documentId: string, visit: QuoteVisit) => Promise<{ ok:boolean }>;
 interface Handoff { documentId: string; visit: QuoteVisit }
 
 export function listenForQuoteVisits(deliver: Deliver) {
@@ -34,12 +34,13 @@ export function listenForQuoteVisits(deliver: Deliver) {
   });
 
   chrome.tabs.onUpdated.addListener((tab, change, info) => {
-    if (change.status !== 'complete') return;
+    if (!change.status && !change.url) return;
     void inOrder(tab, async () => {
       const data = (await chrome.storage.session.get<Record<string, Handoff>>(key(tab)))[key(tab)];
       if (!data) return;
       let visit = data.visit;
       if (!info.url || !atQuotePage(info.url, visit)) {
+        if (change.status !== 'complete') return;
         const index = visit.trail.map(s => s.url).lastIndexOf(info.url ?? '');
         if (index < 0) {
           await chrome.storage.session.remove(key(tab));
@@ -48,9 +49,18 @@ export function listenForQuoteVisits(deliver: Deliver) {
         visit = returningTo(visit.trail, index);
       }
       // Pin activation to the document whose URL we actually checked.
-      const [frame] = await chrome.scripting.executeScript({ target:{ tabId:tab }, func:() => location.href });
+      const [frame] = await chrome.scripting.executeScript({
+        target:{ tabId:tab }, injectImmediately:true,
+        func:async () => {
+          if (document.readyState === 'loading') {
+            await new Promise<void>(resolve => document.addEventListener('DOMContentLoaded', () => resolve(), { once:true }));
+          }
+          return location.href;
+        },
+      });
       if (!frame?.documentId || frame.documentId === data.documentId || !frame.result || !atQuotePage(frame.result, visit)) return;
-      await deliver(tab, frame.documentId, visit);
+      const result = await deliver(tab, frame.documentId, visit);
+      if (!result.ok) return;
       await chrome.storage.session.set({ [key(tab)]: { documentId:frame.documentId, visit } satisfies Handoff });
     }).catch(() => {});
   });

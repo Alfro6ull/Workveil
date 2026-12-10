@@ -946,12 +946,20 @@
   margin-block-end: 3px !important;
 }
 :root[data-workveil-workspace-view="document"] [data-workveil-quote="closed"]:not([data-workveil-rule], [data-workveil-rule] *, :has([data-workveil-rule])) { display: none !important; }
+:root[data-workveil-workspace-view="document"] [data-workveil-quote-row] {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 3px 12px !important;
+  max-width: 100% !important;
+  margin: 5px 0 9px !important;
+}
 :root[data-workveil-workspace-view="document"] [data-workveil-frame="reply"] button[data-workveil-quote-tools] {
   appearance: none !important;
   display: block !important;
   width: fit-content !important;
   max-width: 100% !important;
-  margin: 5px 0 9px !important;
+  margin: 0 !important;
   padding: 5px 10px !important;
   border: 0 !important;
   border-inline-start: 3px solid #93abc1 !important;
@@ -966,6 +974,16 @@
 :root[data-workveil-workspace-view="document"] button[data-workveil-quote-tools]::before { content: "▸"; margin-inline-end: 6px; }
 :root[data-workveil-workspace-view="document"] button[data-workveil-quote-tools][aria-expanded="true"]::before { content: "▾"; }
 :root[data-workveil-workspace-view="document"] button[data-workveil-quote-tools]:focus-visible { outline: 2px solid #4380b4 !important; }
+:root[data-workveil-workspace-view="document"] [data-workveil-frame="reply"] a[data-workveil-quote-source] {
+  display: inline-block !important;
+  color: #24598a !important;
+  font: 550 13px/1.8 var(--workveil-font) !important;
+  text-decoration: underline !important;
+  text-underline-offset: 3px !important;
+}
+:root[data-workveil-workspace-view="document"] cite a[data-workveil-quote-source="matched"] { margin-inline-start: 8px !important; }
+:root[data-workveil-workspace-view="document"] [data-workveil-frame="reply"] a[data-workveil-quote-source][hidden] { display: none !important; }
+:root[data-workveil-workspace-view="document"] a[data-workveil-quote-source]:focus-visible { outline: 2px solid #4380b4 !important; }
 :root[data-workveil-workspace-view="document"] a[data-workveil-frame="reply-citation"]:is(.block_txt[title="打开链接"], [data-post-id]:has(> i:only-child)) {
   display: inline-flex !important;
   align-items: center !important;

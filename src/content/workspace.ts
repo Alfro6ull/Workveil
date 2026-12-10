@@ -10,7 +10,7 @@ const hostAttribute = 'data-workveil-workspace';
 const frameAttribute = 'data-workveil-frame';
 const viewAttribute = 'data-workveil-workspace-view';
 const exempt = 'script, style, link, template, noscript, dialog, [role="dialog"], [aria-modal="true"], [popover], [role="alert"], [role="status"], [aria-live], [data-workveil-cover], [data-workveil-reader], [data-workveil-picker]';
-const owned = '[data-workveil-image-tools], [data-workveil-image-label], [data-workveil-decorative-emoji], [data-workveil-rail-toggle], [data-workveil-video-tools], [data-workveil-product-tools], [data-workveil-quote-tools]';
+const owned = '[data-workveil-image-tools], [data-workveil-image-label], [data-workveil-decorative-emoji], [data-workveil-rail-toggle], [data-workveil-video-tools], [data-workveil-product-tools], [data-workveil-quote-row], [data-workveil-quote-source]';
 const markup = `
   <header class="bar">
     <div class="brand"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3.5 4.5h6.2c1 0 1.7.35 2.3.95.6-.6 1.3-.95 2.3-.95h6.2v14h-6.2c-1 0-1.7.35-2.3 1-.6-.65-1.3-1-2.3-1H3.5zM12 5.5v13M6 8h3.5M6 11h3.5"/></svg><strong>资料工作台</strong></div>
@@ -306,6 +306,7 @@ export function mountWorkspace(exit: () => void, layoutChanged: () => void) {
     if (!host.isConnected || !scope.isConnected || records.some(r => {
       const el = r.target instanceof Element ? r.target : r.target.parentElement;
       if (!el || el.closest(owned)) return false;
+      if (['hidden','inert','aria-hidden'].includes(r.attributeName ?? '')) return isDiscussion && !!el.closest(postSelector);
       if (r.attributeName === 'href') return isDiscussion && !!el.closest(postSelector);
       if (r.type === 'attributes') return r.attributeName === 'data-workveil-rule' || (isProduct && (scope.contains(el) || el.matches('meta'))) ||
         (isDiscussion && !!el.closest(postSelector));
@@ -320,7 +321,7 @@ export function mountWorkspace(exit: () => void, layoutChanged: () => void) {
         (n.matches(workspaceStructure) || n.querySelector(workspaceStructure)));
     })) queueRefresh();
   });
-  observer.observe(html, { childList:true, characterData:true, subtree:true, attributes:true, attributeFilter:['data-workveil-rule','content','itemprop','data-os','data-author','data-floor','data-time','datetime','href'] });
+  observer.observe(html, { childList:true, characterData:true, subtree:true, attributes:true, attributeFilter:['data-workveil-rule','content','itemprop','data-os','data-author','data-floor','data-time','datetime','href','hidden','inert','aria-hidden'] });
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', queueRefresh);
   document.addEventListener('keydown', dismissMenu);

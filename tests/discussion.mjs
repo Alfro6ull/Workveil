@@ -146,3 +146,74 @@ test('a quoted name, date and floor never become the speaker metadata for an uns
   assert(reply && !reply.author && !reply.time && !reply.floor);
   assert(snap.blocks.some(b => b.kind === 'quote' && b.text.includes('被引用人')));
 });
+
+test('legacy phpBB links require a unique earlier same-author passage and update when the thread changes', async t => {
+  const { page, id } = await openThread(t, 'phpbb-discussion.html');
+  await page.evaluate(() => {
+    const main = document.querySelector('main');
+    const data = 'The west entrance recorded forty transfers after the counter was reset. ';
+    const whole = 'The east entrance recorded exactly seventeen transfers.';
+    const other = 'The third entrance used an independent counter during the same shift.';
+    const citation = (name, words) => '<blockquote><div><cite>' + name + ' wrote:</cite>' + words + '</div></blockquote>';
+    function add(id, name, html) {
+      const post = document.createElement('div');
+      post.id = 'p' + id;
+      post.className = 'post';
+      post.innerHTML = '<div class="postbody"><p class="author"><strong><a class="username" href="#user">' + name +
+        '</a></strong></p><div class="content">' + html + '</div></div>';
+      main.append(post);
+    }
+    add(20, 'Brook', '<b>First reading.</b> ' + data.repeat(3));
+    add(21, 'Brook', whole);
+    add(22, 'Lake', other);
+    add(23, 'Brook', citation('Lake', other) + 'I checked the record.');
+    add(24, 'River', citation('Brook', data.repeat(3)) + citation('Brook', data.repeat(3)) + 'Two transcriptions.');
+    add(25, 'River', citation('Brook', whole) + 'Exact.');
+    add(26, 'River', citation('Brook', data.trim()) + citation('Brook', other) + citation('Newcomer', whole) +
+      '<blockquote><cite>Brook wrote:</cite><span hidden>' + whole + '</span></blockquote> No unique passage.');
+    add(27, 'Newcomer', whole);
+    add(28, 'River', '<blockquote><div><cite>Anonymous wrote:</cite>' + citation('Lake', other) +
+      '</div></blockquote> A nested quotation.');
+  });
+  const main = page.locator('main');
+  const before = await main.innerHTML();
+  await expectMode(popup, id, 'compact', 'compact');
+  const folded = page.locator('#p24 [data-workveil-quote-source="summary"]');
+  assert.equal(await folded.count(), 2);
+  assert.deepEqual(await folded.evaluateAll(nodes => nodes.map(n => n.hash)), ['#p20','#p20']);
+  const second = folded.nth(1);
+  await second.click();
+  await page.waitForURL(u => u.hash === '#p20');
+  await page.locator('.quote-back').click();
+  await waitFor(() => second.evaluate(n => n === document.activeElement), 'The second occurrence should regain focus');
+  assert.equal(await second.locator('..').locator('button').getAttribute('aria-expanded'), 'false');
+  const short = page.locator('#p25 [data-workveil-quote-source="matched"]');
+  assert.equal(await short.getAttribute('href'), '#p21');
+  assert.equal(await short.innerText(), '定位本页原文');
+  await short.click();
+  await page.waitForURL(u => u.hash === '#p21');
+  await page.locator('.quote-back').click();
+  await waitFor(() => short.evaluate(n => n === document.activeElement), 'The inline match should regain focus');
+  assert.equal(await page.locator('#p26 [data-workveil-quote-source]').count(), 0);
+  assert.equal(await page.locator('#p28 [data-workveil-quote-source="summary"]').count(), 0);
+  assert.equal(await page.locator('#p28 blockquote blockquote a[data-workveil-quote-source]').getAttribute('href'), '#p22');
+  assert(!JSON.stringify(await capture(id)).includes('定位本页原文'));
+
+  const source = page.locator('#p21 .content');
+  await source.evaluate(n => n.setAttribute('hidden', ''));
+  await waitFor(async () => !(await short.count()), 'A hidden original should remove its match');
+  await source.evaluate(n => n.removeAttribute('hidden'));
+  await short.waitFor();
+  const duplicate = page.locator('#p19');
+  await page.locator('#p20').evaluate(n => {
+    const copy = n.cloneNode(true);
+    copy.id = 'p19';
+    copy.querySelector('.content').textContent = document.querySelector('#p21 .content').textContent + ' A duplicate paragraph.';
+    n.before(copy);
+  });
+  await waitFor(async () => !(await short.count()), 'An exact match plus a second containing post is ambiguous');
+  await duplicate.evaluate(n => n.remove());
+  await short.waitFor();
+  await expectMode(popup, id, 'toggle', 'original');
+  assert.equal(await main.innerHTML(), before);
+});

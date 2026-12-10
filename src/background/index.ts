@@ -23,12 +23,12 @@ async function messagePage(tabId: number, action: Action, documentId?: string, q
 
   // Pin both injections and the first command to one document across navigations.
   const [frame] = await chrome.scripting.executeScript({
-    target: documentId ? { tabId, documentIds: [documentId] } : { tabId }, func: () => document.readyState,
+    target: documentId ? { tabId, documentIds: [documentId] } : { tabId }, injectImmediately:!!quoteVisit, func: () => document.readyState,
   });
   if (!frame?.documentId) return unavailable;
   const target = { tabId, documentIds: [frame.documentId] };
   await chrome.scripting.insertCSS({ target, files: ['work-mode.css'], origin: 'USER' });
-  await chrome.scripting.executeScript({ target, files: ['content.js'] });
+  await chrome.scripting.executeScript({ target, files: ['content.js'], injectImmediately:!!quoteVisit });
   return await chrome.tabs.sendMessage(tabId, message, { documentId: frame.documentId });
 }
 

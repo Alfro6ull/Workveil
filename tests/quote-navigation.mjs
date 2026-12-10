@@ -37,7 +37,9 @@ before(async () => {
     const url = new URL(req.url, 'http://localhost');
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     if (!['/read.php','/viewtopic.php'].includes(url.pathname)) return res.end('<title>Other page</title><main>Another page</main>');
-    res.end(thread(url.pathname === '/read.php', url.searchParams.has('start') || url.searchParams.get('page') === '2'));
+    const consume = url.pathname === '/read.php' && url.searchParams.has('topid')
+      ? '<script>history.replaceState(null,"",location.pathname+location.search)</script><script async src="/delayed-asset.js"></script>' : '';
+    res.end(thread(url.pathname === '/read.php', url.searchParams.has('start') || url.searchParams.get('page') === '2') + consume);
   }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   origin = 'http://127.0.0.1:' + server.address().port;
@@ -49,6 +51,53 @@ before(async () => {
 after(() => disposeBrowserFixture(app?.context, server, scratch));
 
 for (const nga of [true, false]) {
+  test((nga ? 'NGA' : 'phpBB') + ' restores the folded source link after same-page and cross-page jumps', async t => {
+    const source = origin + (nga ? '/read.php?tid=42&page=2' : '/viewtopic.php?t=42&start=20');
+    const { page, id } = await openFixture(app.context, popup, app.extensionId, source);
+    t.after(() => page.close());
+    await page.setViewportSize({ width:390, height:780 });
+    await expectMode(popup, id, 'compact', 'compact');
+    const back = page.locator('.quote-back');
+    const citation = n => page.locator('a[data-workveil-quote-source="summary"][href$="#' + (nga ? 'pid' + n + 'Anchor' : 'p' + n) + '"]');
+    async function follow(n) {
+      const link = citation(n);
+      assert.equal(await link.innerText(), '查看原发言');
+      assert.equal(await link.locator('..').locator('button').getAttribute('aria-expanded'), 'false');
+      const top = await link.evaluate(el => {
+        scrollBy({ top:el.getBoundingClientRect().top - 210, behavior:'instant' });
+        return el.getBoundingClientRect().top;
+      });
+      await link.focus();
+      await link.press('Enter');
+      await page.waitForURL(u => u.hash === (nga ? '#pid' + n + 'Anchor' : '#p' + n));
+      await back.waitFor();
+      return top;
+    }
+    async function checkReturn(n, top) {
+      const link = citation(n);
+      await waitFor(() => link.evaluate((el, y) => document.activeElement === el &&
+        Math.abs(el.getBoundingClientRect().top - y) <= 2, top), 'Return should focus the same folded citation at its original height');
+      assert.equal(await link.locator('..').locator('button').getAttribute('aria-expanded'), 'false');
+    }
+    const cross = await follow(14);
+    const firstPage = page.url();
+    const same = await follow(12);
+    await back.click();
+    await page.waitForURL(firstPage);
+    await checkReturn(12, same);
+    await page.reload();
+    await back.waitFor();
+    await back.click();
+    await page.waitForURL(source);
+    await checkReturn(14, cross);
+    const row = citation(14).locator('..');
+    await row.locator('button').click();
+    assert.equal(await citation(14).isVisible(), false);
+    assert(await page.locator('a[data-workveil-frame="reply-citation"]').first().isVisible());
+    await expectMode(popup, id, 'toggle', 'original');
+    assert.equal(await page.locator('[data-workveil-quote-row],[data-workveil-quote-source]').count(), 0);
+  });
+
   test((nga ? 'NGA' : 'phpBB') + ' returns through same-page and paginated citations, including after reload', async t => {
     const source = origin + (nga ? '/read.php?tid=42&page=2' : '/viewtopic.php?t=42&start=20');
     const { page, id } = await openFixture(app.context, popup, app.extensionId, source);
@@ -61,7 +110,7 @@ for (const nga of [true, false]) {
     const root = page.locator('html');
     async function follow(n) {
       const citation = link(n);
-      await citation.locator('xpath=ancestor::*[@data-workveil-quote="closed"][1]/preceding-sibling::*[1]').click();
+      await citation.locator('xpath=ancestor::*[@data-workveil-quote="closed"][1]/preceding-sibling::*[1]').locator('button').click();
       await citation.evaluate(el => scrollBy({ top:el.getBoundingClientRect().top - 225, behavior:'instant' }));
       const y = await citation.evaluate(el => el.getBoundingClientRect().top);
       assert((await citation.boundingBox()).height >= 20);
@@ -104,6 +153,31 @@ for (const nga of [true, false]) {
   });
 }
 
+test('NGA restores the exact topid before slow assets load when the site consumes the fragment', async t => {
+  const source = origin + '/read.php?tid=42&page=2';
+  const { page, id } = await openFixture(app.context, popup, app.extensionId, source);
+  t.after(() => page.close());
+  let release;
+  const ready = new Promise(resolve => { release = resolve; });
+  t.after(() => release());
+  await page.route('**/delayed-asset.js', route => ready.then(() => route.fulfill({ contentType:'text/javascript', body:'' })).catch(() => {}));
+  await page.locator('#postcontent24 cite a').evaluate(a => {
+    a.href = '/read.php?tid=42&topid=14&page=1#pid14Anchor';
+  });
+  await expectMode(popup, id, 'compact', 'compact');
+  const link = page.locator('#postcontent24 a[data-workveil-quote-source="summary"]');
+  await link.click({ noWaitAfter:true });
+  await page.waitForURL(origin + '/read.php?tid=42&topid=14&page=1', { waitUntil:'domcontentloaded' });
+  const back = page.getByRole('button', { name:'↩ 返回 #24' });
+  await back.waitFor();
+  await waitFor(() => page.locator('#postoptswb14').evaluate(n => n === document.activeElement), 'The recorded target should still receive focus');
+  assert.equal(await page.evaluate(() => document.readyState), 'interactive');
+  release();
+  await back.click();
+  await page.waitForURL(source);
+  await waitFor(() => link.evaluate(n => n === document.activeElement), 'The folded shortcut should regain focus');
+});
+
 test('a citation trail stays in its own tab and is dropped on unrelated navigation', async t => {
   const url = origin + '/viewtopic.php?t=42&start=20';
   const { page, id } = await openFixture(app.context, popup, app.extensionId, url);
@@ -130,9 +204,8 @@ test('a missing cited post still offers a way back and modified clicks retain na
   t.after(() => page.close());
   await expectMode(popup, id, 'compact', 'compact');
   const post = page.locator('#postcontent25');
-  await post.locator('[data-workveil-quote-tools]').click();
-  const link = post.locator('a[data-workveil-frame="reply-citation"]');
-  const [separate] = await Promise.all([app.context.waitForEvent('page'), link.click({ modifiers:['ControlOrMeta'] })]);
+  const shortcut = post.locator('a[data-workveil-quote-source="summary"]');
+  const [separate] = await Promise.all([app.context.waitForEvent('page'), shortcut.click({ modifiers:['ControlOrMeta'] })]);
   try {
     await separate.waitForURL(u => u.hash === '#pid404Anchor');
     assert.equal(page.url(), source);
@@ -140,6 +213,8 @@ test('a missing cited post still offers a way back and modified clicks retain na
   } finally {
     await separate.close();
   }
+  await post.locator('[data-workveil-quote-tools]').click();
+  const link = post.locator('a[data-workveil-frame="reply-citation"]');
   await link.click();
   await page.waitForURL(u => u.hash === '#pid404Anchor');
   const back = page.getByRole('button', { name:/返回 #25/ });
