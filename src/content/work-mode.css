@@ -861,6 +861,7 @@
 }
 
 /* Keep the original reply, profile, timestamp and citation links interactive. */
+:root[data-workveil-workspace-view="document"][data-workveil-document-kind="讨论记录"] { font-size: 100% !important; }
 :root[data-workveil-workspace-view="document"] [data-workveil-frame="reply"]:not([data-workveil-rule], [data-workveil-rule] *) {
   box-sizing: border-box !important;
   width: 100% !important;
@@ -965,6 +966,26 @@
 :root[data-workveil-workspace-view="document"] button[data-workveil-quote-tools]::before { content: "▸"; margin-inline-end: 6px; }
 :root[data-workveil-workspace-view="document"] button[data-workveil-quote-tools][aria-expanded="true"]::before { content: "▾"; }
 :root[data-workveil-workspace-view="document"] button[data-workveil-quote-tools]:focus-visible { outline: 2px solid #4380b4 !important; }
+:root[data-workveil-workspace-view="document"] a[data-workveil-frame="reply-citation"]:is(.block_txt[title="打开链接"], [data-post-id]:has(> i:only-child)) {
+  display: inline-flex !important;
+  align-items: center !important;
+  height: auto !important;
+  min-height: 24px !important;
+  margin: 0 .25em 0 0 !important;
+  padding: 0 4px !important;
+  font-size: 0 !important;
+  line-height: 1 !important;
+  vertical-align: baseline !important;
+  color: #24598a !important;
+  background: transparent !important;
+}
+:root[data-workveil-workspace-view="document"] a[data-workveil-frame="reply-citation"]:is(.block_txt[title="打开链接"], [data-post-id]:has(> i:only-child))::after {
+  content: "查看原发言";
+  font: 550 13px/1.6 var(--workveil-font);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+:root[data-workveil-workspace-view="document"] a[data-workveil-frame="reply-citation"][data-post-id] > i:only-child { display: none !important; }
 
 /* NGA uses a separate table for every post. Only its two layout cells participate
    in this grid. Tables inside the author's message keep their table semantics. */
@@ -1007,6 +1028,16 @@
   flex-wrap: wrap !important;
 }
 :root[data-workveil-workspace-view="document"] #m_posts_c .posterinfo .right:has([data-workveil-frame="reply-floor"]):not([data-workveil-rule], [data-workveil-rule] *) { order: 1; float: none !important; }
+:root[data-workveil-workspace-view="document"] #m_posts_c .postrow .posterInfoLine[data-workveil-frame="reply-meta"]:not([data-workveil-rule], [data-workveil-rule] *) {
+  grid-area: 1 / 1 !important;
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  padding: 0 !important;
+  margin: 0 0 4px !important;
+}
+:root[data-workveil-workspace-view="document"] #m_posts_c .posterInfoLine[data-workveil-frame="reply-meta"] > :is(.usercol,br):not([data-workveil-rule], [data-workveil-rule] *, :has([data-workveil-rule="keep"])) { display: none !important; }
 :root[data-workveil-workspace-view="document"] #m_posts_c [data-workveil-frame="reply-author"] b[name="nameinit"]:not([data-workveil-rule], [data-workveil-rule] *) { display:inline !important;padding:0 !important; }
 :root[data-workveil-workspace-view="document"] #m_posts_c [data-workveil-frame="reply-body"] .userlink b[name="nameinit"]:not([data-workveil-rule], [data-workveil-rule] *) {
   display: inline !important;

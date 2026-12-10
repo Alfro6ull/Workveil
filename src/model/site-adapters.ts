@@ -11,7 +11,9 @@ export function replyParts(post: Element) {
   const phpbb = post.matches(phpbbPost);
   const body = post.querySelector(nga ? 'tr.postrow > td .postcontent.ubbcode' : phpbb ? '.postbody .content' :
     ':scope > [data-post-body], :scope > .post-body, :scope > .reply-body') ?? post;
-  const header = post.querySelector(nga ? '.posterinfo' : phpbb ? '.postbody .author' : ':scope > header') ?? post;
+  // NGA's narrow layout leaves an empty desktop profile with the same author ID.
+  const mobileHeader = nga ? post.querySelector('.posterInfoLine:has([id^="postauthor"])') : null;
+  const header = mobileHeader ?? post.querySelector(nga ? '.posterinfo' : phpbb ? '.postbody .author' : ':scope > header') ?? post;
   function metadata(scope: Element, selector: string) {
     return Array.from(scope.querySelectorAll(selector)).find(node =>
       !(body !== post && body.contains(node)) && !node.closest('blockquote,.quote') && node.closest(postSelector) === post) ?? null;
@@ -19,7 +21,7 @@ export function replyParts(post: Element) {
   const author = metadata(header, nga ? '[id^="postauthor"]' : phpbb ? '.username,.username-coloured' :
     '[data-author],[rel="author"],.author,.username') ?? (phpbb ? metadata(header, 'strong') : null);
   const time = nga ? metadata(post, '.postInfo [id^="postdate"]') : metadata(header, 'time,[data-time]');
-  const floor = metadata(post, nga ? '.posterinfo a[name^="l"]' : '[data-floor],.floor,.post-number');
+  const floor = metadata(post, mobileHeader ? '.postInfo [id^="postoptswb"]' : nga ? '.posterinfo a[name^="l"]' : '[data-floor],.floor,.post-number');
   return { nga, phpbb, body, header, author, time, floor, quotes:nga ? '.quote, blockquote' : 'blockquote' };
 }
 

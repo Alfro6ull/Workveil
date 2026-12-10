@@ -3,6 +3,7 @@ import { mediaViewerFrame } from './media-viewer';
 import { productFields } from './product-data';
 import { createProductLayout } from './product-layout';
 import { createDiscussionLayout } from './discussion-layout';
+import { createQuoteNavigation } from './quote-navigation';
 import { postSelector } from '../model/site-adapters';
 
 const hostAttribute = 'data-workveil-workspace';
@@ -15,6 +16,7 @@ const markup = `
     <div class="brand"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3.5 4.5h6.2c1 0 1.7.35 2.3.95.6-.6 1.3-.95 2.3-.95h6.2v14h-6.2c-1 0-1.7.35-2.3 1-.6-.65-1.3-1-2.3-1H3.5zM12 5.5v13M6 8h3.5M6 11h3.5"/></svg><strong>资料工作台</strong></div>
     <div class="actions"><button class="menu" type="button" aria-controls="outline" aria-expanded="false">页面目录</button><button class="tools" type="button" aria-pressed="false">站点工具</button><button class="exit" type="button">返回原网页</button></div>
   </header>
+  <button class="quote-back" type="button" hidden></button>
   <nav id="outline" aria-label="本页目录"><div class="rail-title">本页目录</div>
     <div class="search"><input type="search" aria-label="筛选目录" placeholder="筛选目录" autocomplete="off"></div>
     <div class="links"></div><p class="empty" hidden>没有匹配的章节</p>
@@ -48,6 +50,10 @@ nav { position:fixed; inset:52px auto 0 0; width:216px; z-index:2147482999; back
 .facts dt { color:#53677e;font-size:12px;font-weight:600 }.facts dd { margin:3px 0 0;color:#203650;font-size:14px;font-weight:550;overflow-wrap:anywhere }
 .intro:has(.facts:not([hidden])) { border-bottom:0;padding-bottom:0;margin-bottom:12px }
 .post-count { padding-inline-start:10px;border-inline-start:1px solid #cbd5df }
+.quote-back { position:fixed;inset:auto max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) auto;z-index:2147482998;
+  max-width:calc(100vw - 32px);padding:8px 14px;border:1px solid #476588;border-radius:5px;background:#213c5b;color:white;
+  box-shadow:0 2px 8px #112e4e24;font-size:14px;font-weight:550;overflow:hidden;white-space:nowrap;text-overflow:ellipsis }
+.quote-back:hover {background:#2e4c6d}:host([data-full]) .quote-back {display:none}
 .intro:has(.post-count:not([hidden])) { border:0;margin-bottom:0 }.source { flex-wrap:wrap }
 .offers { margin:18px 0 16px;color:#263b50 }.offers h2 { font-size:17px;line-height:1.4;margin:0 0 8px;font-weight:650 }
 .offers table { border-collapse:collapse;width:100%;table-layout:fixed;text-align:start;font-size:14px;line-height:1.4 }
@@ -80,6 +86,7 @@ export function mountWorkspace(exit: () => void, layoutChanged: () => void) {
   const html = document.documentElement;
   const product = createProductLayout(get<HTMLDListElement>('.facts'), get('.offers'));
   const discussion = createDiscussionLayout();
+  const quoteNavigation = createQuoteNavigation(get<HTMLButtonElement>('.quote-back'), discussion.reveal);
   const frames = new Map<Element, string>();
   let sections: Section[] = [];
   let scope: HTMLElement;
@@ -218,6 +225,7 @@ export function mountWorkspace(exit: () => void, layoutChanged: () => void) {
       get('.empty').textContent = isDiscussion ? '没有匹配的发言' : '没有匹配的章节';
       get('.post-count').hidden = !isDiscussion;
       if (isDiscussion) get('.post-count').textContent = '本页 ' + sections.length + ' 条发言';
+      quoteNavigation.settle();
     }
   }
   function queueRefresh() {
@@ -298,6 +306,7 @@ export function mountWorkspace(exit: () => void, layoutChanged: () => void) {
     if (!host.isConnected || !scope.isConnected || records.some(r => {
       const el = r.target instanceof Element ? r.target : r.target.parentElement;
       if (!el || el.closest(owned)) return false;
+      if (r.attributeName === 'href') return isDiscussion && !!el.closest(postSelector);
       if (r.type === 'attributes') return r.attributeName === 'data-workveil-rule' || (isProduct && (scope.contains(el) || el.matches('meta'))) ||
         (isDiscussion && !!el.closest(postSelector));
       if (isDiscussion && el.closest(postSelector) && (r.type === 'characterData' ||
@@ -311,7 +320,7 @@ export function mountWorkspace(exit: () => void, layoutChanged: () => void) {
         (n.matches(workspaceStructure) || n.querySelector(workspaceStructure)));
     })) queueRefresh();
   });
-  observer.observe(html, { childList:true, characterData:true, subtree:true, attributes:true, attributeFilter:['data-workveil-rule','content','itemprop','data-os','data-author','data-floor','data-time','datetime'] });
+  observer.observe(html, { childList:true, characterData:true, subtree:true, attributes:true, attributeFilter:['data-workveil-rule','content','itemprop','data-os','data-author','data-floor','data-time','datetime','href'] });
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', queueRefresh);
   document.addEventListener('keydown', dismissMenu);
@@ -324,10 +333,12 @@ export function mountWorkspace(exit: () => void, layoutChanged: () => void) {
   document.addEventListener('pointerdown', dismissMenu);
   return {
     refresh: queueRefresh,
+    receiveQuote: quoteNavigation.receive,
     collapse,
     close() {
       observer.disconnect();
       purchaseObserver.disconnect();
+      quoteNavigation.close();
       product.update(undefined, '', new Map());
       discussion.update(undefined, '', new Map());
       clearTimeout(refreshTimer);

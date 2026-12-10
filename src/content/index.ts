@@ -10,6 +10,7 @@ import { createRules } from './rules';
 import { seekSubtitle } from '../model/subtitles';
 import { authorizeWorkNote } from '../model/work-note';
 import { createWorkNote } from './work-note';
+import { atQuotePage, type QuoteVisit } from '../model/quote-visit';
 
 const attribute = 'data-workveil-mode';
 
@@ -206,7 +207,12 @@ function createController() {
       return;
     }
     if (sender.id === chrome.runtime.id && message?.type === 'workveil:page' && isAction(message.action)) {
-      void handle(message.action).then(reply, () => reply({ ok: false, error: '当前操作未完成，可重新选择正文或切换回原版。' }));
+      const visit: QuoteVisit | undefined = message.quoteVisit;
+      if (visit && !atQuotePage(location.href, visit)) { reply({ ok:false }); return; }
+      void handle(message.action).then(result => {
+        if (visit && atQuotePage(location.href, visit)) workspace?.receiveQuote(visit);
+        reply(result);
+      }, () => reply({ ok: false, error: '当前操作未完成，可重新选择正文或切换回原版。' }));
       return true;
     }
   });

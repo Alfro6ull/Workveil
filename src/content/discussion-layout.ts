@@ -1,4 +1,5 @@
 import { postSelector, replyParts } from '../model/site-adapters';
+import { postFragment } from '../model/quote-visit';
 
 const marker = 'data-workveil-quote';
 const buttonMark = 'data-workveil-quote-tools';
@@ -26,6 +27,14 @@ export function createDiscussionLayout() {
       if (author) frames.set(author, 'reply-author');
       if (time) frames.set(time, 'reply-time');
       if (floor) frames.set(floor, 'reply-floor');
+      if (nga || phpbb) {
+        const sources = nga ? '.quote a[href*="#pid"], a.block_txt[title="打开链接"][href*="#pid"]' : 'blockquote cite a[href]';
+        for (const link of body.querySelectorAll<HTMLAnchorElement>(sources)) {
+          if (link.origin !== location.origin || !postFragment.test(link.hash.slice(1)) || link.closest(rules + ',' + blocked)) continue;
+          const nativePath = nga ? /\/read\.php$/i : /\/viewtopic\.php$/i;
+          if (link.getAttribute('href')?.startsWith('#') || nativePath.test(link.pathname)) frames.set(link, 'reply-citation');
+        }
+      }
       const subject = nga ? post.querySelector('h3[id^="postsubject"]') : phpbb ? post.querySelector('.postbody h3') : null;
       const repeated = plain(subject?.textContent).replace(/^(?:re:\s*)+/i, '') === title;
       if (subject && repeated && !subject.querySelector('button, input') &&
@@ -86,5 +95,9 @@ export function createDiscussionLayout() {
       if (event) { event.preventDefault(); button.focus({ preventScroll:true }); }
     }
   }
-  return { update, collapse };
+  function reveal(link: Element) {
+    const quote = link.closest<HTMLElement>('[' + marker + '="closed"]');
+    if (quote && buttons.has(quote)) toggle(quote);
+  }
+  return { update, collapse, reveal };
 }

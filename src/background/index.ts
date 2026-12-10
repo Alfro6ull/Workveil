@@ -2,6 +2,8 @@ import { isAction, type Action, type ActionResponse } from '../model/protocol';
 import { saveSnapshot } from '../model/storage';
 import { siteMode, siteRequest } from './sites';
 import { authorizeWorkNote, workNoteFrame } from '../model/work-note';
+import { listenForQuoteVisits } from './quote-visits';
+import type { QuoteVisit } from '../model/quote-visit';
 
 const unavailable: ActionResponse = {
   ok: false,
@@ -9,8 +11,8 @@ const unavailable: ActionResponse = {
   error: '此页无法启用工作模式。请在普通网页中打开 Workveil。',
 };
 
-async function messagePage(tabId: number, action: Action, documentId?: string): Promise<ActionResponse> {
-  const message = { type: 'workveil:page', action };
+async function messagePage(tabId: number, action: Action, documentId?: string, quoteVisit?: QuoteVisit): Promise<ActionResponse> {
+  const message = { type: 'workveil:page', action, ...(quoteVisit && { quoteVisit }) };
   try {
     return await chrome.tabs.sendMessage(tabId, message, documentId ? { documentId } : { frameId: 0 });
   } catch (error) {
@@ -29,6 +31,8 @@ async function messagePage(tabId: number, action: Action, documentId?: string): 
   await chrome.scripting.executeScript({ target, files: ['content.js'] });
   return await chrome.tabs.sendMessage(tabId, message, { documentId: frame.documentId });
 }
+
+listenForQuoteVisits((tab, documentId, visit) => messagePage(tab, 'compact', documentId, visit));
 
 function ownsMute(tab: chrome.tabs.Tab) {
   return tab.mutedInfo?.muted === true && tab.mutedInfo.extensionId === chrome.runtime.id;
