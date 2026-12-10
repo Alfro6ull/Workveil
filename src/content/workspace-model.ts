@@ -1,4 +1,4 @@
-import { isSteamProduct, postSelector } from '../model/site-adapters';
+import { isSteamProduct, ngaPost, postSelector, replyParts } from '../model/site-adapters';
 
 const normalized = (value: string | null | undefined) => value?.replace(/\s+/g, ' ').trim() || '';
 const topicRow = 'tr.topicrow, tr[data-topic-id], tr[data-thread-id]';
@@ -23,11 +23,12 @@ export function describePage() {
   const productPage = item && (!reply || item.contains(reply)) && (!topics || item.contains(topics)) ? item : undefined;
   const main = first(semanticMain);
   const articles = document.querySelectorAll('article');
-  const scope = wiki ?? productPage ?? (reply && (reply.closest<HTMLElement>(semanticMain) ?? reply.parentElement)) ?? topics ??
+  const nga = reply?.matches(ngaPost);
+  const scope = wiki ?? productPage ?? (reply && ((nga && reply.closest<HTMLElement>('#m_posts_c')) || reply.closest<HTMLElement>(semanticMain) || reply.parentElement)) ?? topics ??
     main ?? (articles.length === 1 ? articles[0] : document.body);
   const kind = wiki ? '技术手册' : productPage ? '产品资料' : reply ? '讨论记录' : topics ? '议题清单' : '参考资料';
   const nativeTitle = productPage && !wiki ? (steamTitle ?? first('h1', productPage) ?? first('h1')) : wiki ? document.querySelector<HTMLElement>('#firstHeading') :
-    reply ? first('.topic-title, h1', scope) : first('h1, [role="heading"][aria-level="1"]', scope);
+    reply ? (nga ? first('#currentTopicName') : first('.topic-title, h1', scope)) : first('h1, [role="heading"][aria-level="1"]', scope);
   const metaTitle = document.querySelector<HTMLMetaElement>('meta[property="og:title"]')?.content;
   const heading = nativeTitle?.cloneNode(true) as HTMLElement | undefined;
   heading?.querySelectorAll('[data-workveil-decorative-emoji], [hidden], [aria-hidden="true"]').forEach(el => el.remove());
@@ -50,15 +51,19 @@ export function pageSections(scope: HTMLElement, kind: string, title: string): S
       !node.getClientRects().length || getComputedStyle(node).visibility !== 'visible') continue;
     let name: string;
     if (discussion) {
-      name = normalized(node.dataset.author || node.querySelector('.postbody .author strong, [data-author], [rel="author"], .username, .author')?.textContent);
-      if (name) name = (sections.length + 1) + ' · ' + name;
+      if (node.parentElement?.closest(postSelector)) continue;
+      const { author, floor } = replyParts(node);
+      const available = (n: Element | null) => n && !n.closest(blocked) && !n.querySelector(blocked);
+      const speaker = normalized(node.dataset.author || (available(author) ? author?.getAttribute('data-author') || author?.textContent : ''));
+      const label = normalized(node.dataset.floor || (available(floor) ? floor?.getAttribute('data-floor') || floor?.textContent : ''));
+      name = [label || String(sections.length + 1), speaker].filter(Boolean).join(' · ');
     } else if (topics) {
       const topic = node.querySelector('a.topic, a.topictitle, a.topic-title, [data-topic-title]') ?? node.querySelector('td:nth-child(2) a[href]');
       name = normalized(topic?.textContent);
     } else {
       name = normalized(node.innerText);
     }
-    if (!name || name === title || sections.some(section => section.name === name)) continue;
+    if (!name || name === title || (!discussion && sections.some(section => section.name === name))) continue;
     sections.push({ target: node, name, nested: !discussion && !topics && node.matches('h3, h4, [aria-level="3"], [aria-level="4"]') });
   }
   return sections;

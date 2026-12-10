@@ -4,7 +4,7 @@ const ownUI = [
   '[data-workveil-cover]', '[data-workveil-reader]', '[data-workveil-picker]',
   '[data-workveil-attachment-trigger]', '[data-workveil-attachment-color]',
   '[data-workveil-workspace]', '[data-workveil-columns]', '[data-workveil-video-tools]', '[data-workveil-rail-toggle]',
-  '[data-workveil-image-tools]', '[data-workveil-image-label]',
+  '[data-workveil-image-tools]', '[data-workveil-image-label]', '[data-workveil-quote-tools]',
   '[data-workveil-decorative-emoji]',
 ].join(', ');
 const invalidTarget = 'html, body, head, head *, script, style, template, noscript';

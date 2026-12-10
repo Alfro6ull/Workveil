@@ -1,13 +1,13 @@
 {
   "name": "workveil",
-  "version": "0.3.6",
+  "version": "0.3.7",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "tsc --noEmit && node scripts/build.mjs",
     "package": "tsc --noEmit && node scripts/build.mjs --zip",
     "test": "npm run test:phase1-images && npm run test:pages",
-    "test:pages": "node --test --test-concurrency=1 tests/compact.mjs tests/product.mjs tests/phase0.mjs tests/site-auto.mjs tests/exports.mjs tests/work-note.mjs",
+    "test:pages": "node --test --test-concurrency=1 tests/compact.mjs tests/discussion.mjs tests/product.mjs tests/phase0.mjs tests/site-auto.mjs tests/exports.mjs tests/work-note.mjs",
     "test:phase1-images": "npm run build && node --test --test-concurrency=1 tests/phase1-images.mjs",
     "test:live": "npm run build && node tests/live.mjs"
   },

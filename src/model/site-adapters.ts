@@ -1,9 +1,27 @@
 export const phpbbPost = '.post[id^="p"]:has(.postbody .content)';
+export const ngaPost = 'table.postbox:has(> tbody > tr.postrow > td .postcontent.ubbcode[id^="postcontent"])';
 
 export const postSelector = [
   '[data-post]', '[data-forum-post]', '[data-reply]', '.forum-post', '.discussion-reply', 'article.reply',
-  'article[itemtype*="DiscussionForumPosting"]', '.post[data-post-id]', phpbbPost,
+  'article[itemtype*="DiscussionForumPosting"]', '.post[data-post-id]', phpbbPost, ngaPost,
 ].join(',');
+
+export function replyParts(post: Element) {
+  const nga = post.matches(ngaPost);
+  const phpbb = post.matches(phpbbPost);
+  const body = post.querySelector(nga ? 'tr.postrow > td .postcontent.ubbcode' : phpbb ? '.postbody .content' :
+    ':scope > [data-post-body], :scope > .post-body, :scope > .reply-body') ?? post;
+  const header = post.querySelector(nga ? '.posterinfo' : phpbb ? '.postbody .author' : ':scope > header') ?? post;
+  function metadata(scope: Element, selector: string) {
+    return Array.from(scope.querySelectorAll(selector)).find(node =>
+      !(body !== post && body.contains(node)) && !node.closest('blockquote,.quote') && node.closest(postSelector) === post) ?? null;
+  }
+  const author = metadata(header, nga ? '[id^="postauthor"]' : phpbb ? '.username,.username-coloured' :
+    '[data-author],[rel="author"],.author,.username') ?? (phpbb ? metadata(header, 'strong') : null);
+  const time = nga ? metadata(post, '.postInfo [id^="postdate"]') : metadata(header, 'time,[data-time]');
+  const floor = metadata(post, nga ? '.posterinfo a[name^="l"]' : '[data-floor],.floor,.post-number');
+  return { nga, phpbb, body, header, author, time, floor, quotes:nga ? '.quote, blockquote' : 'blockquote' };
+}
 
 export function isSteamProduct(page: URL) {
   return page.hostname === 'store.steampowered.com' && /^\/app\/\d+(?:\/|$)/.test(page.pathname);

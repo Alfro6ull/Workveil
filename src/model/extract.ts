@@ -2,14 +2,14 @@ import { Readability } from '@mozilla/readability';
 import { collectSubtitles } from './subtitles';
 import { safeImage, safeLink } from './markdown';
 import { ruleAttribute } from './rules';
-import { isSteamProduct, postSelector as posts, phpbbPost, steamRoot } from './site-adapters';
+import { isSteamProduct, ngaPost, postSelector as posts, replyParts, steamRoot } from './site-adapters';
 import type { Block, Inline, Snapshot, TableCell } from './snapshot';
 
 const excluded = [
   'script', 'style', 'noscript', 'template', 'iframe', 'object', 'embed', 'svg', 'canvas',
   'input', 'select', 'textarea', 'video', 'audio', 'dialog', '[hidden]',
   '[data-workveil-attachment-trigger]', '[data-workveil-attachment-color]', '[data-workveil-cover]',
-  '[data-workveil-workspace]', '[data-workveil-columns]', '[data-workveil-video-tools]', '[data-workveil-rail-toggle]', '[data-workveil-product-tools]',
+  '[data-workveil-workspace]', '[data-workveil-columns]', '[data-workveil-video-tools]', '[data-workveil-rail-toggle]', '[data-workveil-product-tools]', '[data-workveil-quote-tools]',
   '[data-workveil-image-tools]', '[data-workveil-image-label]',
   '[data-workveil-reader]', '[data-workveil-picker]',
 ].join(',');
@@ -212,33 +212,34 @@ function extractBlocks(root: Element, base: string): Block[] {
   }
 
   function addReply(post: Element) {
-    const phpbb = post.matches(phpbbPost);
-    const metadata = phpbb ? post.querySelector('.postbody .author') : post;
-    const authorElement = phpbb ? metadata?.querySelector('.username,.username-coloured,strong')
-      : post.querySelector('[data-author],[rel="author"],.author,.username');
-    const timeElement = metadata?.querySelector('time,[data-time]');
-    const floorElement = post.querySelector('[data-floor],.floor,.post-number');
-    const quoteElement = post.querySelector('blockquote,[data-reply-to]');
+    const { nga, phpbb, body, author:authorElement, time:timeElement, floor:floorElement, quotes } = replyParts(post);
+    const quoteElement = body.querySelector(quotes + ',[data-reply-to]');
     const author = normalize(post.getAttribute('data-author') || authorElement?.getAttribute('data-author') || authorElement?.textContent);
     const time = normalize(post.getAttribute('data-time') || timeElement?.getAttribute('datetime') ||
       timeElement?.getAttribute('data-time') || timeElement?.textContent);
     const floor = normalize(post.getAttribute('data-floor') || floorElement?.getAttribute('data-floor') || floorElement?.textContent);
     const citation = quoteElement?.querySelector('cite');
-    const target = quoteElement?.querySelector(phpbb ? 'cite a[href]' : 'a[href]') ?? post.querySelector('a[data-reply-to]');
+    const target = quoteElement?.querySelector(nga ? 'a.userlink' : phpbb ? 'cite a[href]' : 'a[href]') ?? post.querySelector('a[data-reply-to]');
     const replyTo = normalize(post.getAttribute('data-reply-to') || quoteElement?.getAttribute('data-reply-to') || target?.textContent ||
       target?.getAttribute('href') || quoteElement?.getAttribute('cite') || citation?.textContent);
-    const body = post.querySelector(phpbb ? '.postbody .content'
-      : ':scope > [data-post-body], :scope > .post-body, :scope > .reply-body') ?? post;
     const copy = body.cloneNode(true) as Element;
-    copy.querySelectorAll('header,footer,[data-author],[rel="author"],.author,.username,time,[data-time],[data-floor],.floor,blockquote,table,pre,figure').forEach((node) => node.remove());
+    const metadata = body === post ? ',header,footer,[data-author],[rel="author"],.author,.username,time,[data-time],[data-floor],.floor' : '';
+    copy.querySelectorAll(quotes + ',table,pre,figure' + metadata).forEach(node => node.remove());
     const inline = inlineOf(copy);
     const text = normalize(inline.map((part) => part.text).join(''));
-    add(post, {
+    const anchor = nga ? post.querySelector('td > a[id^="pid"][id$="Anchor"]') : null;
+    add(anchor ?? post, {
       kind: 'reply', text, inline,
       ...(author && { author }), ...(time && { time }), ...(floor && { floor }), ...(replyTo && { replyTo }),
     });
-    for (const rich of body.querySelectorAll('blockquote, table, pre, img')) {
-      if (!rich.parentElement?.closest('blockquote, table, pre')) visit(rich);
+    const nested = quotes + ', table, pre';
+    for (const rich of body.querySelectorAll(nested + ', img')) {
+      const outer = rich.parentElement?.closest(nested);
+      if (outer && body.contains(outer)) continue;
+      if (nga && rich.matches('.quote')) {
+        addText(rich, 'quote');
+        rich.querySelectorAll('img').forEach(addImage);
+      } else visit(rich);
     }
   }
 
@@ -346,7 +347,9 @@ export function extractSnapshot(region?: Element | Range): Snapshot | null {
     ].filter(Boolean);
     if (labels.length) unsupportedMediaNotice = `原页面还包含${labels.join('、')}。深度阅读暂不提取这些交互或图形内容，请通过来源页面查看。`;
     clean(clone, base, steam);
-    const semantic = clone.querySelector('main, [role="main"]')
+    const ngaThread = clone.querySelector(ngaPost)?.closest('#m_posts_c');
+    if (ngaThread) title = normalize(clone.querySelector('#currentTopicName')?.textContent) || title;
+    const semantic = ngaThread ?? clone.querySelector('main, [role="main"]')
       ?? (clone.querySelectorAll('article').length === 1 ? clone.querySelector('article') : null)
       ?? clone.body;
     const retained = [...clone.querySelectorAll(keep)];

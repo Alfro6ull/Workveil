@@ -2,12 +2,14 @@ import { describePage, pageSections, workspaceStructure, type Section } from './
 import { mediaViewerFrame } from './media-viewer';
 import { productFields } from './product-data';
 import { createProductLayout } from './product-layout';
+import { createDiscussionLayout } from './discussion-layout';
+import { postSelector } from '../model/site-adapters';
 
 const hostAttribute = 'data-workveil-workspace';
 const frameAttribute = 'data-workveil-frame';
 const viewAttribute = 'data-workveil-workspace-view';
 const exempt = 'script, style, link, template, noscript, dialog, [role="dialog"], [aria-modal="true"], [popover], [role="alert"], [role="status"], [aria-live], [data-workveil-cover], [data-workveil-reader], [data-workveil-picker]';
-const owned = '[data-workveil-image-tools], [data-workveil-image-label], [data-workveil-decorative-emoji], [data-workveil-rail-toggle], [data-workveil-video-tools], [data-workveil-product-tools]';
+const owned = '[data-workveil-image-tools], [data-workveil-image-label], [data-workveil-decorative-emoji], [data-workveil-rail-toggle], [data-workveil-video-tools], [data-workveil-product-tools], [data-workveil-quote-tools]';
 const markup = `
   <header class="bar">
     <div class="brand"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3.5 4.5h6.2c1 0 1.7.35 2.3.95.6-.6 1.3-.95 2.3-.95h6.2v14h-6.2c-1 0-1.7.35-2.3 1-.6-.65-1.3-1-2.3-1H3.5zM12 5.5v13M6 8h3.5M6 11h3.5"/></svg><strong>资料工作台</strong></div>
@@ -18,7 +20,7 @@ const markup = `
     <div class="links"></div><p class="empty" hidden>没有匹配的章节</p>
   </nav>
   <div class="intro"><div class="type"></div><div class="title" role="heading" aria-level="1"></div>
-    <div class="source"><span>来源</span><b></b></div><dl class="facts" aria-label="产品资料" hidden></dl>
+    <div class="source"><span>来源</span><b></b><span class="post-count" hidden></span></div><dl class="facts" aria-label="产品资料" hidden></dl>
     <section class="offers" aria-labelledby="offers-title" hidden><h2 id="offers-title">报价明细</h2>
       <table aria-labelledby="offers-title"><thead><tr><th scope="col">版本或内容</th><th scope="col">页面报价</th><th scope="col">原站入口</th></tr></thead><tbody id="offer-rows"></tbody></table>
       <button type="button" class="more-offers" aria-controls="offer-rows" aria-expanded="false" hidden></button>
@@ -45,6 +47,8 @@ nav { position:fixed; inset:52px auto 0 0; width:216px; z-index:2147482999; back
 .facts > div { padding:10px 15px;min-width:0 }.facts > div + div { border-inline-start:1px solid #d8e1e9 }
 .facts dt { color:#53677e;font-size:12px;font-weight:600 }.facts dd { margin:3px 0 0;color:#203650;font-size:14px;font-weight:550;overflow-wrap:anywhere }
 .intro:has(.facts:not([hidden])) { border-bottom:0;padding-bottom:0;margin-bottom:12px }
+.post-count { padding-inline-start:10px;border-inline-start:1px solid #cbd5df }
+.intro:has(.post-count:not([hidden])) { border:0;margin-bottom:0 }.source { flex-wrap:wrap }
 .offers { margin:18px 0 16px;color:#263b50 }.offers h2 { font-size:17px;line-height:1.4;margin:0 0 8px;font-weight:650 }
 .offers table { border-collapse:collapse;width:100%;table-layout:fixed;text-align:start;font-size:14px;line-height:1.4 }
 .offers th,.offers td { text-align:start;padding:8px 12px;vertical-align:middle;border-bottom:1px solid #dce3e9;overflow-wrap:anywhere }
@@ -75,12 +79,14 @@ export function mountWorkspace(exit: () => void, layoutChanged: () => void) {
   const menu = get<HTMLButtonElement>('.menu');
   const html = document.documentElement;
   const product = createProductLayout(get<HTMLDListElement>('.facts'), get('.offers'));
+  const discussion = createDiscussionLayout();
   const frames = new Map<Element, string>();
   let sections: Section[] = [];
   let scope: HTMLElement;
   let columnHead: HTMLTableSectionElement | undefined;
   let full = false;
   let isProduct = false;
+  let isDiscussion = false;
   let documentScroll = 0;
   let refreshTimer = 0;
   let scrollFrame = 0;
@@ -139,6 +145,7 @@ export function mountWorkspace(exit: () => void, layoutChanged: () => void) {
     const page = describePage();
     scope = page.scope;
     isProduct = page.kind === '产品资料';
+    isDiscussion = page.kind === '讨论记录';
     const purchase = isProduct && !full ? scope.querySelector('#game_area_purchase') : null;
     if (purchase !== purchaseScope) {
       purchaseObserver.disconnect();
@@ -186,6 +193,7 @@ export function mountWorkspace(exit: () => void, layoutChanged: () => void) {
       next.set(page.nativeTitle, 'title');
     }
     product.update(isProduct && !full ? scope : undefined, page.title, next);
+    discussion.update(isDiscussion && !full ? scope : undefined, page.title, next);
     for (const [el, tag] of frames) {
       if (next.get(el) === tag) continue;
       if (el.getAttribute(frameAttribute) === tag) el.removeAttribute(frameAttribute);
@@ -200,7 +208,17 @@ export function mountWorkspace(exit: () => void, layoutChanged: () => void) {
     get('.type').textContent = page.kind;
     get('.title').textContent = page.title;
     get('.source b').textContent = location.hostname;
-    if (!full) renderLinks(pageSections(scope, page.kind, page.title));
+    if (!full) {
+      renderLinks(pageSections(scope, page.kind, page.title));
+      const label = isDiscussion ? '本页发言' : '本页目录';
+      get('.rail-title').textContent = label;
+      get('nav').setAttribute('aria-label', label);
+      search.placeholder = isDiscussion ? '筛选发言' : '筛选目录';
+      search.setAttribute('aria-label', search.placeholder);
+      get('.empty').textContent = isDiscussion ? '没有匹配的发言' : '没有匹配的章节';
+      get('.post-count').hidden = !isDiscussion;
+      if (isDiscussion) get('.post-count').textContent = '本页 ' + sections.length + ' 条发言';
+    }
   }
   function queueRefresh() {
     if (!refreshTimer) refreshTimer = window.setTimeout(() => { refreshTimer = 0; refresh(); }, 80);
@@ -280,7 +298,10 @@ export function mountWorkspace(exit: () => void, layoutChanged: () => void) {
     if (!host.isConnected || !scope.isConnected || records.some(r => {
       const el = r.target instanceof Element ? r.target : r.target.parentElement;
       if (!el || el.closest(owned)) return false;
-      if (r.type === 'attributes') return r.attributeName === 'data-workveil-rule' || (isProduct && (scope.contains(el) || el.matches('meta')));
+      if (r.type === 'attributes') return r.attributeName === 'data-workveil-rule' || (isProduct && (scope.contains(el) || el.matches('meta'))) ||
+        (isDiscussion && !!el.closest(postSelector));
+      if (isDiscussion && el.closest(postSelector) && (r.type === 'characterData' ||
+        [...r.addedNodes, ...r.removedNodes].some(n => !(n instanceof Element) || !n.matches(owned)))) return true;
       if (isProduct && (el.closest(productFields) || [...r.addedNodes, ...r.removedNodes].some(n =>
         n instanceof Element && (n.matches(productFields + ', .columns, .right_col, .screenshot_list, .video_embed, .highlight_ctn') ||
         n.querySelector(productFields))))) return true;
@@ -290,11 +311,12 @@ export function mountWorkspace(exit: () => void, layoutChanged: () => void) {
         (n.matches(workspaceStructure) || n.querySelector(workspaceStructure)));
     })) queueRefresh();
   });
-  observer.observe(html, { childList:true, characterData:true, subtree:true, attributes:true, attributeFilter:['data-workveil-rule','content','itemprop','data-os'] });
+  observer.observe(html, { childList:true, characterData:true, subtree:true, attributes:true, attributeFilter:['data-workveil-rule','content','itemprop','data-os','data-author','data-floor','data-time','datetime'] });
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', queueRefresh);
   document.addEventListener('keydown', dismissMenu);
-  document.addEventListener('keydown', product.collapse);
+  function collapse(event?: KeyboardEvent) { product.collapse(event); discussion.collapse(event); }
+  document.addEventListener('keydown', collapse);
   const pauseFoldedMedia = (event: Event) => {
     if (event.target instanceof HTMLMediaElement && event.target.closest('[data-workveil-product-fold="closed"]')) event.target.pause();
   };
@@ -302,17 +324,18 @@ export function mountWorkspace(exit: () => void, layoutChanged: () => void) {
   document.addEventListener('pointerdown', dismissMenu);
   return {
     refresh: queueRefresh,
-    collapse: product.collapse,
+    collapse,
     close() {
       observer.disconnect();
       purchaseObserver.disconnect();
       product.update(undefined, '', new Map());
+      discussion.update(undefined, '', new Map());
       clearTimeout(refreshTimer);
       cancelAnimationFrame(scrollFrame);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', queueRefresh);
       document.removeEventListener('keydown', dismissMenu);
-      document.removeEventListener('keydown', product.collapse);
+      document.removeEventListener('keydown', collapse);
       document.removeEventListener('play', pauseFoldedMedia, true);
       document.removeEventListener('pointerdown', dismissMenu);
       for (const [el, tag] of frames) if (el.getAttribute(frameAttribute) === tag) el.removeAttribute(frameAttribute);
