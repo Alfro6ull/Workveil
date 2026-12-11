@@ -4,13 +4,14 @@ import { productFields } from './product-data';
 import { createProductLayout } from './product-layout';
 import { createDiscussionLayout } from './discussion-layout';
 import { createQuoteNavigation } from './quote-navigation';
+import { ngaWindow } from './nga-floor-actions';
 import { postSelector } from '../model/site-adapters';
 
 const hostAttribute = 'data-workveil-workspace';
 const frameAttribute = 'data-workveil-frame';
 const viewAttribute = 'data-workveil-workspace-view';
 const exempt = 'script, style, link, template, noscript, dialog, [role="dialog"], [aria-modal="true"], [popover], [role="alert"], [role="status"], [aria-live], [data-workveil-cover], [data-workveil-reader], [data-workveil-picker]';
-const owned = '[data-workveil-image-tools], [data-workveil-image-label], [data-workveil-decorative-emoji], [data-workveil-rail-toggle], [data-workveil-video-tools], [data-workveil-product-tools], [data-workveil-quote-row], [data-workveil-quote-source]';
+const owned = '[data-workveil-image-tools], [data-workveil-image-label], [data-workveil-decorative-emoji], [data-workveil-rail-toggle], [data-workveil-video-tools], [data-workveil-product-tools], [data-workveil-quote-row], [data-workveil-quote-source], [data-workveil-floor-tools]';
 const markup = `
   <header class="bar">
     <div class="brand"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3.5 4.5h6.2c1 0 1.7.35 2.3.95.6-.6 1.3-.95 2.3-.95h6.2v14h-6.2c-1 0-1.7.35-2.3 1-.6-.65-1.3-1-2.3-1H3.5zM12 5.5v13M6 8h3.5M6 11h3.5"/></svg><strong>资料工作台</strong></div>
@@ -85,7 +86,7 @@ export function mountWorkspace(exit: () => void, layoutChanged: () => void) {
   const menu = get<HTMLButtonElement>('.menu');
   const html = document.documentElement;
   const product = createProductLayout(get<HTMLDListElement>('.facts'), get('.offers'));
-  const discussion = createDiscussionLayout();
+  const discussion = createDiscussionLayout(queueRefresh);
   const quoteNavigation = createQuoteNavigation(get<HTMLButtonElement>('.quote-back'), discussion.reveal);
   const frames = new Map<Element, string>();
   let sections: Section[] = [];
@@ -186,7 +187,8 @@ export function mountWorkspace(exit: () => void, layoutChanged: () => void) {
         if (parent === html) break;
         if (parent !== document.body) next.set(parent, 'path');
         for (const sibling of parent.children) {
-          if (sibling === branch || sibling === host || sibling.matches(exempt)) continue;
+          if (sibling === branch || sibling === host || sibling.matches(exempt) ||
+              (isDiscussion && scope.id === 'm_posts_c' && sibling.matches(ngaWindow))) continue;
           next.set(sibling, mediaViewerFrame(sibling) ?? 'aside');
         }
       }

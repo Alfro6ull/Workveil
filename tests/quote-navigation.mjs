@@ -36,10 +36,15 @@ before(async () => {
   server = createServer((req, res) => {
     const url = new URL(req.url, 'http://localhost');
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    if (url.pathname === '/misc/adpage_insert_2.html') {
+      return res.end('<title>欢迎访问论坛</title><a href="/read.php?tid=42&amp;topid=14&amp;page=1&amp;via=welcome">进入帖子</a>');
+    }
     if (!['/read.php','/viewtopic.php'].includes(url.pathname)) return res.end('<title>Other page</title><main>Another page</main>');
     const consume = url.pathname === '/read.php' && url.searchParams.has('topid')
       ? '<script>history.replaceState(null,"",location.pathname+location.search)</script><script async src="/delayed-asset.js"></script>' : '';
-    res.end(thread(url.pathname === '/read.php', url.searchParams.has('start') || url.searchParams.get('page') === '2') + consume);
+    const welcome = url.searchParams.get('via') === 'welcome'
+      ? '<script>if(location.hash)location.replace("/misc/adpage_insert_2.html?"+location.href)</script>' : '';
+    res.end(welcome + thread(url.pathname === '/read.php', url.searchParams.has('start') || url.searchParams.get('page') === '2') + consume);
   }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   origin = 'http://127.0.0.1:' + server.address().port;
@@ -176,6 +181,37 @@ test('NGA restores the exact topid before slow assets load when the site consume
   await back.click();
   await page.waitForURL(source);
   await waitFor(() => link.evaluate(n => n === document.activeElement), 'The folded shortcut should regain focus');
+});
+
+test('NGA retains the return position through its welcome page only for the exact pending topic URL', async t => {
+  const source = origin + '/read.php?tid=42&page=2';
+  const target = origin + '/read.php?tid=42&topid=14&page=1&via=welcome';
+  const { page, id } = await openFixture(app.context, popup, app.extensionId, source);
+  t.after(() => page.close());
+  const native = page.locator('#postcontent24 cite a');
+  const link = page.locator('#postcontent24 a[data-workveil-quote-source="summary"]');
+  async function enterWelcome() {
+    await native.evaluate((el, url) => { el.href = url + '#pid14Anchor'; }, target);
+    await link.waitFor();
+    await waitFor(() => link.evaluate((el, url) => el.href === url + '#pid14Anchor', target), 'The shortcut should follow the current native link');
+    await link.click();
+    await page.waitForURL(u => u.pathname === '/misc/adpage_insert_2.html');
+    assert.equal(await page.locator('[data-workveil-workspace]').count(), 0);
+  }
+  await expectMode(popup, id, 'compact', 'compact');
+  await enterWelcome();
+  await page.getByRole('link', { name:'进入帖子' }).click();
+  await page.waitForURL(target);
+  const back = page.getByRole('button', { name:'↩ 返回 #24' });
+  await back.waitFor();
+  await waitFor(() => page.locator('#postoptswb14').evaluate(n => n === document.activeElement), 'The real destination should receive focus');
+  await back.click();
+  await page.waitForURL(source);
+  await waitFor(() => link.evaluate(n => n === document.activeElement), 'The folded source should regain focus');
+  await enterWelcome();
+  await page.goto(origin + '/misc/adpage_insert_2.html?' + origin + '/read.php?tid=99&page=1');
+  await waitFor(() => popup.evaluate(async tab => !(('workveil:quote-tab:' + tab) in await chrome.storage.session.get()), id),
+    'An intermediate page leading to a different topic must release the handoff');
 });
 
 test('a citation trail stays in its own tab and is dropped on unrelated navigation', async t => {

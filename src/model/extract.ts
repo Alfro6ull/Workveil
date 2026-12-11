@@ -10,7 +10,7 @@ const excluded = [
   'input', 'select', 'textarea', 'video', 'audio', 'dialog', '[hidden]',
   '[data-workveil-attachment-trigger]', '[data-workveil-attachment-color]', '[data-workveil-cover]',
   '[data-workveil-workspace]', '[data-workveil-columns]', '[data-workveil-video-tools]', '[data-workveil-rail-toggle]', '[data-workveil-product-tools]', '[data-workveil-quote-row]', '[data-workveil-quote-source]',
-  '[data-workveil-image-tools]', '[data-workveil-image-label]',
+  '[data-workveil-image-tools]', '[data-workveil-image-label]', '[data-workveil-floor-tools]',
   '[data-workveil-reader]', '[data-workveil-picker]',
 ].join(',');
 const clutter = [

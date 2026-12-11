@@ -1,4 +1,4 @@
-import { atQuotePage, postFragment, quoteMessage, quoteTrailLimit, returningTo, type QuoteVisit } from '../model/quote-visit';
+import { atQuotePage, isQuoteWelcomePage, postFragment, quoteMessage, quoteTrailLimit, returningTo, type QuoteVisit } from '../model/quote-visit';
 
 type Deliver = (tabId: number, documentId: string, visit: QuoteVisit) => Promise<{ ok:boolean }>;
 interface Handoff { documentId: string; visit: QuoteVisit }
@@ -40,7 +40,7 @@ export function listenForQuoteVisits(deliver: Deliver) {
       if (!data) return;
       let visit = data.visit;
       if (!info.url || !atQuotePage(info.url, visit)) {
-        if (change.status !== 'complete') return;
+        if (change.status !== 'complete' || (info.url && isQuoteWelcomePage(info.url, visit))) return;
         const index = visit.trail.map(s => s.url).lastIndexOf(info.url ?? '');
         if (index < 0) {
           await chrome.storage.session.remove(key(tab));

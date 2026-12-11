@@ -21,6 +21,15 @@ export const quoteTrailLimit = 16;
 export const quoteMessage = 'workveil:quote-visit';
 export const postFragment = /^(?:p\d+|pid\d+Anchor)$/;
 
+// NGA's welcome page embeds the literal destination in its query. Retain the
+// trail for that exact handoff while the site runs its own intermediate page.
+export function isQuoteWelcomePage(actual: string, visit: QuoteVisit) {
+  const page = new URL(actual), target = new URL(visit.url);
+  return target.pathname.endsWith('/read.php') && page.origin === target.origin &&
+    page.pathname === '/misc/adpage_insert_2.html' && page.search.slice(1) === target.href.split('#')[0] &&
+    (!page.hash || page.hash === target.hash);
+}
+
 export function atQuotePage(actual: string, visit: QuoteVisit) {
   if (actual === visit.url) return true;
   const url = new URL(actual), expected = new URL(visit.url);

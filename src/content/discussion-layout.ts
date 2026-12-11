@@ -1,6 +1,7 @@
 import { postSelector, replyParts } from '../model/site-adapters';
 import { postFragment } from '../model/quote-visit';
 import { createLegacyQuoteSources, creditLabel, quoteCredit } from './legacy-quote-sources';
+import { createNgaFloorActions } from './nga-floor-actions';
 
 const marker = 'data-workveil-quote';
 const buttonMark = 'data-workveil-quote-tools';
@@ -8,9 +9,10 @@ const blocked = '[hidden], [inert], [aria-hidden="true"], [data-workveil-rule="h
 const rules = '[data-workveil-rule]';
 const plain = (value?: string | null) => (value ?? '').replace(/\s+/g, ' ').trim();
 
-export function createDiscussionLayout() {
+export function createDiscussionLayout(refresh: () => void) {
   const folds = new Map<HTMLElement, { row:HTMLElement; button:HTMLButtonElement; by:string }>();
   const legacy = createLegacyQuoteSources();
+  const floorActions = createNgaFloorActions(refresh);
 
   function setOpen(quote: HTMLElement, open: boolean) {
     const fold = folds.get(quote);
@@ -25,6 +27,7 @@ export function createDiscussionLayout() {
   }
 
   function update(scope: HTMLElement | undefined, title: string, frames: Map<Element, string>) {
+    floorActions.update(scope);
     const active = new Set<HTMLElement>();
     const matched = legacy.update(scope);
     const pager = scope?.id === 'm_posts_c' && scope.closest('#mc')?.querySelector('#m_pbtnbtm:has([name="pageball"] a[href])');
@@ -127,6 +130,7 @@ export function createDiscussionLayout() {
   }
 
   function collapse(event?: KeyboardEvent) {
+    floorActions.collapse(event);
     if (event && (event.key !== 'Escape' || event.defaultPrevented || event.isComposing)) return;
     for (const [quote, { button }] of folds) {
       if (quote.getAttribute(marker) !== 'open' || (event && event.target !== button && !(event.target instanceof Node && quote.contains(event.target)))) continue;

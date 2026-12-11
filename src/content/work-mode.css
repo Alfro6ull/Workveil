@@ -1073,6 +1073,7 @@
 :root[data-workveil-workspace-view="document"] #m_posts_c [id^="postcontentandsubject"] > div:has(> .goodbad):has(> h3:is(:empty, [data-workveil-frame="title"])):not([data-workveil-rule], [data-workveil-rule] *) { order:1; margin-top:6px !important; }
 :root[data-workveil-workspace-view="document"] [data-workveil-frame="reply-pager"]:not([data-workveil-rule], [data-workveil-rule] *) { display:block !important;max-width:100% !important; }
 :root[data-workveil-workspace-view="document"] [data-workveil-frame="reply-pager"] [name="pageball"] tr:not([data-workveil-rule], [data-workveil-rule] *) { display:flex !important;flex-wrap:wrap !important; }
+:root[data-workveil-workspace-view="document"] button[data-workveil-floor-tools="toggle"] { display: none !important; }
 @media(max-width:640px) {
   :root[data-workveil-workspace-view="document"] [data-workveil-frame="reply"]:not([data-workveil-rule], [data-workveil-rule] *) { padding:14px 0 !important; }
   :root[data-workveil-workspace-view="document"] [data-workveil-frame="reply-quote"] [data-workveil-frame="reply-quote"]:not([data-workveil-rule], [data-workveil-rule] *) { padding-inline:6px !important; }
@@ -1093,6 +1094,128 @@
     text-align: start !important;
     margin: 0 0 8px !important;
   }
+  :root[data-workveil-workspace-view="document"] #m_posts_c table[data-workveil-frame="reply"] > tbody > .postrow:has(> td[data-workveil-floor-actions]) {
+    grid-template-columns: minmax(0, 1fr) auto !important;
+  }
+  :root[data-workveil-workspace-view="document"] #m_posts_c td[data-workveil-floor-actions] > .postInfo {
+    grid-column: 1 / -1 !important;
+  }
+  :root[data-workveil-workspace-view="document"] #m_posts_c td[data-workveil-floor-actions] > button[data-workveil-floor-tools="toggle"] {
+    appearance: none !important;
+    grid-area: 1 / 2 !important;
+    align-self: center !important;
+    justify-self: end !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    min-height: 30px !important;
+    margin: 0 !important;
+    padding: 3px 7px !important;
+    border: 1px solid #c9d4df !important;
+    border-radius: 4px !important;
+    color: #35536e !important;
+    background: #fff !important;
+    font: 550 13px/1.4 var(--workveil-font) !important;
+    white-space: nowrap !important;
+    cursor: pointer !important;
+  }
+  :root[data-workveil-workspace-view="document"] button[data-workveil-floor-tools="toggle"]::after {
+    content: ""; width: 5px; height: 5px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-1px) rotate(45deg);
+  }
+  :root[data-workveil-workspace-view="document"] button[data-workveil-floor-tools="toggle"][aria-expanded="true"]::after { transform: translateY(1px) rotate(225deg); }
+  :root[data-workveil-workspace-view="document"] button[data-workveil-floor-tools="toggle"]:focus-visible,
+  :root[data-workveil-workspace-view="document"] td[data-workveil-floor-actions] > .posterInfoLineB a:focus-visible { outline: 2px solid #4380b4 !important; outline-offset: 1px; }
+  :root[data-workveil-workspace-view="document"] td[data-workveil-floor-actions] > .posterInfoLine[data-workveil-frame="reply-meta"] > .right:has(> a.postbtmb:only-child[onclick*="allBtnSwll"]):not([data-workveil-rule], [data-workveil-rule] *, :has([data-workveil-rule])),
+  :root[data-workveil-workspace-view="document"] td[data-workveil-floor-actions="closed"] > .posterInfoLine[data-workveil-frame="reply-meta"] > :is(img.avatar[id^="posteravatar"], [data-workveil-image-tools]:has(+ img.avatar[id^="posteravatar"]:not([data-workveil-rule]))):not([data-workveil-rule], [data-workveil-rule] *),
+  :root[data-workveil-workspace-view="document"] td[data-workveil-floor-actions="closed"] > .posterInfoLineB:not([data-workveil-rule], [data-workveil-rule] *, :has([data-workveil-rule])) { display: none !important; }
+  :root[data-workveil-workspace-view="document"] #m_posts_c td[data-workveil-floor-actions="open"] > .posterInfoLineB:not([data-workveil-rule], [data-workveil-rule] *, :has([data-workveil-rule])) {
+    grid-area: 3 / 1 / auto / -1 !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 2px 6px !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    margin: 0 0 9px !important;
+    padding: 3px 6px !important;
+    border: 1px solid #d9e2ea !important;
+    border-radius: 4px !important;
+    background: #f4f7fa !important;
+  }
+  :root[data-workveil-workspace-view="document"] td[data-workveil-floor-actions="open"] > .posterInfoLineB a.postbtmb:not([hidden], [data-workveil-rule], [data-workveil-rule] *) {
+    min-height: 32px !important;
+    vertical-align: middle !important;
+    margin: 0 !important;
+    padding: 0 6px !important;
+    border: 0 !important;
+    color: #28577e !important;
+    background: transparent !important;
+    font: 550 13px/32px var(--workveil-font) !important;
+  }
+  :root[data-workveil-workspace-view="document"] .posterInfoLineB [data-workveil-floor-tools="label"] { pointer-events: none !important; }
+  :root[data-workveil-workspace-view="document"] .posterInfoLineB [data-workveil-floor-tools="label"] ~ .recommendvalue { margin-inline-start: 3px !important; }
+  :root[data-workveil-workspace-view="document"] td[data-workveil-floor-actions="open"] > .posterInfoLineB a:has(> [data-workveil-floor-tools="label"]) > svg { display: none !important; }
+
+  /* NGA sizes its bottom sheet in units of a much larger native root font.
+     Size the native controls before the site measures and positions the sheet. */
+  :root[data-workveil-nga-actions] body > .single_ttip2.commonwindow:has(.halfmenu, .group .url > input):not([data-workveil-rule], [data-workveil-rule] *, :has([data-workveil-rule])) {
+    box-sizing: border-box !important;
+    min-width: 0 !important;
+    max-width: 100vw !important;
+    font: 14px/1.5 var(--workveil-font) !important;
+    color: #223b52 !important;
+    background: #fff !important;
+    box-shadow: 0 -2px 12px #20354b26 !important;
+  }
+  :root[data-workveil-nga-actions] .commonwindow:not([data-workveil-rule], [data-workveil-rule] *, :has([data-workveil-rule])) .div1:has(.halfmenu, .group .url > input) {
+    background: #fff !important;
+  }
+  :root[data-workveil-nga-actions] .commonwindow:not([data-workveil-rule], [data-workveil-rule] *, :has([data-workveil-rule])) .div2:has(.halfmenu) {
+    min-height: 0 !important;
+  }
+  :root[data-workveil-nga-actions] .commonwindow:not([data-workveil-rule], [data-workveil-rule] *, :has([data-workveil-rule])) .halfmenu {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+  :root[data-workveil-nga-actions] .commonwindow:not([data-workveil-rule], [data-workveil-rule] *, :has([data-workveil-rule])) .halfmenu a.postbtmb:not([hidden]) {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-height: 38px !important;
+    margin: 0 !important;
+    padding: 4px 7px !important;
+    color: #28577e !important;
+    background: #f4f7fa !important;
+    border: 1px solid #d3dfe9 !important;
+    border-radius: 4px !important;
+    font: 550 14px/1.5 var(--workveil-font) !important;
+  }
+  :root[data-workveil-nga-actions] .commonwindow:not([data-workveil-rule], [data-workveil-rule] *, :has([data-workveil-rule])) .halfmenu a.postbtmb > :is(br,span:has(svg)) { display: none !important; }
+  :root[data-workveil-nga-actions] .commonwindow:not([data-workveil-rule], [data-workveil-rule] *, :has([data-workveil-rule])) .halfmenu a.postbtmb > span:not(:has(svg)) { font: inherit !important; }
+  :root[data-workveil-nga-actions] .commonwindow:not([data-workveil-rule], [data-workveil-rule] *, :has([data-workveil-rule])) .group:has(.url > input) {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 6px !important;
+    font: 14px/1.5 var(--workveil-font) !important;
+  }
+  :root[data-workveil-nga-actions] .commonwindow:not([data-workveil-rule], [data-workveil-rule] *, :has([data-workveil-rule])) .group:has(.url > input) > .block_txt_big {
+    box-sizing: border-box !important;
+    width: auto !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 5px 8px !important;
+    color: #35536e !important;
+    background: #f4f7fa !important;
+    font: inherit !important;
+  }
+  :root[data-workveil-nga-actions] .commonwindow:not([data-workveil-rule], [data-workveil-rule] *, :has([data-workveil-rule])) .group > .cell:has(.url > input) { flex: 1 0 100% !important; }
+  :root[data-workveil-nga-actions] .commonwindow:not([data-workveil-rule], [data-workveil-rule] *, :has([data-workveil-rule])) .cell > .url:has(> input) { display: flex !important; align-items: center !important; gap: 6px !important; margin-block: 3px !important; }
+  :root[data-workveil-nga-actions] .commonwindow:not([data-workveil-rule], [data-workveil-rule] *, :has([data-workveil-rule])) .url > input { flex: 1 !important; min-width: 0 !important; min-height: 28px !important; }
+  :root[data-workveil-nga-actions] .commonwindow:not([data-workveil-rule], [data-workveil-rule] *, :has([data-workveil-rule])) .url:has(> input) + br { display: none !important; }
 }
 
 /* The product page keeps its own action, media and checkout nodes in place. */
